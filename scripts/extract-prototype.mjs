@@ -27,6 +27,9 @@ write('lessons.json', lessons);
 write('cards.json', P.KARTY);
 write('prereq.json', P.PREREQ);
 write('schools.json', { SDB: P.SDB, KRJ: P.KRJ });
-write('marketing.json', { TRAPS: P.TRAPS, FAQ: P.FAQ, FACTS: P.FACTS, PKGS: P.PKGS, PROWS: P.PROWS, PFAQ: P.PFAQ, COMPARE: P.COMPARE, STEPS4: P.STEPS4 });
+write('marketing.json', { PAINS: P.PAINS, TRAPS: P.TRAPS, FAQ: P.FAQ, FACTS: P.FACTS, PKGS: P.PKGS, PROWS: P.PROWS, PFAQ: P.PFAQ, COMPARE: P.COMPARE, STEPS4: P.STEPS4 });
 
 console.log('lekce:', Object.keys(lessons).join(' '));
+
+fs.writeFileSync(new URL('../app/prototype-injected.css', import.meta.url), '/* Styly, které prototyp vkládal skriptem za běhu (extract-prototype.mjs) */\n' + P.INJECTED_CSS.join('\n'));
+console.log('injected css bloků:', P.INJECTED_CSS.length);

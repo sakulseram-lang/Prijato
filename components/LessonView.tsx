@@ -6,7 +6,7 @@ import { markStep, useProgress } from '@/lib/client/progress';
 
 const Html = ({ html, className }: { html: string; className?: string }) => <div className={className} dangerouslySetInnerHTML={{ __html: html }} />; // obsah je náš (content/data), ne od uživatele
 
-export function LessonView({ id, lesson, moduleLabel }: { id: string; lesson: Lesson; moduleLabel: string }) {
+export function LessonView({ id, lesson, moduleLabel, cardCount = 0 }: { id: string; lesson: Lesson; moduleLabel: string; cardCount?: number }) {
   const n = lesson.steps.length;
   const p = useProgress();
   const done = Math.min(p.steps[id] ?? 0, n);
@@ -27,6 +27,7 @@ export function LessonView({ id, lesson, moduleLabel }: { id: string; lesson: Le
               <span className={`dot ${k === i ? 'cur' : k < done ? 'done' : ''}`}>{k + 1}</span>{x.title}
             </button>
           ))}
+          {cardCount > 0 && <Link href={`/karticky/${id}`} style={{ marginTop: 8, background: 'var(--blueT)', color: 'var(--blueD)', fontWeight: 600 }}>🃏 Kartičky · {cardCount}</Link>}
           <Link href={`/mini/${id}`} style={{ marginTop: 8, background: 'var(--warnT)', color: 'var(--warn)', fontWeight: 600 }}>Mini-test · 6 úloh</Link>
         </nav>
         <article className="card art">
