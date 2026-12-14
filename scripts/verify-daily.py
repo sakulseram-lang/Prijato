@@ -68,7 +68,14 @@ def parse_opt(s):
 
 def check(r):
     t = r['typ']
-    if t in ('num', 'frac'): exp = calc(r['chk']); return exp == Fraction(r['n'], r['d']), f"Python: {exp}, kód: {r['n']}/{r['d']}"
+    if t in ('num', 'frac'):
+        exp = calc(r['chk'])
+        if t == 'num':
+            d = Fraction(r['n'], r['d']).denominator
+            while d % 2 == 0: d //= 2
+            while d % 5 == 0: d //= 5
+            if d != 1: return False, f"nekonečný desetinný rozvoj ({r['n']}/{r['d']}) – použij zlomek"
+        return exp == Fraction(r['n'], r['d']), f"Python: {exp}, kód: {r['n']}/{r['d']}"
     if t == 'expr':
         for x, y in POINTS:
             env = {'x': x, 'y': y}
@@ -106,7 +113,12 @@ def main(path):
     open('docs/report-denni.md', 'w').write('\n'.join(out) + '\n')
     json.dump(counts, open('content/data/daily-counts.json', 'w'), indent=1, ensure_ascii=False)
     print(f'{len(rows) - len(bad)}/{len(rows)} shodných, chyb: {len(bad)}, málo pestrých: {len(few)}')
-    for r, msg in bad[:15]: print(' ✗', r['id'], 'seed', r['seed'], '|', re.sub(r'<[^>]+>', '', r['q'])[:90], '|', msg[:160])
+    cnt = collections.Counter(r['id'] for r, _ in bad)
+    if cnt: print(' chybné šablony:', ', '.join(f'{k}×{v}' for k, v in sorted(cnt.items())))
+    seen_ids = set()
+    for r, msg in bad:
+        if r['id'] in seen_ids or len(seen_ids) >= 15: continue
+        seen_ids.add(r['id']); print(' ✗', r['id'], 'seed', r['seed'], '|', re.sub(r'<[^>]+>', '', r['q'])[:90], '|', msg[:160])
     for i, n in few[:15]: print(' ~ málo pestré', i, n)
     sys.exit(1 if bad or few else 0)
 
