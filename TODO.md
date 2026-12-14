@@ -20,7 +20,7 @@ Pořadí je důležité. Dělej jeden úkol naráz. Před každým úkolem napi�
   Hotovo když: po špatné odpovědi se zobrazí vysvětlení a nová sada úloh.
 
 ## Účty a data
-- [ ] 6. Přihlášení a role žák / rodič (Supabase Auth).
+- [x] 6. Přihlášení a role žák / rodič (Supabase Auth).
   Hotovo když: lze se zaregistrovat, přihlásit a odhlásit a role se uloží.
 
 - [ ] 7. Data na serveru a oprávnění rodič–dítě. Propojení kódem `ABCD-1234` nebo e-mailem.
