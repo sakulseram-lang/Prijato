@@ -125,3 +125,22 @@ describe('dailyPlan8: návaznost lekcí', () => {
     expect(isKnown(undefined)).toBe(false);
   });
 });
+
+import { avgDifficulty } from '../components/DifficultyStat';
+describe('průměrná obtížnost', () => {
+  const z = { n: 0, ok: 0 };
+  it('2 správné lehké z 8 = mezi 0 a 33 %', () => expect(avgDifficulty({ L: { n: 8, ok: 2 }, S: z, T: z })).toBe(8));
+  it('samé správné lehké 33 %, střední 67 %, těžké 100 %', () => {
+    expect(avgDifficulty({ L: { n: 8, ok: 8 }, S: z, T: z })).toBe(33);
+    expect(avgDifficulty({ L: z, S: { n: 8, ok: 8 }, T: z })).toBe(67);
+    expect(avgDifficulty({ L: z, S: z, T: { n: 8, ok: 8 } })).toBe(100);
+  });
+  it('bez příkladů nic', () => expect(avgDifficulty({ L: z, S: z, T: z })).toBeNull());
+});
+describe('dailyPlan8: vynechané dny se nesčítají', () => {
+  it('po 3 dnech bez procvičování je dávka pořád 8', () => {
+    const ids = ['1.1', '1.2', '1.3', '1.4', '1.5', '1.6'];
+    const sk = Object.fromEntries(ids.map((id) => [id, { box: 1, due: 97, seen: 2, ok: 1 }]));
+    expect(dailyPlan8(ids, sk, {}, 100)).toHaveLength(8);
+  });
+});
