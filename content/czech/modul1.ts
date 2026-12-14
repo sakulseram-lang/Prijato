@@ -1,185 +1,195 @@
 import { box, mem, p, trap, type CzLesson } from './types';
+import { ex, L, mc, step } from './build';
+
 const IY = ['i', 'y'];
-const iy = (q: string, c: 0 | 1, why: string) => ({ q, o: IY, c, why });
 
 export const MODUL1: CzLesson[] = [
+  // ───────────────────────── 1.1 ─────────────────────────
   {
     id: '1.1', name: 'i/y v kořenech',
     steps: [
-      { title: 'Vyjmenovaná slova', heading: 'Vyjmenovaná slova: po b, l, m, p, s, v, z', examples: [], html: [
-        p('Po písmenech <b>b, l, m, p, s, v, z</b> se i/y píše podle toho, jestli je slovo vyjmenované. Vyjmenovaná slova (a slova z nich odvozená) mají <b>y/ý</b>. Ostatní slova mají <b>i/í</b>.'),
-        box('Vyjmenovaná slova (výběr)', ['<b>B:</b> být, bydlet, byt, nábytek, obyvatel, bylina, bystrý', '<b>L:</b> slyšet, mlýn, blýskat se, polykat, plynout, lysý, lyže', '<b>M:</b> my, mýt, myslit, mýlit se, hmyz, myš, hlemýžď', '<b>P:</b> pýcha, pytel, pysk, netopýr, slepýš, kopyto, klopýtat', '<b>S:</b> syn, sýr, sytý, syrový, sypat, usychat, sýkora', '<b>V:</b> vy, vysoký, výt, vydra, výr, žvýkat', '<b>Z:</b> brzy, jazyk, nazývat, ozývat se']),
-        mem('Slova odvozená mají stejné písmeno: <b>mýt</b> → mýdlo, <b>být</b> → byl, <b>být</b> → byl, <b>slyšet</b> → slyšel. Když si nejsi jistý, hledej příbuzné slovo mezi vyjmenovanými.'),
-      ].join('') },
-      { title: 'Tvrdé a měkké', heading: 'Tvrdé a měkké souhlásky: i, nebo y?', examples: [{ typ: 'oprava chyb', q: 'Oprav chyby: <i>Obyvatelé měli v bytě mnoho nábytku a dobítek chovali na statku.</i>', z: '', s: [['Zkontroluj slova s b.', 'obyvatelé ✓, bytě ✓, nábytku ✓'], ['Slovo „dobytek“ je ze vyjmenovaného slova <b>být</b>.', 'dobítek → dobytek']], r: 'dobytek' }], html: [
-        p('Po jiných souhláskách rozhoduje, jak se souhláska čte:'),
-        box('Pravidlo', ['<b>tvrdé</b> (h, ch, k, r, d, t, n) → <b>y</b>: kyselý, chyba, ryba, dym, tyč, nyní', '<b>měkké</b> (ž, š, č, ř, c, j, ď, ť, ň) → <b>i</b>: život, šije, čistý, říct, cirkus', '<b>obojetné</b> (b, l, m, p, s, v, z) → podle vyjmenovaných slov']),
-        trap('Slova <b>dým, tyč, nyní</b> se píšou s y, i když se v nich d, t, n čtou měkce. Po tvrdých souhláskách je y vždy.'),
-      ].join('') },
+      step('Vyjmenovaná slova', 'Vyjmenovaná slova: po b, l, m, p, s, v, z', [
+        p('Po písmenech <b>b, l, m, p, s, v, z</b> píšeme <b>y/ý</b> jen ve <b>vyjmenovaných slovech</b> a ve slovech od nich odvozených. Ve všech ostatních slovech je <b>i/í</b>.'),
+        box('Vyjmenovaná slova (výběr)', ['<b>b:</b> být, bydlet, byt, nábytek, bystrý', '<b>l:</b> slyšet, mlýn, lyže, plynout, blýskat se', '<b>m:</b> my, mýt, myš, hmyz, myslit', '<b>p:</b> pyl, pytel, pýcha, kopyto', '<b>s:</b> syn, sýr, sýkora, usychat', '<b>v:</b> vy, vysoký, výr, zvyk', '<b>z:</b> brzy, jazyk, nazývat']),
+        mem(L('1. Vyjmenovaná slova se učíme zpaměti.', '2. Příbuzná slova mají stejné písmeno: <b>mýt</b> → mýdlo, <b>slyšet</b> → slyšel.', '3. Ostatní slova mají i: zima, místo, sídlo.')),
+        trap('<b>sýrový</b> se píše s ý (od slova <b>sýr</b>), ale <b>sírový</b> s í (od slova <b>síra</b>).'),
+      ], [ex('doplň i/y', 'Doplň i nebo y: <i>b__t, z__ma, m__t.</i>', [['Je to vyjmenované slovo?', L('být: ano, po b → <b>y</b>', 'zima: ne (z je jiné slovo) → <b>i</b>', 'mýt: ano, po m → <b>y</b>')]], 'být, zima, mýt')]),
+      step('Dvojice slov', 'Dvojice, které se liší významem', [
+        p('Některá slova se čtou stejně, ale píšou se jinak. Rozhoduje <b>význam</b>.'),
+        mem(L('1. <b>být</b> = existovat, <b>bít</b> = mlátit.', '2. <b>mýt</b> = čistit, <b>mít</b> = držet nebo vlastnit.', '3. <b>výr</b> = pták, <b>vír</b> = točivý pohyb vody.')),
+      ], [
+        ex('výběr slova', 'Musím si <i>____</i> ruce. (mýt / mít)', [['Co dělám s rukama?', 'Čistím je → <b>mýt</b>.']], 'mýt'),
+        ex('výběr slova', 'Voda vytvořila <i>____</i>. (výr / vír)', [['Je to pták, nebo pohyb vody?', 'Pohyb vody → <b>vír</b>.']], 'vír'),
+      ]),
+      step('Předpona vy-', 'Předpona vy-: vždy s y', [
+        p('Předpona <b>vy-</b> znamená pohyb ven nebo dokončení děje: <b>vy</b>lézt, <b>vy</b>jít, <b>vy</b>robit. Píše se <b>vždy s y</b>.'),
+      ], [ex('doplň slovo', 'Doplň: <i>____lezl jsem na strom.</i>', [['Je to předpona?', 'Ano, vy- (ven, nahoru).'], ['Napiš ji s y.', 'vylezl']], 'vylezl')]),
     ],
     bank: [
-      iy('b_dlet (bydlet)', 1, 'bydlet je vyjmenované slovo po B.'),
-      iy('m_slit (myslit)', 1, 'myslit je vyjmenované slovo po M.'),
-      iy('m_sto (místo)', 0, '„místo“ není vyjmenované slovo.'),
-      iy('sl_šet (slyšet)', 1, 'slyšet je vyjmenované slovo po L.'),
-      iy('s_dlo (sídlo)', 0, '„sídlo“ není vyjmenované slovo.'),
-      iy('v_soký (vysoký)', 1, 'vysoký je vyjmenované slovo po V.'),
-      iy('ž_vot (život)', 0, 'Po měkkém ž je vždy i.'),
-      iy('ch_ba (chyba)', 1, 'Po tvrdém ch je vždy y.'),
-      iy('č_slo (číslo)', 0, 'Po měkkém č je vždy i.'),
-      iy('r_ba (ryba)', 1, 'Po tvrdém r je vždy y.'),
-      iy('pl_nout (plynout)', 1, 'plynout je vyjmenované slovo po L.'),
-      iy('n_ní (nyní)', 1, 'Po tvrdém n je y.'),
+      mc('Doplň: <b>b_t</b> (existovat)', IY, 'y', L('Slovo <b>být</b> je vyjmenované.', 'Po b v něm píšeme <b>y</b>.')),
+      mc('Doplň: <b>z_ma</b> (roční období)', IY, 'i', L('Slovo <b>zima</b> není vyjmenované.', 'Píšeme <b>i</b>.')),
+      mc('Musím si ____ ruce.', ['mýt', 'mít'], 'mýt', L('Co dělám s rukama? Čistím je.', 'Čistit = <b>mýt</b>.')),
+      mc('Voda vytvořila ____.', ['výr', 'vír'], 'vír', L('Výr je pták.', 'Točivý pohyb vody je <b>vír</b>.')),
+      mc('Nabídl nám ____ sendvič.', ['sýrový', 'sírový'], 'sýrový', L('Je to od slova <b>sýr</b>.', 'Píšeme <b>ý</b>: sýrový.')),
+      mc('Vyber správný tvar: ____ na strom.', ['vylezl', 'vilezl'], 'vylezl', L('Předpona <b>vy-</b> se píše vždy s <b>y</b>.', 'Správně: vylezl.')),
     ],
   },
+  // ───────────────────────── 1.2 ─────────────────────────
   {
     id: '1.2', name: 'i/y v koncovkách',
     steps: [
-      { title: 'Minulé příčestí', heading: 'Přísudek v minulém čase: -li, nebo -ly?', examples: [], html: [
-        p('V minulém čase záleží na podmětu v množném čísle:'),
-        box('Pravidlo', ['<b>mužský životný</b> (chlapci, muži, psi) → <b>-li</b>: chlapci šli', 'ostatní rody → <b>-ly</b>: ženy šly, stromy rostly, auta jela (střední rod: -la)']),
-        mem('Zeptej se: <b>kdo?</b> (osoba nebo zvíře, rod mužský) → <b>i</b>. Všechno ostatní → <b>y</b>.'),
-      ].join('') },
-      { title: 'Podstatná jména', heading: 'Podstatná jména: -i, nebo -y?', examples: [{ typ: 'doplň i/y', q: 'Doplň: <i>Kamarád_ přišl_ včas, ale stromy v zahradě nerostl_ .</i>', z: '', s: [['Kamarádi jsou mužský životný rod.', 'Kamarádi přišli'], ['Stromy jsou mužský neživotný.', 'stromy nerostly']], r: 'Kamarádi přišli, stromy nerostly' }], html: [
-        p('Podstatná jména mužského rodu v množném čísle:'),
-        box('Pravidlo', ['<b>životná</b> (osoby, zvířata): kluci, páni, psi → <b>-i</b>', '<b>neživotná</b> (věci): hrady, stoly, stromy → <b>-y</b>']),
-        trap('Slova se stejným vzorem můžou mít jiný konec podle toho, jestli jde o živé bytosti. <b>Psi štěkali, stromy šuměly.</b>'),
-      ].join('') },
+      step('Tvrdá a měkká souhláska', 'Před koncovkou: tvrdá, nebo měkká souhláska?', [
+        p('Podívej se na souhlásku těsně před koncovkou.'),
+        box('Pravidlo', ['po <b>tvrdé</b> (h, ch, k, r, d, t, n) → <b>y</b>: hrady, ženy', 'po <b>měkké</b> (ž, š, č, ř, c, j) → <b>i</b>: muži, nože']),
+        mem(L('1. Tvrdá souhláska → y.', '2. Měkká souhláska → i.', '3. Výjimka: mužský rod životný v množném čísle má -i (dobří kluci).')),
+      ], [
+        ex('doplň tvar', 'Vidím dva <i>____</i>. (hrad)', [['Jaká souhláska je před koncovkou?', 'd, je tvrdá.'], ['Tvrdá souhláska → y.', 'hrady']], 'hrady'),
+        ex('doplň tvar', 'Vidím dva <i>____</i>. (muž)', [['Jaká souhláska je před koncovkou?', 'ž, je měkká.'], ['Měkká souhláska → i.', 'muži']], 'muži'),
+      ]),
+      step('Přídavná jména', 'Tvrdá a měkká přídavná jména', [
+        p('Tvrdá přídavná jména končí na <b>-ý</b>, měkká na <b>-í</b>.'),
+        mem(L('1. Tvrdá: mladý, dobrý, nový.', '2. Měkká: jarní, lesní, cizí.')),
+      ], [
+        ex('výběr tvaru', 'To je <i>____</i> dům. (nový / nová)', [['Je dům mužský rod?', 'Ano, proto nový.']], 'nový'),
+        ex('výběr tvaru', 'Je <i>____</i> den. (jarní / jarný)', [['Je to měkké přídavné jméno?', 'Ano, končí na -ní → jarní.']], 'jarní'),
+      ]),
+      step('Přivlastňovací přídavná jména', 'Přivlastňovací přídavná jména: -ův, -in, -ina', [
+        p('Říkají, čí něco je. Tvoří se od jmen osob.'),
+        mem(L('1. <b>otcův</b> dům (mužský rod, -ův)', '2. <b>matčin</b> dům (mužský rod, -in)', '3. <b>matčina</b> šála (ženský rod, -ina)')),
+        trap('Koncovka <b>-ův</b> se píše s <b>ů</b>: otcův, ne otcuv.'),
+      ], [ex('výběr tvaru', 'To je <i>____</i> šála. (matčina / matčin)', [['Jaký rod je šála?', 'Ženský.'], ['Ženský rod → -ina.', 'matčina']], 'matčina')]),
     ],
     bank: [
-      { q: 'Chlapci šl_ do školy.', o: ['-i', '-y'], c: 0, why: 'Chlapci jsou mužský životný rod → šli.' },
-      { q: 'Dívky šl_ domů.', o: ['-i', '-y'], c: 1, why: 'Dívky jsou ženský rod → šly.' },
-      { q: 'Stromy v lese byl_ vysoké.', o: ['-i', '-y'], c: 1, why: 'Stromy jsou mužský neživotný rod → byly.' },
-      { q: 'Kamarádi přišl_ pozdě.', o: ['-i', '-y'], c: 0, why: 'Kamarádi jsou mužský životný rod → přišli.' },
-      { q: 'Psi štěkal_ celou noc.', o: ['-i', '-y'], c: 0, why: 'Psi jsou zvířata, mužský životný rod → štěkali.' },
-      { q: 'Hrady stál_ na kopcích.', o: ['-i', '-y'], c: 1, why: 'Hrady jsou neživotné → stály.' },
-      { q: 'Žáci psal_ test.', o: ['-i', '-y'], c: 0, why: 'Žáci jsou mužský životný rod → psali.' },
-      { q: 'Okna byl_ otevřená.', o: ['-a', '-y'], c: 0, why: 'Okna jsou střední rod → byla.' },
-      { q: 'Stoly byl_ prázdné.', o: ['-i', '-y'], c: 1, why: 'Stoly jsou neživotné → byly.' },
-      { q: 'Pán_ čekal_ na nádraží.', o: ['pání, čekali', 'páni, čekali', 'páni, čekaly'], c: 1, why: 'Páni jsou mužský životný rod: páni čekali.' },
+      mc('Vidím dva ____. (hrad)', ['hrady', 'hradi'], 'hrady', L('Před koncovkou je <b>d</b>, tvrdá souhláska.', 'Píšeme <b>y</b>.')),
+      mc('Vidím dva ____. (muž)', ['muži', 'muže', 'mužy'], 'muži', L('Před koncovkou je <b>ž</b>, měkká souhláska.', 'Píšeme <b>i</b>.')),
+      mc('To je ____ dům.', ['nový', 'nová', 'nové'], 'nový', L('Dům je mužský rod.', 'Tvrdé přídavné jméno: <b>nový</b>.')),
+      mc('Je ____ den.', ['jarní', 'jarný'], 'jarní', L('Je to měkké přídavné jméno.', 'Končí na <b>-í</b>: jarní.')),
+      mc('Vzal jsem ____ klíč.', ['otcův', 'otcuv', 'otcúv'], 'otcův', L('Koncovka <b>-ův</b> se píše s <b>ů</b>.', 'Správně: otcův.')),
+      mc('To je ____ šála.', ['matčina', 'matčin'], 'matčina', L('Šála je ženský rod.', 'Ženský rod má koncovku <b>-ina</b>.')),
     ],
   },
+  // ───────────────────────── 1.3 ─────────────────────────
   {
     id: '1.3', name: 'Shoda přísudku s podmětem',
     steps: [
-      { title: 'Podmět a přísudek', heading: 'Přísudek se řídí podmětem', examples: [], html: [
-        p('Podmět najdeš otázkou <b>kdo, co</b> + přísudek. Přísudek se s ním shoduje v <b>čísle</b> a v <b>rodě</b>.'),
-        box('Příklady', ['Děti hrály fotbal.', 'Žáci psali test.', 'Auta zastavila.']),
-        trap('Podmět může být daleko od přísudku: <i>Kluci, kteří přišli pozdě, <b>dostali</b> poznámku.</i> Přísudek patří ke slovu <b>kluci</b>, ne ke „kteří“.'),
-      ].join('') },
-      { title: 'Víc podmětů', heading: 'Víc podmětů a nepřesná čísla', examples: [{ typ: 'doplň koncovku', q: 'Doplň: <i>Otec a matka přišl_ . Matka a sestra přišl_ .</i>', z: '', s: [['V první větě je mužský životný rod.', 'otec a matka → přišli'], ['V druhé větě jsou jen ženské rody.', 'matka a sestra → přišly']], r: 'přišli, přišly' }], html: [
-        p('Když jsou podměty víc a mají různý rod, <b>vyhrává mužský životný</b>:'),
-        box('Pravidlo', ['otec a matka přišli', 'matka a sestra přišly', 'žena a dítě přišly', 'pes a kočka utekli']),
-        p('Se slovy <b>několik, mnoho, málo, pět…</b> je přísudek ve středním rodě jednotného čísla: <b>Několik žáků zůstalo.</b> <b>Mnoho lidí přišlo.</b>'),
-      ].join('') },
+      step('Ženský a střední rod', 'Podmět ženského nebo středního rodu', [
+        p('Přísudek v minulém čase se řídí podmětem. U ženského a středního rodu v množném čísle <b>nepíšeme -i</b>.'),
+        mem(L('1. Ženský rod: <b>-y</b>. Tři sestry šly. Dvě knihy ležely.', '2. Střední rod: <b>-a</b>. Okna zůstala otevřená.')),
+        trap('Podmět <b>sestry</b> je ženského rodu, proto píšeme <b>-y</b>, ne -i.'),
+      ], [ex('výběr tvaru', 'Tři sestry <i>____</i> na výlet. (šly / šli)', [['Jaký rod je „sestry“?', 'Ženský.'], ['Ženský rod → -y.', 'šly']], 'šly')]),
+      step('Mužský rod', 'Podmět mužského rodu', [
+        p('U mužského rodu v množném čísle záleží na tom, jestli je podmět <b>životný</b> (osoby, zvířata), nebo <b>neživotný</b> (věci).'),
+        mem(L('1. Životný → <b>-i</b>: kluci šli.', '2. Neživotný → <b>-y</b>: stromy rostly.')),
+      ], [ex('výběr tvaru', 'Chlapci <i>____</i> domů. (šli / šly)', [['Jsou chlapci osoby?', 'Ano, mužský rod životný.'], ['Životný → -i.', 'šli']], 'šli')]),
+      step('Několik podmětů a číslovka', 'Několikanásobný podmět a číslovka', [
+        mem(L('1. Otec a matka <b>šli</b>. Když je mezi podměty mužský rod životný, převažuje a píšeme -i.', '2. Pět kluků <b>šlo</b>. U číslovky pět a víc píšeme tvar na -lo.')),
+      ], [ex('výběr tvaru', 'Otec a dcera <i>____</i> do kina. (odešli / odešly)', [['Je mezi podměty mužský rod životný?', 'Ano, otec.'], ['Převažuje → -i.', 'odešli']], 'odešli')]),
     ],
     bank: [
-      { q: 'Otec a matka přišl_ .', o: ['-i', '-y'], c: 0, why: 'Mužský životný rod vyhrává → přišli.' },
-      { q: 'Matka a sestra přišl_ .', o: ['-i', '-y'], c: 1, why: 'Jen ženské rody → přišly.' },
-      { q: 'Několik žáků zůstal_ po škole.', o: ['-i', '-y', '-o'], c: 2, why: 'S číslovkou „několik“ je přísudek ve středním rodě: zůstalo.' },
-      { q: 'Žena a dítě odešl_ .', o: ['-i', '-y'], c: 1, why: 'Žena (ž.) a dítě (stř.) nejsou mužský životný rod → odešly.' },
-      { q: 'Kluci a holky tam byl_ .', o: ['-i', '-y'], c: 0, why: 'Ve skupině jsou kluci → byli.' },
-      { q: 'Strom a keř rostl_ u cesty.', o: ['-i', '-y'], c: 1, why: 'Strom a keř jsou mužský neživotný rod → rostly.' },
-      { q: 'Pes a kočka utekl_ .', o: ['-i', '-y'], c: 0, why: 'Pes je mužský životný rod → utekli.' },
-      { q: 'Mnoho lidí přišl_ .', o: ['-i', '-y', '-o'], c: 2, why: 'S „mnoho“ je přísudek ve středním rodě: přišlo.' },
-      { q: 'Žáci, kteří přišli pozdě, dostal_ poznámku.', o: ['-i', '-y'], c: 0, why: 'Podmět je „žáci“ (mužský životný) → dostali.' },
+      mc('Tři sestry ____ na výlet.', ['šly', 'šli'], 'šly', L('Sestry jsou ženského rodu.', 'Ženský rod v množném čísle: <b>-y</b>.')),
+      mc('Dvě knihy ____ na stole.', ['ležely', 'leželi'], 'ležely', L('Knihy jsou ženského rodu.', 'Píšeme <b>-y</b>.')),
+      mc('Chlapci ____ domů.', ['šli', 'šly'], 'šli', L('Chlapci jsou mužský rod životný.', 'Píšeme <b>-i</b>.')),
+      mc('Stromy v parku ____.', ['rostly', 'rostli'], 'rostly', L('Stromy jsou mužský rod neživotný.', 'Píšeme <b>-y</b>.')),
+      mc('Otec a matka ____ do města.', ['šli', 'šly'], 'šli', L('Mezi podměty je mužský rod životný (otec).', 'Převažuje, píšeme <b>-i</b>.')),
+      mc('Pět kluků ____ do školy.', ['šlo', 'šli'], 'šlo', L('Číslovka <b>pět</b> a víc.', 'Přísudek má tvar na <b>-lo</b>.')),
     ],
   },
+  // ───────────────────────── 1.4 ─────────────────────────
   {
     id: '1.4', name: 's-/z-/vz-',
     steps: [
-      { title: 'Předpony', heading: 'Předpony s-, z-, vz-', examples: [{ typ: 'doplň s/z/vz', q: 'Doplň: <i>_pomínka na dovolenou, _balit kufr, _hubnout o pět kilo.</i>', z: '', s: [['Vzpomínka patří k „vzpomenout“.', 'vzpomínka'], ['Sbalit = dát dohromady.', 'sbalit'], ['Zhubnout = změna stavu.', 'zhubnout']], r: 'vzpomínka, sbalit, zhubnout' }], html: [
-        p('Předpona se píše podle <b>významu</b>, ne podle výslovnosti.'),
-        box('Pravidlo', ['<b>s-</b> = spolu, dolů, dohromady: sbalit, sdělit, sjet, svázat, sbírka', '<b>z-</b> = změna, dokončení: zhubnout, zmizet, zkusit, zjistit, zvětšit', '<b>vz-</b> = nahoru, vzhůru: vzlétnout, vzbudit, vzpomínka, vzdělání, vzrušit']),
-        mem('V předponě <b>vz-</b> je „vzhůru, nahoru“. Hledej to slovo a je to jasné: vzlétnout, vzbudit se.'),
-      ].join('') },
+      step('Předpony s-, z-, vz-', 'Předpony s-, z- a vz-', [
+        p('Předponu <b>s-</b> nebo <b>z-</b> píšeme podle toho, jaká souhláska následuje.'),
+        box('Pravidlo', ['před <b>neznělou</b> (p, t, k, s, š, č, c, ch, f) → <b>s-</b>: spadnout, stáhnout', 'před <b>znělou</b> (b, d, h, j, l, m, n, r, v, z, ž) → <b>z-</b>: zdvihnout, zbavit']),
+        mem(L('1. <b>vz-</b> je zvláštní předpona: vzít, vzdát, vzpomenout.', '2. Předponu s- a z- poznáš podle výslovnosti dalšího písmene.')),
+      ], [ex('doplň předponu', 'Doplň: <i>____dvihnout</i> těžkou tašku. (s- / z-)', [['Jaké písmeno následuje?', 'd, je znělé.'], ['Před znělou souhláskou píšeme z-.', 'zdvihnout']], 'zdvihnout')]),
+      step('Předložky s a z', 'Předložky s a z', [
+        p('U předložek nerozhoduje výslovnost, ale <b>pád</b>.'),
+        mem(L('1. <b>s</b> + 7. pád (s kým, s čím): s kamarády.', '2. <b>z</b> + 2. pád (z koho, z čeho): z domu.')),
+      ], [ex('doplň předložku', 'Vyšel jsem <i>____</i> domu. (s / z)', [['Ptáme se: z čeho?', 'z domu (2. pád).']], 'z')]),
+      step('Dvojice slov', 'Dvojice s rozdílným významem', [
+        mem(L('1. <b>sjednat</b> = domluvit (sjednat schůzku), <b>zjednat</b> = získat (zjednat nápravu).', '2. <b>zhlédnout</b> = vidět (zhlédnout film), <b>shlédnout</b> = podívat se shora dolů.', '3. <b>zprostit</b> = osvobodit od povinnosti.')),
+        trap('<b>ztěžovat</b> (ztížit) se píše se <b>z</b>. <b>Stěžovat si</b> znamená reklamovat nebo si naříkat.'),
+      ], [ex('výběr slova', 'Musím <i>____</i> schůzku u lékaře. (sjednat / zjednat)', [['Co s ní chci udělat?', 'Domluvit ji → <b>sjednat</b>.']], 'sjednat')]),
     ],
     bank: [
-      { q: '_dělit (informovat)', o: ['s', 'z', 'vz'], c: 0, why: 'sdělit = dát vědět, předpona s-.' },
-      { q: '_pomínka', o: ['s', 'z', 'vz'], c: 2, why: 'vzpomínka ze slova vzpomenout.' },
-      { q: '_hubnout', o: ['s', 'z', 'vz'], c: 1, why: 'zhubnout = změna stavu, z-.' },
-      { q: '_balit kufr', o: ['s', 'z', 'vz'], c: 0, why: 'sbalit = dát dohromady.' },
-      { q: '_kusit', o: ['s', 'z', 'vz'], c: 1, why: 'zkusit, předpona z-.' },
-      { q: '_letět vzhůru', o: ['s', 'z', 'vz'], c: 2, why: 'vzlétnout = letět nahoru.' },
-      { q: '_jednotit (spojit)', o: ['s', 'z', 'vz'], c: 0, why: 'sjednotit = spojit.' },
-      { q: '_mizet', o: ['s', 'z', 'vz'], c: 1, why: 'zmizet, z-.' },
-      { q: '_většit', o: ['s', 'z', 'vz'], c: 1, why: 'zvětšit, z-.' },
-      { q: '_budit se', o: ['s', 'z', 'vz'], c: 2, why: 'vzbudit se (vstát nahoru).' },
-      { q: '_dělání', o: ['s', 'z', 'vz'], c: 2, why: 'vzdělání, předpona vz-.' },
-      { q: '_bírka známek', o: ['s', 'z', 'vz'], c: 0, why: 'sbírka = sbírat dohromady.' },
+      mc('Doplň předponu: ____pustit kotvu.', ['s', 'z'], 's', L('Následuje <b>p</b>, neznělá souhláska.', 'Píšeme <b>s-</b>: spustit.')),
+      mc('Doplň předponu: ____dvihnout židli.', ['s', 'z'], 'z', L('Následuje <b>d</b>, znělá souhláska.', 'Píšeme <b>z-</b>: zdvihnout.')),
+      mc('Přišel jsem ____ kamarády.', ['s', 'z'], 's', L('Ptáme se: s kým? Je to 7. pád.', 'Předložka <b>s</b> je se 7. pádem.')),
+      mc('Vyšel jsem ____ domu.', ['s', 'z'], 'z', L('Ptáme se: z čeho? Je to 2. pád.', 'Předložka <b>z</b> je se 2. pádem.')),
+      mc('Rozhodl se ____ nápravu.', ['zjednat', 'sjednat'], 'zjednat', L('Zjednat nápravu = získat ji.', 'Správně: <b>zjednat</b>.')),
+      mc('Tohle opatření ____ život.', ['ztěžuje', 'stěžuje'], 'ztěžuje', L('Ztížit = udělat těžším.', 'Píšeme <b>z</b>: ztěžuje.')),
     ],
   },
+  // ───────────────────────── 1.5 ─────────────────────────
   {
-    id: '1.5', name: 'Skupiny hlásek (bě/bje, mě/mně, nn)',
+    id: '1.5', name: 'Skupiny hlásek',
     steps: [
-      { title: 'mě, mně', heading: 'Mě, nebo mně?', examples: [], html: [
-        p('Zájmeno <b>já</b> má dvě podoby:'),
-        box('Pravidlo', ['<b>mě</b> (4. pád koho, co; 2. pád): vidí <b>mě</b>, bez <b>mě</b>, zeptej se <b>mě</b>', '<b>mně</b> (3. a 6. pád komu, o kom): dej to <b>mně</b>, pomoz <b>mně</b>, řekl to <b>mně</b>']),
-        mem('Zkus větu s „tobě“: <b>Pomoz tobě</b> → mně. <b>Vidí tebe</b> → mě.'),
-      ].join('') },
-      { title: 'nn', heading: 'Kdy se píše nn', examples: [{ typ: 'doplň n/nn', q: 'Doplň: <i>de_í chleba, hlav_í město, kame_ý most.</i>', z: '', s: [['den + ní → stejné n se potkají.', 'denní'], ['hlava → hlav + ní, jedno n.', 'hlavní'], ['kámen + ný.', 'kamenný']], r: 'denní, hlavní, kamenný' }], html: [
-        p('Dvě <b>nn</b> se píšou, když <b>kmen končí na n</b> a přidá se přípona <b>-ní</b> nebo <b>-ný</b>:'),
-        box('Příklady', ['den + ní → <b>den</b>ní', 'ráno → ran + ní → <b>ran</b>ní', 'kámen + ný → <b>kamen</b>ný', 'víno → vin + ný → <b>vin</b>ný']),
-        trap('Slova, jejichž kmen na n nekončí, mají jedno n: <b>hlavní</b> (hlava), <b>dnešní</b> (dnes), <b>podzimní</b> (podzim).'),
-      ].join('') },
+      step('mě a mně', 'mě, nebo mně?', [
+        p('Po <b>b, p, v, m</b> píšeme <b>ě</b>: běh, pěna, věk, měsíc. Zájmeno <b>já</b> má dva tvary.'),
+        mem(L('1. <b>mě</b> = 4. pád: vidí mě.', '2. <b>mně</b> = 3. a 6. pád: líbí se mně, o mně.')),
+      ], [ex('výběr tvaru', 'Vidí <i>____</i>. (mě / mně)', [['Ptáme se: koho vidí?', '4. pád → <b>mě</b>.']], 'mě')]),
+      step('ú a ů', 'ú, nebo ů?', [
+        mem(L('1. <b>ú</b> píšeme na začátku slova nebo po předponě: úkol, úklid.', '2. <b>ů</b> píšeme uvnitř slova: dům, kůň, stůl.')),
+        trap('Obě písmena se čtou stejně. Rozhoduje <b>místo ve slově</b>, ne zvuk.'),
+      ], [ex('doplň písmeno', '<i>____kol</i> je hotový. (ú / ů)', [['Je písmeno na začátku slova?', 'Ano → <b>ú</b>.']], 'úkol')]),
+      step('Dvojí n a objetí', 'Dvojí n, objetí a oběti', [
+        mem(L('1. <b>daný</b> (od dát) má jedno n.', '2. <b>cenný</b> (od cena) má dvě n.', '3. <b>objetí</b> je od objímat. <b>Oběti</b> je množné číslo od oběť.')),
+      ], [ex('výběr slova', 'Dostal jsem velké <i>____</i> od maminky. (objetí / oběti)', [['Co maminka udělala?', 'Objala mě → <b>objetí</b>.']], 'objetí')]),
     ],
     bank: [
-      { q: 'Vidím _ v zrcadle.', o: ['mě', 'mně'], c: 0, why: 'Vidím koho? → mě.' },
-      { q: 'Dej to _ .', o: ['mě', 'mně'], c: 1, why: 'Dej komu? → mně.' },
-      { q: 'Bez _ to nejde.', o: ['mě', 'mně'], c: 0, why: 'Bez koho? → mě.' },
-      { q: 'Pomoz _ s úkolem.', o: ['mě', 'mně'], c: 1, why: 'Pomoz komu? → mně.' },
-      { q: 'Zeptej se _ .', o: ['mě', 'mně'], c: 0, why: 'Ptát se koho? → mě.' },
-      { q: 'Řekl to _ .', o: ['mě', 'mně'], c: 1, why: 'Řekl komu? → mně.' },
-      { q: 'de_í (denní)', o: ['n', 'nn'], c: 1, why: 'den + ní → nn.' },
-      { q: 'hlav_í město', o: ['n', 'nn'], c: 0, why: 'hlava + ní → kmen na n nekončí.' },
-      { q: 'kame_ý most', o: ['n', 'nn'], c: 1, why: 'kámen + ný → nn.' },
-      { q: 'ra_í (ranní)', o: ['n', 'nn'], c: 1, why: 'ráno → ran + ní → nn.' },
-      { q: 'podzim_í', o: ['n', 'nn'], c: 0, why: 'podzim + ní, kmen končí na m.' },
+      mc('Vidí ____.', ['mě', 'mně'], 'mě', L('Ptáme se: koho vidí? To je 4. pád.', 'Píšeme <b>mě</b>.')),
+      mc('Líbí se ____ ten film.', ['mně', 'mě'], 'mně', L('Ptáme se: komu se líbí? To je 3. pád.', 'Píšeme <b>mně</b>.')),
+      mc('Doplň: ____kol je hotový.', ['ú', 'ů'], 'ú', L('Písmeno je na začátku slova.', 'Píšeme <b>ú</b>: úkol.')),
+      mc('Na louce se pásl k__ň.', ['kůň', 'kúň'], 'kůň', L('Písmeno je uvnitř slova.', 'Píšeme <b>ů</b>: kůň.')),
+      mc('Dostal jsem ____ od babičky.', ['objetí', 'oběti'], 'objetí', L('Babička mě objala.', 'Je to od slova objímat: <b>objetí</b>.')),
+      mc('To je ____ obraz.', ['cenný', 'cený'], 'cenný', L('Je to od slova <b>cena</b>: cen + ný.', 'Píšeme dvě n: cenný.')),
     ],
   },
+  // ───────────────────────── 1.6 ─────────────────────────
   {
     id: '1.6', name: 'Velká písmena, dohromady a zvlášť',
     steps: [
-      { title: 'Velká písmena', heading: 'Velká písmena', examples: [], html: [
-        p('Velké písmeno mají <b>vlastní jména</b> a jména obyvatel. Přídavná jména z nich odvozená mají malé.'),
-        box('Pravidlo', ['<b>velké:</b> Praha, Česko, Evropa, Vánoce, Velikonoce, Čech, Moravan, Karlův most', '<b>malé:</b> pražský, český, evropský, leden, pondělí, čeština, česky']),
-        mem('Obyvatel (Čech, Moravan) → velké. Jazyk (čeština) a národnost přídavným jménem (český) → malé. Přivlastňovací koncovky <b>-ův, -in</b> → velké: <b>Karlův most</b>, <b>Boženin</b>.'),
-      ].join('') },
-      { title: 'Dohromady a zvlášť', heading: 'Dohromady, nebo zvlášť?', examples: [{ typ: 'zápis', q: 'Vyber správně: <i>Přišel, aby pomohl. / Přišel, a by pomohl.</i>', z: '', s: [['„aby“ je spojka, píše se dohromady.', 'aby pomohl']], r: 'aby' }], html: [
-        p('Několik pravidel, která se často zkouší:'),
-        box('Dohromady', ['spojky: <b>aby, protože, kdyby, jestliže</b>', 'nejvyšší stupeň: <b>nejlepší, nejrychleji</b>', 'příslovce: <b>naposledy, vzhůru</b>']),
-        box('Zvlášť', ['<b>na shledanou</b>', 'předložka a podstatné jméno: <b>k večeru, na stole</b>']),
-      ].join('') },
+      step('Velká písmena', 'Velká písmena', [
+        p('Vlastní názvy píšeme velkým písmenem: <b>Česká republika, Vysoké Tatry</b>. Přídavná jména od vlastních jmen píšeme malým.'),
+        mem(L('1. <b>Vánoce</b> (velké).', '2. <b>vánoční</b> stromeček (malé).')),
+      ], [ex('výběr tvaru', 'Těším se na <i>____</i> stromeček. (vánoční / Vánoční)', [['Je to vlastní název, nebo přídavné jméno?', 'Přídavné jméno → malé písmeno.']], 'vánoční')]),
+      step('Dohromady, nebo zvlášť', 'Dohromady, nebo zvlášť?', [
+        mem(L('1. <b>nakonec</b> = nakonec, závěrem (nakonec jsme to vzdali).', '2. <b>na konec</b> = směr (došli jsme na konec ulice).', '3. <b>včas</b> = dostatečně brzy (přišel včas).', '4. <b>v čas</b> = ve chvíli (v čas odjezdu byl na nádraží).')),
+      ], [ex('výběr zápisu', 'Došli jsme <i>____</i> ulice. (nakonec / na konec)', [['Ptáme se: kam došli?', 'Směr → <b>na konec</b> ulice.']], 'na konec')]),
+      step('Číslovky a přejatá slova', 'Číslovky a přejatá slova', [
+        mem(L('1. <b>čtyři sta</b>, <b>dvě stě</b>: stovky se píšou zvlášť.', '2. Přejatá slova píšeme podle češtiny: <b>fotbal</b>, ne football.')),
+      ], [ex('výběr zápisu', 'Zaplatili jsme <i>____</i> korun. (čtyři sta / čtyřsta)', [['Píšou se stovky dohromady?', 'Ne, zvlášť → <b>čtyři sta</b>.']], 'čtyři sta')]),
     ],
     bank: [
-      { q: 'Obyvatel Čech se jmenuje ...', o: ['čech', 'Čech'], c: 1, why: 'Obyvatel má velké písmeno: Čech.' },
-      { q: 'Přídavné jméno od Praha je ...', o: ['pražský', 'Pražský'], c: 0, why: 'Přídavná jména na -ský píšeme malým písmenem.' },
-      { q: 'Slavný most v Praze je ...', o: ['karlův most', 'Karlův most'], c: 1, why: 'Přivlastňovací přídavné jméno z osobního jména má velké písmeno.' },
-      { q: 'Jazyk, kterým mluvíme, je ...', o: ['čeština', 'Čeština'], c: 0, why: 'Názvy jazyků píšeme malým písmenem.' },
-      { q: 'První měsíc v roce je ...', o: ['leden', 'Leden'], c: 0, why: 'Měsíce a dny píšeme malým písmenem.' },
-      { q: 'Svátky na konci prosince jsou ...', o: ['vánoce', 'Vánoce'], c: 1, why: 'Názvy svátků mají velké písmeno: Vánoce.' },
-      { q: 'Která věta je správně?', o: ['Přišel, a by pomohl.', 'Přišel, aby pomohl.'], c: 1, why: 'Spojka „aby“ se píše dohromady.' },
-      { q: 'Který zápis je správně?', o: ['pro tože', 'protože'], c: 1, why: 'Spojka „protože“ se píše dohromady.' },
-      { q: 'Který zápis je správně?', o: ['nej lepší', 'nejlepší'], c: 1, why: 'Nejvyšší stupeň se píše dohromady.' },
+      mc('Bydlím v ____.', ['České republice', 'české republice'], 'České republice', L('Je to vlastní název.', 'Píšeme velké písmeno: <b>České republice</b>.')),
+      mc('Došli jsme ____ ulice.', ['na konec', 'nakonec'], 'na konec', L('Ptáme se: kam? Je to směr.', 'Píšeme zvlášť: <b>na konec</b>.')),
+      mc('Přišel ____.', ['včas', 'v čas'], 'včas', L('Přišel dostatečně brzy.', 'Píšeme dohromady: <b>včas</b>.')),
+      mc('Zaplatili jsme ____ korun.', ['čtyři sta', 'čtyřsta'], 'čtyři sta', L('Stovky se píšou zvlášť.', 'Správně: <b>čtyři sta</b>.')),
+      mc('Těším se na ____ stromeček.', ['vánoční', 'Vánoční'], 'vánoční', L('Je to přídavné jméno.', 'Píšeme malé písmeno: <b>vánoční</b>.')),
+      mc('Hraji ____.', ['fotbal', 'football'], 'fotbal', L('Přejatá slova píšeme podle češtiny.', 'Správně: <b>fotbal</b>.')),
     ],
   },
+  // ───────────────────────── 1.7 ─────────────────────────
   {
     id: '1.7', name: 'Oprav 4 chyby',
     steps: [
-      { title: 'Postup', heading: 'Jak najít chyby v textu', examples: [{ typ: 'oprava chyb', q: 'Oprav chyby: <i>Kluci šly do mlýna a slyšeli tam hlučné stroje.</i>', z: '', s: [['Kluci jsou mužský životný rod.', 'šly → šli'], ['Mlýn je vyjmenované slovo.', 'mlýna ✓'], ['Slyšeli ✓', 'další chyba není']], r: 'šli' }], html: [
-        p('V úloze typu „oprav 4 chyby“ jsou ve větách 4 chyby z pravidel, která už znáš. Postup:'),
-        box('Postup', ['1. Přečti si celou větu po slovech.', '2. Zastav se u slov s <b>i/y</b>, <b>s/z</b>, <b>mě/mně</b>, <b>nn</b>.', '3. U přísudků hledej podmět a zkontroluj rod.', '4. Zkontroluj velká písmena.']),
-        mem('Chyby jsou skoro vždy v pravidlech z lekcí 1.1–1.6. Hledej jejich typické pasti.'),
-      ].join('') },
+      step('Postup', 'Jak najít chyby v textu', [
+        p('V přijímačkách dostaneš krátký text a máš v něm najít a opravit chyby. Postupuj takhle:'),
+        mem(L('1. Přečti celý text.', '2. Hledej chyby v i/y, v koncovkách, v s/z, ve velkých písmenech a v dohromady/zvlášť.', '3. Oprav je a text přečti znovu.')),
+        trap('Stejná chyba se může objevit <b>dvakrát</b>. Oprav každé místo zvlášť.'),
+      ]),
+      step('Kontrola věty', 'Je věta napsaná správně?', [
+        p('Někdy ve větě chyba <b>není</b>. Zkontroluj každé slovo a teprve potom řekni, že je věta správně.'),
+      ], [ex('ano / ne', 'Je věta „Přišli jsme včas.“ správně napsaná?', [['Zkontroluj slovo včas.', 'Píše se dohromady a s háčkem.'], ['Zkontroluj přísudek.', 'Jsme (mužský rod životný) → přišli.']], 'ano, je správně')]),
     ],
     bank: [
-      { q: 'Která věta je napsána správně?', o: ['Kluci šly do mlýna.', 'Kluci šli do mlýna.', 'Kluci šli do mlína.'], c: 1, why: 'Kluci jsou mužský životný rod (šli); mlýn je vyjmenované slovo.' },
-      { q: 'Která věta je napsána správně?', o: ['Dej to mě.', 'Dej to mně.', 'Dej to mne a vidí mně.'], c: 1, why: 'Dej komu? → mně.' },
-      { q: 'Která věta je napsána správně?', o: ['Stromy v zahradě rostli.', 'Stromy v zahradě rostly.', 'Stromi v zahradě rostly.'], c: 1, why: 'Stromy (neživotný rod) → rostly.' },
-      { q: 'Která věta je napsána správně?', o: ['Zhubl o pět kilo a sbalil kufr.', 'Zhubl o pět kilo a zbalil kufr.', 'Shubl o pět kilo a zbalil kufr.'], c: 0, why: 'zhubnout (z-), sbalit (s-).' },
-      { q: 'Která věta je napsána správně?', o: ['Ve Praze je Karlův most.', 'V Praze je karlův most.', 'V Praze je Karlův most.'], c: 2, why: 'V Praze (správný pád) a Karlův (velké K).' },
-      { q: 'Která věta je napsána správně?', o: ['Denní chléb je hlavní.', 'Dení chléb je hlavní.', 'Denní chléb je hlavnní.'], c: 0, why: 'denní (nn), hlavní (n).' },
-      { q: 'Která věta je napsána správně?', o: ['Přišel, protože pomohl.', 'Přišel, pro tože pomohl.', 'Přišel, aby pomohl, a by se nezlobil.'], c: 0, why: 'Spojky se píšou dohromady a v první možnosti je věta bez chyby.' },
+      mc('Najdi chybu: <b>Nevim, kde jsou klíče.</b>', ['Nevím', 'Nevim', 'Věta je správně'], 'Nevím', L('Slovo <b>nevím</b> se píše s <b>í</b>.', 'Jde o sloveso vědět: já nevím.')),
+      mc('Najdi chybu: <b>Přijel jsem vcas.</b>', ['včas', 'v čas', 'Věta je správně'], 'včas', L('Slovo <b>včas</b> má háček na <b>č</b>.', 'Správně: včas.')),
+      mc('Najdi chybu: <b>Navštívili jsme vysoké tatry.</b>', ['Vysoké Tatry', 'vysoké Tatry', 'Věta je správně'], 'Vysoké Tatry', L('Je to vlastní název.', 'Obě slova píšeme velkým písmenem: <b>Vysoké Tatry</b>.')),
+      mc('Najdi chybu: <b>Ulice byli prázdné.</b>', ['byly', 'byla', 'Věta je správně'], 'byly', L('Ulice jsou ženského rodu.', 'Množné číslo: <b>byly</b>.')),
+      mc('Najdi chybu: <b>Hraji football.</b>', ['fotbal', 'futbal', 'Věta je správně'], 'fotbal', L('Přejatá slova píšeme podle češtiny.', 'Správně: <b>fotbal</b>.')),
+      mc('Najdi chybu: <b>Koupil jsem nový hrnek a daný obraz.</b>', ['Věta je správně', 'Chyba je ve slově „daný“', 'Chyba je ve slově „nový“'], 'Věta je správně', L('Zkontroluj slovo po slovu.', 'Nový je tvrdé -ý, daný má jedno n. <b>Chyba tu není.</b>')),
     ],
   },
 ];

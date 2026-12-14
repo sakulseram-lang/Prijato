@@ -271,3 +271,58 @@ td{padding:10px 12px;border-bottom:1px solid var(--soft)}
 .band .note{color:#B9B3D1}
 .pkseg a{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:15px;padding:9px 16px;border-radius:10px;cursor:pointer;text-decoration:none}
 .pkseg a.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(27,20,64,.1)}
+
+/* Kartičky na opakování (/karticky): velká otočná kartička, ukazatel postupu, Věděl / Nevěděl jsem */
+.kd{max-width:760px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+.kd-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.kd-top h1{margin:0;font-size:clamp(26px,4vw,34px)}
+.kd-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.kd-sel select{min-height:44px;max-width:100%;border-radius:12px;border:1.5px solid var(--line2);background:var(--card);padding:0 12px;font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.kd-chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line2);background:var(--card);font-weight:700;cursor:pointer}
+.kd-chip.on{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.kd-prog{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.kd-count{font-weight:800;font-size:18px}
+.kd-pill{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:0 14px;border-radius:999px;font-weight:700;font-size:14px}
+.kd-pill b{font-size:16px}
+.kd-pill.no{background:var(--warnT);color:var(--warn)}.kd-pill.ok{background:var(--okT);color:var(--ok)}
+.kd-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--soft)}.kd-bar i{display:block}
+.kd-card{perspective:1400px;display:block;width:100%;min-height:clamp(300px,52vh,420px);padding:0;border:0;background:none;cursor:pointer;font:inherit;color:inherit;text-align:center}
+.kd-in{position:relative;display:block;width:100%;min-height:inherit;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.4,.1,.2,1)}
+.kd-card.flip .kd-in{transform:rotateY(180deg)}
+.kd-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px 32px;overflow:auto;border-radius:24px;background:var(--card);box-shadow:0 2px 4px rgba(27,20,64,.06),0 14px 40px rgba(40,20,120,.14);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.kd-face.back{transform:rotateY(180deg);background:var(--blueT)}
+.kd-card:hover .kd-face{box-shadow:0 2px 4px rgba(27,20,64,.08),0 18px 48px rgba(40,20,120,.2)}
+.kd-tag{position:absolute;top:18px;left:22px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blueD)}
+.kd-hint{position:absolute;bottom:16px;font-size:13px;color:var(--faint)}
+.kd-txt{font-size:clamp(22px,3.4vw,30px);font-weight:700;line-height:1.45;max-width:100%}
+.kd-ans{color:var(--blueD)}
+.kd-why{font-size:clamp(17px,2.4vw,21px);line-height:1.6;color:var(--ink);border-top:1px solid var(--line2);padding-top:14px;width:100%}
+.kd-nav{display:flex;align-items:center;justify-content:center;gap:12px}
+.kd-nav button{min-height:56px;border-radius:999px;font-weight:800;font-size:17px;cursor:pointer;border:2px solid var(--line2);background:var(--card);display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s}
+.kd-nav button:not(:disabled):hover{transform:translateY(-2px)}
+.kd-nav button:disabled{opacity:.4;cursor:not-allowed}
+.kd-no,.kd-yes{flex:1 1 0;max-width:240px;padding:0 20px}
+.kd-no{border-color:#F59E0B!important;color:var(--warn)}.kd-yes{border-color:var(--ok)!important;color:var(--ok)}
+.kd-no:not(:disabled):hover{background:var(--warnT)}.kd-yes:not(:disabled):hover{background:var(--okT)}
+.kd-back{width:56px;font-size:22px}
+.kd-keys{text-align:center;margin:0}
+.kd-end{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:36px 24px;border-radius:24px;background:var(--card);box-shadow:0 14px 40px rgba(40,20,120,.14)}
+.kd-end h2{margin:0;font-size:clamp(26px,4vw,34px)}.kd-end .kd-bar{width:100%;max-width:420px}
+.kd-emoji{font-size:48px}.kd-sum{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.kd-btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+@media(max-width:520px){.kd-card{min-height:260px}.kd-nav{flex-wrap:wrap}.kd-back{order:3;width:100%;border-radius:14px;min-height:44px}.kd-no,.kd-yes{max-width:none}.kd-face{padding:56px 20px 40px}}
+
+/* Domů: ukázka kartiček */
+.kpr{display:flex;flex-wrap:wrap;gap:28px;align-items:center}
+.kpr-txt{flex:1 1 340px;display:flex;flex-direction:column;gap:18px}
+.kpr-vis{flex:1 1 340px;max-width:460px;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:24px;background:var(--blueT)}
+.kpr-card{position:relative;display:flex;align-items:center;justify-content:center;min-height:120px;padding:34px 22px 18px;border-radius:18px;background:var(--card);box-shadow:0 10px 30px rgba(40,20,120,.12);text-align:center}
+.kpr-card.back{background:var(--card);margin-left:28px}
+.kpr-tag{position:absolute;top:12px;left:16px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blueD)}
+.kpr-q{font-size:18px;font-weight:700;line-height:1.4}
+.kpr-btns{display:flex;gap:10px;justify-content:center}
+.kpr-no,.kpr-yes{padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;background:var(--card);border:2px solid}
+.kpr-no{border-color:#F59E0B;color:var(--warn)}.kpr-yes{border-color:var(--ok);color:var(--ok)}
+
+/* Čeština: zadání v mini-testu */
+.czq{margin:0;font-size:clamp(20px,3vw,26px);font-weight:600;line-height:1.45}

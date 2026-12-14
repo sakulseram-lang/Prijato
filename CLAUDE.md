@@ -1,6 +1,6 @@
 # Přijato – pokyny pro Claude Code
 
-Webová e-learningová aplikace na přípravu na přijímačky (Cermat) z matematiky a češtiny. Česky, krátké jednoduché texty. Zadání je v `ZADANI.md` (přečti celé, je krátké). Prototyp je `Prijato prototyp.html`.
+Webová e-learningová aplikace na přípravu na přijímačky (Cermat) z matematiky a češtiny. Česky, krátké jednoduché texty. Zadání je v `docs/ZADANI.md` (přečti celé, je krátké). Prototyp je `docs/prototyp.html`.
 
 ## Šetři tokeny
 - **Prototyp NIKDY nečti celý** (4 580 řádků, ~950 KB, asi 250 tisíc tokenů). Používej `grep -n` a čti jen rozsahy řádků (Read s offset/limit).

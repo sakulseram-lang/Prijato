@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { CZECH_MODULES, CZ_LESSONS, LESSONS, MATH_MODULES, TESTS } from '@/lib/content';
+import { CZ_MODULE_TEST } from '@/content/czech/tests';
 import { setSteps, useProgress } from '@/lib/client/progress';
 
 const ring = (s: number, n: number, done: boolean, col: string) => (
@@ -60,7 +61,7 @@ export function SubjectOverview({ subject }: { subject: 'ma' | 'cj' }) {
           const st = avail.reduce((a, [id]) => a + Math.min(p.steps[key(id)] ?? 0, nSteps(id)), 0);
           const tot = avail.reduce((a, [id]) => a + nSteps(id), 0);
           const allDone = avail.length > 0 && n === avail.length && avail.length === m.les.length;
-          const tk = cz ? undefined : MOD_TEST[m.num];
+          const tk = cz ? CZ_MODULE_TEST[m.num] : MOD_TEST[m.num];
           const best = tk ? p.results[tk]?.reduce((x, a) => (a.got / a.max > x.got / x.max ? a : x), p.results[tk][0]) : undefined;
           return (
             <section key={m.num} className="card mod">

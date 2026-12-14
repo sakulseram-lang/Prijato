@@ -4,7 +4,7 @@ import { exprEq, formatNum, parseNum } from './answers';
 export type TestTask = {
   id: string; pts: number; type: 'num' | 'expr' | 'txt' | 'xy' | 'self' | 'yn' | 'mc';
   topic: string; les: string; q: string; m?: string; img?: string; exp?: string; u?: string; disp?: string;
-  a?: number | string; tol?: number; ex?: string; fac?: boolean; acc?: string[]; x?: number; y?: number; o?: string[]; c?: number; tx?: number;
+  a?: number | string; cz?: boolean; cap?: boolean; tol?: number; ex?: string; fac?: boolean; acc?: string[]; x?: number; y?: number; o?: string[]; c?: number; tx?: number;
 };
 export type TestDef = { key: string; num: string | null; name: string; full: string; col: string; min: number; note: string; fixed: boolean; tasks: TestTask[] };
 /** Odpovědi: podle id úlohy; u xy jsou klíče `id|x` a `id|y`; u self je to počet bodů z vlastního hodnocení. */
@@ -35,7 +35,12 @@ export function gradeTask(t: TestTask, a: Answers): GradedRow {
       break;
     }
     case 'expr': ok = !!t.ex && exprEq(v || '', t.ex) && (!t.fac || /\(/.test(v || '')); correct = t.disp ? stripTags(t.disp) : t.ex ?? ''; break;
-    case 'txt': { const nv = String(v || '').replace(/\s/g, '').replace(/[.h]/g, ':'); ok = !!t.acc?.includes(nv); correct = t.disp ? stripTags(t.disp) : t.acc?.[0] ?? ''; break; }
+    case 'txt': {
+      if (t.cz) { // čeština: bez ohledu na mezery a koncovou interpunkci; velká písmena jen když je `cap`
+        const nz = (x: string) => { const y = x.trim().replace(/[.!?„“"”]+$/g, '').replace(/\s+/g, ' ').trim(); return t.cap ? y : y.toLowerCase(); };
+        ok = !!t.acc?.some((x) => nz(x) === nz(v || '')); correct = t.disp ? stripTags(t.disp) : t.acc?.[0] ?? ''; break;
+      }
+      const nv = String(v || '').replace(/\s/g, '').replace(/[.h]/g, ':'); ok = !!t.acc?.includes(nv); correct = t.disp ? stripTags(t.disp) : t.acc?.[0] ?? ''; break; }
     case 'xy': {
       const vx = a[t.id + '|x'], vy = a[t.id + '|y'];
       ok = same(parseNum(vx ?? ''), t.x ?? NaN) && same(parseNum(vy ?? ''), t.y ?? NaN);
