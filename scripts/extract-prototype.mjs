@@ -42,3 +42,13 @@ for (const key of ['vstup', 'n1', 'n2', 'n3', 'mg', 'm2', 'm4']) {
     tasks: c.T.map((t) => { const { exp, ...r } = t; return { ...r, exp: typeof exp === 'string' ? exp : undefined, img: c.img ? c.img(t) || undefined : t.img }; }) };
 }
 write('tests.json', tests);
+
+// Generované testy nanečisto: prototyp je skládá za běhu z generátorů MG.u1–u16 (náhoda). Předgenerujeme 8 různých sad.
+const gen = {};
+const cfgN = P.TESTS.nanecisto;
+for (let k = 1; k <= 8; k++) {
+  const T = cfgN.gen();
+  gen['nanecisto-' + k] = { key: 'nanecisto-' + k, num: '∞', name: 'Test nanečisto z matiky', full: `Test nanečisto z matiky (sada ${k})`, col: '#6D4AFF', min: 70, note: cfgN.note, fixed: true,
+    tasks: T.map((t) => { const { exp, ...r } = t; return { ...r, exp: typeof exp === 'string' ? exp : undefined, img: t.img || undefined }; }) };
+}
+write('tests-gen.json', gen);

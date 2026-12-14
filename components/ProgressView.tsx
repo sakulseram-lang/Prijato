@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { TESTS, LESSONS, MATH_MODULES } from '@/lib/content';
+import { TESTS, LESSONS, MATH_MODULES, isNanecisto } from '@/lib/content';
 import { dayNo, skillLevel, streakLength } from '@/lib/engine/leitner';
 import { useProgress } from '@/lib/client/progress';
 import { LESSON_IDS } from '@/components/DailyPractice';
@@ -28,7 +28,7 @@ export function ProgressView({ parent = false }: { parent?: boolean }) {
   const stepsDone = LESSON_IDS.filter((id) => (p.steps[id] ?? 0) >= (LESSONS[id]?.steps.length ?? 99)).length;
   const levels = LESSON_IDS.map((id) => ({ id, l: lv3(p.skills[id] ? skillLevel(p.skills[id]) : 0) }));
   const cnt = [0, 0, 0, 0]; levels.forEach((x) => cnt[x.l]++);
-  const cermat = (['vstup', 'n1', 'n2', 'n3'] as const).flatMap((k) => (p.results[k] ?? []).map((r) => ({ ...r, key: k }))).sort((a, b) => a.at - b.at);
+  const cermat = Object.entries(p.results).filter(([k]) => ['vstup', 'n1', 'n2', 'n3'].includes(k) || isNanecisto(k)).flatMap(([k, l]) => l.map((r) => ({ ...r, key: k }))).sort((a, b) => a.at - b.at);
   const sc = Object.values(p.scores), avg = sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length) : null;
   const st = streakLength(p.streak, today);
   const goalPts = p.goal.points;
@@ -80,7 +80,7 @@ export function ProgressView({ parent = false }: { parent?: boolean }) {
         </section>
         <section className="card" style={{ padding: 20 }}>
           <h2 style={{ marginTop: 0 }}>Moje testy</h2>
-          <div style={{ display: 'grid', gap: 8 }}>{Object.values(TESTS).map((t) => { const l = p.results[t.key]?.[0]; return <div key={t.key} style={{ display: 'flex', gap: 10, alignItems: 'center' }}><span style={{ flex: 1 }}>{t.full}</span>{l ? <><b>{l.got}/{l.max}</b><Link className="btn" href={`/vysledky/${t.key}`}>Rozbor</Link></> : <Link className="btn" href={`/test/${t.key}`}>Začít</Link>}</div>; })}</div>
+          <div style={{ display: 'grid', gap: 8 }}>{Object.values(TESTS).filter((t) => !isNanecisto(t.key)).map((t) => { const l = p.results[t.key]?.[0]; return <div key={t.key} style={{ display: 'flex', gap: 10, alignItems: 'center' }}><span style={{ flex: 1 }}>{t.full}</span>{l ? <><b>{l.got}/{l.max}</b><Link className="btn" href={`/vysledky/${t.key}`}>Rozbor</Link></> : <Link className="btn" href={`/test/${t.key}`}>Začít</Link>}</div>; })}</div>
         </section>
         <section className="card" style={{ padding: 20 }}>
           <h2 style={{ marginTop: 0 }}>Kam dál</h2>

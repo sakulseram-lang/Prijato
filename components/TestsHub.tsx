@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { TESTS, TEST_ORDER, LESSONS } from '@/lib/content';
+import { TESTS, TEST_ORDER, LESSONS, NANECISTO_KEYS, isNanecisto } from '@/lib/content';
 import { dailyPlan, dayNo, doneToday, streakLength } from '@/lib/engine/leitner';
 import { useProgress } from '@/lib/client/progress';
 import { LESSON_IDS, WHY } from '@/components/DailyPractice';
@@ -24,6 +24,8 @@ export function TestsHub() {
       </section>
     );
   };
+  const nan = Object.entries(p.results).filter(([k]) => isNanecisto(k)).flatMap(([k, l]) => l.map((r) => ({ ...r, k }))).sort((a, b) => b.at - a.at);
+  const nanKey = (() => { const used = new Set(nan.map((x) => x.k)); const fresh = NANECISTO_KEYS.filter((k) => !used.has(k)); const pool = fresh.length ? fresh : NANECISTO_KEYS; return pool[today % pool.length]; })();
   const mathCermat = TEST_ORDER.filter((k) => ['vstup', 'n1', 'n2', 'n3'].includes(k));
   const mods = TEST_ORDER.filter((k) => ['mg', 'm2', 'm4'].includes(k));
   return (
@@ -50,7 +52,15 @@ export function TestsHub() {
       </section>
 
       <div className="tshead" style={{ marginTop: 24 }}><h2>Testy nanečisto z matiky</h2><span className="muted">Podle stavby Cermatu 2026: 16 úloh, 50 bodů, 70 minut, na čas a s rozborem.</span></div>
-      <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))' }}>{mathCermat.map(card)}</div>
+      <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))' }}>
+        <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 8, borderTop: '5px solid #6D4AFF' }}>
+          <h3 style={{ margin: 0 }}>Test nanečisto z matiky ∞</h3>
+          <p className="small muted" style={{ margin: 0 }}>16 úloh · 50 bodů · 70 min. Pokaždé nová čísla, stejná obtížnost jako u přijímaček ({NANECISTO_KEYS.length} sad).</p>
+          {nan[0] && <p className="small" style={{ margin: 0 }}>Poslední pokus: <b>{nan[0].got}/{nan[0].max} b</b> · napsáno {nan.length}×</p>}
+          <div className="navrow" style={{ marginTop: 'auto', justifyContent: 'flex-start' }}><Link className="btn pri" href={`/test/${nanKey}`}>Nový test</Link>{nan[0] && <Link className="btn" href={`/vysledky/${nan[0].k}`}>Rozbor</Link>}</div>
+        </section>
+        {mathCermat.map(card)}</div>
+      <p className="small" style={{ marginTop: 12 }}><Link href="/statistiky-testu">📊 Všechny výsledky a statistiky z testů</Link> · <Link href="/cil">🎯 Můj cíl</Link></p>
       <div className="tshead" style={{ marginTop: 24 }}><h2>Testy z modulů</h2><span className="muted">Kratší testy na jedno téma. Zbývá {Object.keys(LESSONS).length} lekcí na cestě k přijímačkám.</span></div>
       <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))' }}>{mods.map(card)}</div>
       <p className="small muted" style={{ marginTop: 24 }}>Čeština: lekce a testy z češtiny teprve připravujeme. Přehled osnovy najdeš v sekci <Link href="/cestina">Čeština</Link>.</p>
