@@ -19,7 +19,7 @@ export function TestResults({ test }: { test: TestDef }) {
   const [sel, setSel] = useState(0);
   const [all, setAll] = useState(false);
   const isNan = test.fixed || /^(vstup|nanecisto|n\d)/.test(test.key);
-  const backHref = isNan ? '/testy' : test.key.startsWith('cj') ? '/cestina' : '/prehled', backTxt = isNan ? '← Procvičování' : '← Lekce';
+  const backHref = isNan ? '/testy' : test.key.startsWith('cj') ? '/cestina' : '/prehled', backTxt = isNan ? '← Testy nanečisto' : '← Lekce';
   const title = test.full;
   if (!L.length) return (
     <div className="card" style={{ padding: 28 }}><h1 style={{ margin: '0 0 8px', fontSize: 28 }}>Zatím žádné pokusy</h1><p className="muted">Napiš {title.toLowerCase()} a výsledky uvidíš tady.</p><Link className="btn pri" href={`/test/${test.key}`}>Spustit test</Link></div>

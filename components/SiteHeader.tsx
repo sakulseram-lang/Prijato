@@ -9,7 +9,8 @@ export function SiteHeader() {
   const links: [string, string, boolean][] = [
     ['/', 'Domů', p === '/'],
     ['/prehled', 'Lekce', on(p, /^\/(prehled|lekce|mini|karticky|cestina|navod)/)],
-    ['/testy', 'Procvičování', on(p, /^\/(testy|test|vysledky|denni|cil|statistiky-testu)/)],
+    ['/procvicovani', 'Procvičování', on(p, /^\/(procvicovani|denni|cil)/)],
+    ['/testy', 'Testy nanečisto', on(p, /^\/(testy|test|vysledky|souhrnny-test|statistiky-testu)/)],
     ['/pokrok', 'Můj pokrok', on(p, /^\/(pokrok|rodic)/)],
   ];
   return (

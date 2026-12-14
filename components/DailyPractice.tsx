@@ -6,7 +6,9 @@ import { withSeed } from '@/lib/generators/rng';
 import { checkAnswer, formatNum, parseNum } from '@/lib/engine/answers';
 import { dayNo, streakLength, type PlanItem } from '@/lib/engine/leitner';
 import { dailyPlan8 } from '@/lib/engine/daily';
-import { LESSONS, lessonName } from '@/lib/content';
+import { CZ_IDS, CZ_LESSONS, LESSONS, lessonName } from '@/lib/content';
+import type { Subject } from '@/lib/client/progress';
+import { PREREQ } from '@/lib/engine/daily';
 import { finishDaily, markSeen, recordSkill, saveToday, useProgress } from '@/lib/client/progress';
 import { hasDaily, vyber } from '@/lib/daily/registry';
 import { LEVELS, LEVEL_COLOR, LEVEL_NAME, type Hotove, type Level } from '@/lib/daily/types';
@@ -19,10 +21,21 @@ export const LESSON_IDS = Object.keys(LESSONS).sort((a, b) => a.localeCompare(b,
 const days = (n: number) => (n === 1 ? 'den' : n < 5 ? 'dny' : 'dní');
 
 // Jedno zadání v dávce. Generovaná zadání (h) mají úroveň L/S/T, ostatní lekce zatím používají mini-test (t).
-type Item = PlanItem & { h?: Hotove; t?: MiniTask };
+type CzTask = { q: string; o: string[]; c: number; why: string; key: string };
+type Item = PlanItem & { h?: Hotove; t?: MiniTask; z?: CzTask }; // z = úloha z češtiny (výběr z možností)
 
 const rnd = () => Math.random();
+const hash = (t: string) => { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
+/** Úloha z banku češtiny: nedávno ukázané se vynechají, možnosti se zamíchají. */
+function makeCzItem(x: PlanItem, seen: ReadonlySet<string>): Item {
+  const bank = CZ_LESSONS[x.id.slice(1)]?.bank ?? [];
+  const fresh = bank.filter((b) => !seen.has(`${x.id}:${hash(b.q)}`));
+  const b = (fresh.length ? fresh : bank)[Math.floor(rnd() * (fresh.length ? fresh : bank).length)];
+  const o = [...b.o]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
+  return { ...x, z: { q: b.q, o, c: o.indexOf(b.o[b.c]), why: b.why, key: `${x.id}:${hash(b.q)}` } };
+}
 function makeItem(x: PlanItem, level: Level, seen: ReadonlySet<string>, avoidId?: string): Item {
+  if (x.id.startsWith('c')) return makeCzItem(x, seen);
   if (hasDaily(x.id)) { const h = vyber(x.id, level, rnd, seen, avoidId); if (h) return { ...x, h }; }
   const all = withSeed(Math.floor(rnd() * 2 ** 31), MINI[x.id]);
   return { ...x, t: all[Math.floor(rnd() * all.length)] };
@@ -44,18 +57,29 @@ function Donut({ pct }: { pct: number }) {
 type Hist = { val: string; ok: boolean };
 /** Všechno, co se o zadání zobrazuje: vyhodnocení se dělá stejně při odpovídání i při pozdějším prohlížení. */
 function describe(it: Item) {
-  const h = it.h, t = it.t;
+  const h = it.h, t = it.t, z = it.z;
+  if (z) { // čeština: výběr z možností, vysvětlení je u úlohy
+    const letter = (k: number) => String.fromCharCode(65 + k);
+    return { h, t, q: z.q, img: undefined as string | undefined, unit: undefined as string | undefined, kind: 'mc' as const, isFrac: false, isExpr: false, opts: z.o, correct: `${letter(z.c)}) ${z.o[z.c]}`, solution: `<p style="margin:6px 0 0">${z.why}</p>`, shown: (val: string) => `${letter(Number(val))}) ${z.o[Number(val)] ?? ''}`, lvl: undefined as Level | undefined };
+  }
   const q = h ? h.q : t!.q, img = h ? h.img : t!.img, unit = h ? h.u : t!.u;
   const kind = h?.typ ?? 'num', isFrac = h ? h.frac : !!t!.frac, isExpr = h ? kind === 'expr' : !!t?.ex;
   const correct = h ? (kind === 'expr' ? pretty(h.ex ?? '') : kind === 'yn' ? (h.yn ? 'ANO' : 'NE') : kind === 'mc' ? `${String.fromCharCode(65 + (h.ok ?? 0))}) ${h.opts?.[h.ok ?? 0]}${unit ? ` ${unit}` : ''}` : (h.frac ? `${h.exact[0]}/${h.exact[1]}` : formatNum(h.a)) + (unit ? ` ${unit}` : '')) : t!.ex ? t!.ex : t!.disp ?? formatNum(t!.a) + (t!.u ? (t!.u === '°' ? '' : ' ') + t!.u : '');
   const solution = h ? solHtml(h.sol) : t!.sol;
   const shown = (val: string) => (kind === 'yn' ? (val === 'A' ? 'ANO' : 'NE') : kind === 'mc' ? `${String.fromCharCode(65 + Number(val))}) ${h?.opts?.[Number(val)] ?? ''}` : val);
-  return { h, t, q, img, unit, kind, isFrac, isExpr, correct, solution, shown, lvl: h?.uroven as Level | undefined };
+  return { h, t, q, img, unit, kind, isFrac, isExpr, opts: h?.opts, correct, solution, shown, lvl: h?.uroven as Level | undefined };
 }
-const resultHtml = (d: ReturnType<typeof describe>) => `<b>Postup krok za krokem:</b>${d.solution}<div style="margin-top:8px"><b>Správný výsledek: ${d.correct}</b></div>`;
+const resultHtml = (d: ReturnType<typeof describe>, cz = false) => `<b>${cz ? 'Vysvětlení:' : 'Postup krok za krokem:'}</b>${d.solution}<div style="margin-top:8px"><b>Správný výsledek: ${d.correct}</b></div>`;
 
-export function DailyPractice({ preview }: { preview?: string } = {}) {
+const escH = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+
+/** Denní procvičování: 8 příkladů z matematiky (subject ma) nebo 8 z češtiny (subject cj). Každý předmět má svou dávku. */
+export function DailyPractice({ preview, subject = 'ma' }: { preview?: string; subject?: Subject } = {}) {
+  const cz = subject === 'cj';
+  const ids = cz ? CZ_IDS : LESSON_IDS;
+  const sid = (x: string) => (cz ? x.slice(1) : x); // čeština má v klíči předponu c
   const p = useProgress();
+  const batch = cz ? p.todayCj : p.today;
   const [mounted, setMounted] = useState(false);
   const [items, setItems] = useState<Item[] | null>(null);
   const [hist, setHist] = useState<Hist[]>([]);
@@ -78,17 +102,17 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
       setItems(lv.map((l) => ({ ...makeItem({ id: preview, why: 'nové' }, l, seen), lvl: l } as Item)));
       return;
     }
-    if (p.today && p.today.day === today && p.today.items.length) { // dnešní dávka už existuje: pokračuje se, nebo se jen prohlíží
-      const it = p.today.items as Item[];
-      setItems(it); setHist(p.today.hist); setI(Math.min(p.today.hist.length, it.length));
-      setClosed(p.today.done || p.today.hist.length >= it.length);
+    if (batch && batch.day === today && batch.items.length) { // dnešní dávka už existuje: pokračuje se, nebo se jen prohlíží
+      const it = batch.items as Item[];
+      setItems(it); setHist(batch.hist); setI(Math.min(batch.hist.length, it.length));
+      setClosed(batch.done || batch.hist.length >= it.length);
       return;
     }
-    const list = dailyPlan8(LESSON_IDS, p.skills, p.steps, today).map((x) => makeItem(x, p.skills[x.id]?.lvl ?? 'L', seen));
-    markSeen(list.flatMap((x) => (x.h ? [x.h.key] : [])));
-    saveToday({ day: today, items: list, hist: [], done: false });
+    const list = dailyPlan8(ids, p.skills, p.steps, today, undefined, cz ? {} : PREREQ).map((x) => makeItem(x, p.skills[x.id]?.lvl ?? 'L', seen));
+    markSeen(list.flatMap((x) => (x.h ? [x.h.key] : x.z ? [x.z.key] : [])));
+    saveToday({ day: today, items: list, hist: [], done: false }, subject);
     setItems(list);
-  }, [mounted, p, preview, today]);
+  }, [mounted, p, preview, today]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!fb && view === null) input.current?.focus(); }, [i, fb, items, view]);
 
   if (!items) return <p className="muted">Načítám dnešní dávku…</p>;
@@ -113,6 +137,16 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
         return done ? <button key={k} type="button" className={cls} style={{ ...sty, cursor: 'pointer', font: 'inherit' }} title={`Projít příklad ${k + 1} a jeho řešení`} aria-label={`Příklad ${k + 1}: ${res[k] ? 'správně' : 'špatně'}, zobrazit řešení`} onClick={() => setView(k)}>{inner}</button>
           : <span key={k} className={cls} style={{ ...sty, cursor: 'default' }} title={lv ? `${LEVEL_NAME[lv]} úroveň` : 'zatím bez úrovně'}>{inner}</span>;
       })}</div>
+      {cz ? (<>
+      <p className="small muted" style={{ margin: 0 }}>Na vyřešený příklad můžeš kdykoli kliknout a podívat se na jeho vysvětlení.</p>
+      <details className="small" style={{ borderTop: '1px solid var(--line)', paddingTop: 12 }} open>
+        <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Jak algoritmus vybírá příklady</summary>
+        <ul style={{ margin: '8px 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <li><b>Co ti nejde,</b> dostaneš častěji. Co už umíš, jen občas zopakuješ.</li>
+          <li>Dávka má vždy <b>8 příkladů z češtiny</b>. Matematika má svou vlastní dávku.</li>
+        </ul>
+      </details>
+      </>) : (<>
       <p className="small muted" style={{ margin: 0 }}>Písmeno pod číslem je úroveň příkladu: L lehká, S střední, T těžká. Na vyřešený příklad můžeš kdykoli kliknout a podívat se na jeho řešení.</p>
       <details className="small" style={{ borderTop: '1px solid var(--line)', paddingTop: 12 }} open>
         <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Jak algoritmus vybírá příklady</summary>
@@ -127,6 +161,7 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
           <li><b>Níž:</b> 2 špatné po sobě. Dávka má vždy 8 příkladů.</li>
         </ul>
       </details>
+      </>)}
     </div></aside>
   );
 
@@ -134,22 +169,22 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
     const d = describe(items[review]), h = hist[review];
     return (
       <>
-        <div className="crumb"><Link href="/testy">← Procvičování</Link><span aria-hidden="true">/</span><span>{preview ? `Ukázka: lekce ${preview}` : 'Denní procvičování'}</span></div>
+        <div className="crumb"><Link href="/procvicovani">← Procvičování</Link><span aria-hidden="true">/</span><span>{preview ? `Ukázka: lekce ${preview}` : `Denní procvičování · ${cz ? 'čeština' : 'matematika'}`}</span></div>
         <div className="lesson">
           <section className="card art">
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-              <p className="eyebrow" style={{ margin: 0 }}>Příklad {review + 1} z {n} · {items[review].id} {lessonName(items[review].id)}</p>
+              <p className="eyebrow" style={{ margin: 0 }}>Příklad {review + 1} z {n} · {sid(items[review].id)} {lessonName(items[review].id)}</p>
               <span className="pill" style={h.ok ? { background: '#E7F7EC', color: '#15803D' } : { background: '#FDECEC', color: '#B91C1C' }}>{h.ok ? 'vyšlo ti to' : 'nevyšlo'}</span>
               {d.lvl && <span className="pill" style={{ background: LEVEL_COLOR[d.lvl][0], color: LEVEL_COLOR[d.lvl][1], fontWeight: 800 }}>{LEVEL_NAME[d.lvl]} úroveň</span>}
             </div>
             <div className="math" style={{ margin: 0, fontSize: 'clamp(20px,2.6vw,24px)', fontWeight: 600, lineHeight: 1.4 }}><span dangerouslySetInnerHTML={{ __html: d.q }} /></div>
             {d.img && <div dangerouslySetInnerHTML={{ __html: d.img }} />}
-            <p className="math" style={{ margin: 0, fontSize: 18 }}>Tvoje odpověď: <b>{d.shown(h.val)}</b></p>
-            <div className={`fb ${h.ok ? 'ok' : 'bad'}`}><b className="t">{h.ok ? 'Správně!' : 'Tohle nevyšlo.'}</b><div className="math" style={{ fontSize: 18 }} dangerouslySetInnerHTML={{ __html: resultHtml(d) }} /></div>
+            <p className="math" style={{ margin: 0, fontSize: 18 }}>Tvoje odpověď: <b dangerouslySetInnerHTML={{ __html: d.kind === 'yn' || d.kind === 'mc' ? d.shown(h.val) : escH(h.val) }} /></p>
+            <div className={`fb ${h.ok ? 'ok' : 'bad'}`}><b className="t">{h.ok ? 'Správně!' : 'Tohle nevyšlo.'}</b><div className="math" style={{ fontSize: 18 }} dangerouslySetInnerHTML={{ __html: resultHtml(d, cz) }} /></div>
             <div className="navrow">
               <button className="btn" disabled={review === 0} onClick={() => setView(review - 1)}>← Předchozí</button>
               <button className="btn" disabled={review >= answered - 1} onClick={() => setView(review + 1)}>Další →</button>
-              <Link className="btn" href={`/lekce/${items[review].id}`}>Zopakovat lekci</Link>
+              <Link className="btn" href={cz ? `/cestina/lekce/${items[review].id.slice(1)}` : `/lekce/${items[review].id}`}>Zopakovat lekci</Link>
               <button className="btn pri" onClick={() => setView(null)}>{finished ? 'Zpět na přehled' : `Zpět na příklad ${i + 1}`}</button>
             </div>
           </section>
@@ -169,7 +204,7 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
             <h1 style={{ margin: 0, fontSize: 32 }}>{preview ? 'Ukázka hotová!' : 'Dnes máš hotovo!'} {ok} z {n}</h1>
             {!preview && <span className="pill" style={{ alignSelf: 'flex-start', background: 'var(--warnT)', color: 'var(--warn)', fontSize: 17, fontWeight: 800, padding: '8px 16px' }}>🔥 {streak} {days(streak)} v řadě</span>}
             <p className="muted" style={{ margin: 0 }}>{preview ? 'V ukázce se nic neukládá. Skutečná dávka se řídí tím, co ti jde a co ne.' : 'Víc příkladů dnes nejde. Aplikace si zapamatovala, co ti šlo a co ne, a zítra dostaneš znovu hlavně to, co ti dnes nešlo. Příklady a správná řešení si můžeš projít níž.'}</p>
-            <div className="navrow" style={{ justifyContent: 'flex-start' }}><Link className="btn pri" href="/testy">Zpět na testy</Link><Link className="btn" href="/prehled">Do lekcí</Link></div>
+            <div className="navrow" style={{ justifyContent: 'flex-start' }}><Link className="btn pri" href="/procvicovani">Zpět na procvičování</Link><Link className="btn" href={cz ? "/cestina" : "/prehled"}>Do lekcí</Link></div>
           </div>
         </section>
         <section className="card" style={{ padding: 24, marginTop: 16, display: 'grid', gap: 12 }}>
@@ -179,7 +214,7 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
             {items.map((x, k) => { const d = describe(x), r = hist[k]; return (
               <li key={k}><button type="button" onClick={() => setView(k)} style={{ all: 'unset', cursor: 'pointer', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 12px', width: '100%', boxSizing: 'border-box', padding: '10px 14px', border: '1px solid var(--line)', borderRadius: 12 }}>
                 <span className="pill" style={r?.ok ? { background: '#E7F7EC', color: '#15803D' } : { background: '#FDECEC', color: '#B91C1C' }}>{k + 1} · {r ? (r.ok ? 'správně' : 'špatně') : 'nezodpovězeno'}</span>
-                <b>{x.id} {lessonName(x.id)}</b>{d.lvl && <span className="small muted">{LEVEL_NAME[d.lvl]} úroveň</span>}
+                <b>{sid(x.id)} {lessonName(x.id)}</b>{d.lvl && <span className="small muted">{LEVEL_NAME[d.lvl]} úroveň</span>}
                 <span className="small muted" style={{ marginLeft: 'auto' }}>Zobrazit řešení →</span></button></li>); })}
           </ol>
         </section>
@@ -198,7 +233,8 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
     const v = val.trim();
     if (!v || fb) return;
     let ok: boolean;
-    if (h && kind === 'expr') ok = checkAnswer({ ex: h.ex, fac: h.fac }, v);
+    if (it.z) ok = Number(v) === it.z.c;
+    else if (h && kind === 'expr') ok = checkAnswer({ ex: h.ex, fac: h.fac }, v);
     else if (h && kind === 'yn') ok = v === (h.yn ? 'A' : 'N');
     else if (h && kind === 'mc') ok = Number(v) === h.ok;
     else if (h) ok = checkAnswer({ a: h.a, frac: h.frac }, v) && (!h.frac || v.includes('/')); // zlomek se zadává jako zlomek
@@ -213,10 +249,10 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
     }
     const nh = [...hist, { val: v, ok }];
     if (!preview) {
-      recordSkill(id, ok, true, h?.uroven);
+      recordSkill(id, ok, true, h?.uroven, subject);
       const last = nh.length >= n;
       if (last) finishDaily(); // poslední odpověď: den je splněný, i kdyby žák stránku hned zavřel
-      saveToday({ day: today, items, hist: nh, done: last });
+      saveToday({ day: today, items, hist: nh, done: last }, subject);
     }
     setHist(nh); setFb({ ok, val: v, note });
   };
@@ -224,13 +260,13 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
 
   return (
     <>
-      <div className="crumb"><Link href="/testy">← Procvičování</Link><span aria-hidden="true">/</span><span>{preview ? `Ukázka: lekce ${preview}` : 'Denní procvičování'}</span>{!preview && streak > 0 && <span style={{ marginLeft: 'auto' }}>🔥 {streak} {days(streak)}</span>}</div>
+      <div className="crumb"><Link href="/procvicovani">← Procvičování</Link><span aria-hidden="true">/</span><span>{preview ? `Ukázka: lekce ${preview}` : `Denní procvičování · ${cz ? 'čeština' : 'matematika'}`}</span>{!preview && streak > 0 && <span style={{ marginLeft: 'auto' }}>🔥 {streak} {days(streak)}</span>}</div>
       <div className="lesson">
         <section className="card art">
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-            <p className="eyebrow" style={{ margin: 0 }}>Příklad {i + 1} z {n} · {id} {lessonName(id)}</p>
+            <p className="eyebrow" style={{ margin: 0 }}>Příklad {i + 1} z {n} · {sid(id)} {lessonName(id)}</p>
             <span className="pill" style={{ background: bg, color: fg }}>{whyText(it)}</span>
-            {lvl ? <span className="pill" style={{ background: LEVEL_COLOR[lvl][0], color: LEVEL_COLOR[lvl][1], fontWeight: 800 }} title="Úroveň zadání: lehká, střední nebo těžká">{LEVEL_NAME[lvl]} úroveň</span> : <span className="pill" style={{ background: 'var(--soft)', color: 'var(--muted)' }} title="Pro tuto lekci zatím nemáme generovaná zadání s úrovněmi. Použijeme mini-test.">zatím bez úrovní</span>}
+            {lvl ? <span className="pill" style={{ background: LEVEL_COLOR[lvl][0], color: LEVEL_COLOR[lvl][1], fontWeight: 800 }} title="Úroveň zadání: lehká, střední nebo těžká">{LEVEL_NAME[lvl]} úroveň</span> : cz ? null : <span className="pill" style={{ background: 'var(--soft)', color: 'var(--muted)' }} title="Pro tuto lekci zatím nemáme generovaná zadání s úrovněmi. Použijeme mini-test.">zatím bez úrovní</span>}
           </div>
           <div className="math" style={{ margin: 0, fontSize: 'clamp(20px,2.6vw,24px)', fontWeight: 600, lineHeight: 1.4 }}><span dangerouslySetInnerHTML={{ __html: q }} /></div>
           {img && <div dangerouslySetInnerHTML={{ __html: img }} />}
@@ -239,8 +275,8 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
               <fieldset style={{ border: 0, margin: 0, padding: 0 }} disabled={!!fb}>
                 <legend className="muted" style={{ font: "500 13px 'Plus Jakarta Sans',sans-serif", marginBottom: 6 }}>Vyber odpověď</legend>
                 <div className="opts" style={kind === 'yn' ? { gridTemplateColumns: 'repeat(2,minmax(0,140px))' } : undefined}>
-                  {(kind === 'yn' ? [['A', 'ANO'], ['N', 'NE']] : (h?.opts ?? []).map((o, k) => [String(k), `${String.fromCharCode(65 + k)}) ${o}${unit ? ` ${unit}` : ''}`])).map(([k, l]) => (
-                    <label key={k} className="opt"><input type="radio" name="dn" checked={(fb ? fb.val : val) === k} onChange={() => setVal(k)} /><span>{l}</span></label>
+                  {(kind === 'yn' ? [['A', 'ANO'], ['N', 'NE']] : (d.opts ?? []).map((o, k) => [String(k), `${String.fromCharCode(65 + k)}) ${o}${unit ? ` ${unit}` : ''}`])).map(([k, l]) => (
+                    <label key={k} className="opt"><input type="radio" name="dn" checked={(fb ? fb.val : val) === k} onChange={() => setVal(k)} />{it.z ? <span dangerouslySetInnerHTML={{ __html: l }} /> : <span>{l}</span>}</label>
                   ))}
                 </div>
               </fieldset>
@@ -255,9 +291,9 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
           {fb && (
             <>
               <div className={`fb ${fb.ok ? 'ok' : 'bad'}`}><b className="t">{fb.ok ? 'Správně!' : 'Tohle nevyšlo.'}</b>
-                <div className="math" style={{ fontSize: 18 }} dangerouslySetInnerHTML={{ __html: resultHtml(d) }} /></div>
+                <div className="math" style={{ fontSize: 18 }} dangerouslySetInnerHTML={{ __html: resultHtml(d, cz) }} /></div>
               {fb.note && <p className="small" style={{ margin: 0, padding: '10px 14px', borderRadius: 12, background: 'var(--blueT)', color: 'var(--blueD)' }}>{fb.note}</p>}
-              <div className="navrow"><Link className="btn" href={`/lekce/${id}`}>Zopakovat lekci</Link><button className="btn pri" onClick={next}>{i < n - 1 ? 'Další příklad →' : 'Dokončit →'}</button></div>
+              <div className="navrow"><Link className="btn" href={cz ? `/cestina/lekce/${id.slice(1)}` : `/lekce/${id}`}>Zopakovat lekci</Link><button className="btn pri" onClick={next}>{i < n - 1 ? 'Další příklad →' : 'Dokončit →'}</button></div>
             </>
           )}
         </section>

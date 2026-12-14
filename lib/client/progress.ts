@@ -10,8 +10,14 @@ export type TestResult = { got: number; max: number; secs: number; at: number; r
 export type Goal = { schools: string[]; points: number | null };
 /** Dnešní dávka denního procvičování: ukládá se, ať po obnovení stránky zůstane a po dokončení jde jen prohlížet. */
 export type TodayBatch = { day: number; items: unknown[]; hist: { val: string; ok: boolean }[]; done: boolean };
+/** Souhrnný test (matika + čeština): dva výsledky pořízené za sebou. Samotné body jsou v results pod klíči testů. */
+export type Combined = { at: number; mathKey: string; mathAt: number; cjKey: string; cjAt: number };
+export type Subject = 'ma' | 'cj';
 export type Progress = {
-  today?: TodayBatch;
+  today?: TodayBatch; // denní dávka z matiky
+  todayCj?: TodayBatch; // denní dávka z češtiny
+  logCj?: Record<string, { n: number; ok: number }>; // denní procvičování z češtiny po dnech
+  combined?: Combined[]; // souhrnné testy, nejnovější první
   steps: Record<string, number>; // počet dokončených kroků lekce
   scores: Record<string, number>; // nejlepší mini-test v %
   skills: Record<string, SkillState>; // Leitnerovy krabičky podle lekcí
@@ -47,14 +53,16 @@ export const setSteps = (id: string, n: number) => write({ ...read(), steps: { .
 export const saveScore = (id: string, pct: number) => write({ ...read(), scores: { ...read().scores, [id]: Math.max(read().scores[id] ?? 0, pct) } });
 
 /** Zapíše odpověď k dovednosti (lekci): posune Leitnerovu krabičku. */
-export function recordSkill(lessonId: string, ok: boolean, daily = false, level?: Level) {
+export function recordSkill(lessonId: string, ok: boolean, daily = false, level?: Level, subject: Subject = 'ma') {
   const p = read(), today = dayNo();
-  const day = p.log[today] ?? { n: 0, ok: 0 };
+  const logKey = subject === 'cj' ? 'logCj' : 'log';
+  const log = (p[logKey] ?? {}) as Record<string, { n: number; ok: number }>;
+  const day = log[today] ?? { n: 0, ok: 0 };
   let sk = updateSkill(p.skills[lessonId] ?? newSkill(today), ok, today);
   if (level) sk = { ...sk, ...updateLevel(sk, ok, today) }; // úroveň L/S/T se mění jen u generovaných zadání
   const bl = { ...EMPTY.byLevel, ...(p.byLevel ?? {}) };
   if (level && daily) bl[level] = { n: bl[level].n + 1, ok: bl[level].ok + (ok ? 1 : 0) };
-  write({ ...p, byLevel: bl, log: daily ? { ...p.log, [today]: { n: day.n + 1, ok: day.ok + (ok ? 1 : 0) } } : p.log, skills: { ...p.skills, [lessonId]: sk } });
+  write({ ...p, byLevel: bl, [logKey]: daily ? { ...log, [today]: { n: day.n + 1, ok: day.ok + (ok ? 1 : 0) } } : log, skills: { ...p.skills, [lessonId]: sk } });
 }
 /** Zapamatuje si, která zadání se dnes ukázala, ať se do 30 dní neopakují. Starší záznamy maže. */
 export function markSeen(keys: string[]) {
@@ -72,7 +80,8 @@ export const rateRow = (key: string, at: number, rowId: string, got: number) => 
   const p = read();
   write({ ...p, results: { ...p.results, [key]: (p.results[key] ?? []).map((r) => r.at !== at ? r : (() => { const rows = r.rows.map((x) => (x.id === rowId ? { ...x, got: Math.min(x.max, got), shown: `${got} b (sebehodnocení)` } : x)); return { ...r, rows, got: rows.reduce((s, x) => s + x.got, 0) }; })()) } });
 };
-export const saveToday = (today: TodayBatch) => write({ ...read(), today });
+export const saveToday = (today: TodayBatch, subject: Subject = 'ma') => write({ ...read(), [subject === 'cj' ? 'todayCj' : 'today']: today });
+export const saveCombined = (c: Combined) => write({ ...read(), combined: [c, ...(read().combined ?? [])].slice(0, 50) });
 /**
  * Test (vstupní, nanečisto) nastaví začáteční úroveň u každé lekce: co měl žák dobře, dostane těžší příklady, co špatně, začne u lehkých.
  * Všechny úlohy lekce správně (aspoň 2) = těžká, jinak správně střední; cokoli špatně = lehká.

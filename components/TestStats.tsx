@@ -9,7 +9,7 @@ const col = (p: number) => (p >= 80 ? 'var(--ok)' : p >= 50 ? 'var(--warn)' : 'v
 export function TestStats() {
   const p = useProgress();
   const A = Object.entries(p.results).filter(([k]) => TESTS[k]).flatMap(([k, l]) => l.map((r) => ({ ...r, key: k, nm: TESTS[k].full }))).sort((a, b) => a.at - b.at);
-  const head = <><div className="crumb"><Link href="/testy">← Procvičování</Link><span aria-hidden="true">/</span><span>Předchozí výsledky</span></div><p className="eyebrow" style={{ margin: '12px 0 0' }}>Testy nanečisto</p><h1 className="h1" style={{ margin: '4px 0', fontSize: 'clamp(32px,4.6vw,48px)' }}>Tvoje výsledky z testů</h1></>;
+  const head = <><div className="crumb"><Link href="/testy">← Testy nanečisto</Link><span aria-hidden="true">/</span><span>Předchozí výsledky</span></div><p className="eyebrow" style={{ margin: '12px 0 0' }}>Testy nanečisto</p><h1 className="h1" style={{ margin: '4px 0', fontSize: 'clamp(32px,4.6vw,48px)' }}>Tvoje výsledky z testů</h1></>;
   if (!A.length) return <>{head}<section className="card" style={{ padding: 24 }}><p style={{ margin: 0 }}>Zatím nemáš napsaný žádný test. Po prvním testu tu uvidíš průměry, kde nejčastěji chybuješ a kde ti utíká čas.</p><p><Link className="btn pri" href="/test/vstup">Napsat vstupní test</Link></p></section></>;
 
   const pc = (a: { got: number; max: number }) => Math.round((a.got / a.max) * 100);

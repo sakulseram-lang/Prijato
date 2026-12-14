@@ -11,6 +11,7 @@ import { LESSON_IDS } from '@/components/DailyPractice';
 import { makePk } from '@/lib/client/pk-html';
 import schoolsData from '@/content/data/schools.json';
 import { DifficultyStat } from '@/components/DifficultyStat';
+import { CombinedStats, CzDaily, CzTests } from '@/components/PokrokExtra';
 
 const LV3 = [{ n: 'Nezačato', c: '#8A86A3', bg: 'var(--soft)' }, { n: 'Nejde ti', c: '#DC2626', bg: '#FDECEC' }, { n: 'Učíš se', c: '#D97706', bg: '#FFF4DB' }, { n: 'Umíš', c: '#16A34A', bg: '#E7F7EC' }];
 const esc = (t: unknown) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
@@ -18,7 +19,8 @@ const mss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).p
 const lname = (id: string) => `${id} ${LESSONS[id]?.name ?? id}`;
 const ROUTES: Record<string, string> = { '#testy': '/testy', '#denni': '/denni', '#cil': '/cil', '#prehled': '/prehled', '#cenik': '/cenik' };
 const Seg = ({ v, set, items }: { v: string; set: (x: string) => void; items: [string, string][] }) => <div className="pkseg" role="tablist">{items.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={v === k} className={v === k ? 'on' : ''} onClick={() => set(k)}>{l}</button>)}</div>;
-const SUBS: [string, string][] = [['ma', '🔢 Matematika'], ['cj', '📖 Čeština'], ['obe', '➕ Obojí dohromady']];
+const SUBS: [string, string][] = [['ma', '🔢 Matematika'], ['cj', '📖 Čeština'], ['obe', '🧪 Souhrnné testy']];
+const DSUBS: [string, string][] = [['ma', '🔢 Matematika'], ['cj', '📖 Čeština']];
 
 export function ProgressView({ parent = false }: { parent?: boolean }) {
   const p = useProgress();
@@ -37,9 +39,7 @@ export function ProgressView({ parent = false }: { parent?: boolean }) {
     const A = Object.entries(p.results).filter(([k]) => ['vstup', 'n1', 'n2', 'n3'].includes(k) || k.startsWith('nanecisto-')).flatMap(([k, l]) => l.map((r) => ({ ...r, key: k, nm: TESTS[k]?.name ?? k }))).sort((a, b) => a.at - b.at);
     const D = demo ? pk.pkDemo() : { A, log: p.log, skills: p.skills };
     const sec = (x: string) => x;
-    const body = tab === 'testy'
-      ? sec(sub === 'ma' ? pk.pkMath(D) : sub === 'cj' ? pk.pkCJ() : pk.pkBoth(D))
-      : sec(dsub === 'ma' ? pk.pkDaily(D) : dsub === 'cj' ? pk.pkCJDaily() : '<p class="small muted" style="margin:0">Kalendář, série dní a počty příkladů tu budou za matiku i češtinu dohromady. Procvičování z češtiny připravujeme, takže teď vidíš jen matiku.</p>' + pk.pkDaily(D));
+    const body = tab === 'testy' ? (sub === 'ma' ? pk.pkMath(D) : '') : dsub === 'ma' ? pk.pkDaily(D) : '';
     return body.replace(/href="(#[a-z]+)(?:\/|")/g, (m: string, h: string) => (ROUTES[h] ? `href="${ROUTES[h]}"` : m)).replace(/href="#lekce\/([0-9.]+)"/g, 'href="/lekce/$1"');
   }, [p, tab, sub, demo, dsub]);
   const real = Object.values(p.results).some((l) => l.length) || Object.keys(p.log).length > 0;
@@ -57,9 +57,13 @@ export function ProgressView({ parent = false }: { parent?: boolean }) {
       {demo ? <div className="pkdemo">👀 Prohlížíš si <b>ukázková data</b>, takhle to bude vypadat po 13 testech a pár měsících přípravy. <button type="button" className="linkbtn" onClick={() => setDemo(false)}>Zpět na moje data</button></div>
         : real ? <p className="small muted" style={{ margin: 0 }}><button type="button" className="linkbtn" onClick={() => setDemo(true)}>Ukázat ukázková data</button></p> : null}
       <Seg v={tab} set={setTab} items={[['testy', '📝 Testy nanečisto'], ['denni', '🔥 Denní procvičování']]} />
-      {tab === 'testy' ? <Seg v={sub} set={setSub} items={SUBS} /> : <Seg v={dsub} set={setDsub} items={SUBS} />}
-      {tab === 'denni' && dsub !== 'cj' && !demo && <DifficultyStat />}
-      <div onClick={onClick} style={{ display: 'flex', flexDirection: 'column', gap: 18 }} dangerouslySetInnerHTML={{ __html: html }} />
+      {tab === 'testy' ? <Seg v={sub} set={setSub} items={SUBS} /> : <Seg v={dsub} set={setDsub} items={DSUBS} />}
+      {tab === 'denni' && <p className="small" style={{ margin: 0, padding: '10px 14px', borderRadius: 12, background: 'var(--blueT)', color: 'var(--blueD)' }}>Denní procvičování má dvě části: <b>8 příkladů z matematiky</b> a <b>8 příkladů z češtiny</b> každý den. Vynechané dny se nesčítají.</p>}
+      {tab === 'denni' && dsub === 'ma' && !demo && <DifficultyStat />}
+      {tab === 'testy' && sub === 'cj' && <CzTests />}
+      {tab === 'testy' && sub === 'obe' && <CombinedStats />}
+      {tab === 'denni' && dsub === 'cj' && <CzDaily />}
+      {((tab === 'testy' && sub === 'ma') || (tab === 'denni' && dsub === 'ma')) && <div onClick={onClick} style={{ display: 'flex', flexDirection: 'column', gap: 18 }} dangerouslySetInnerHTML={{ __html: html }} />}
     </>
   );
 }

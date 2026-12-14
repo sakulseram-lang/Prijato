@@ -20,7 +20,7 @@ export function DifficultyStat() {
   const col = pct == null ? 'var(--muted)' : pct < 50 ? LEVEL_COLOR.L[2] : pct < 84 ? LEVEL_COLOR.S[2] : LEVEL_COLOR.T[2];
   return (
     <section className="card pkc">
-      <div className="anhead"><h2>Průměrná obtížnost</h2><span className="small muted">Počítá se ze všech příkladů z denního procvičování: správný těžký příklad přidá nejvíc, špatný nic.</span></div>
+      <div className="anhead"><h2>Průměrná obtížnost (matematika)</h2><b style={{ color: 'var(--ok)', fontSize: 16 }}>Čím vyšší procento, tím lepší.</b></div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px 32px', alignItems: 'center' }}>
         <div style={{ minWidth: 150 }}>
           <div style={{ fontSize: 48, fontWeight: 800, lineHeight: 1, color: col }}>{pct == null ? '–' : `${pct} %`}</div>
@@ -47,7 +47,7 @@ export function DifficultyStat() {
           );
         })}
       </div>
-      <p className="small muted" style={{ margin: 0 }}>Čím těžší příklady řešíš správně, tím vyšší procento. Příklad: 2 lehké správně z 8 je asi 8 %, tedy mezi 0 a 33 %. Samé lehké správně je 33 %, samé střední 67 % a samé těžké 100 %.</p>
+      <p style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Čím vyšší procento, tím lepší jsi. Vyšší procento znamená, že zvládáš těžší příklady.</p>
     </section>
   );
 }

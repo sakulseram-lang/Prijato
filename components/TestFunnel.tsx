@@ -13,7 +13,7 @@ const NAMES = ['Tvůj cíl', 'Účet', 'Start testu'];
 const Steps = ({ on }: { on: number }) => (
   <ol className="fsteps">{NAMES.map((t, i) => <li key={t} className={i + 1 < on ? 'done' : i + 1 === on ? 'on' : ''}><span>{i + 1 < on ? '✓' : i + 1}</span>{t}</li>)}</ol>
 );
-const Crumb = () => <div className="crumb"><Link href="/testy">← Procvičování</Link><span aria-hidden="true">/</span><span>Vstupní test z matiky</span></div>;
+const Crumb = () => <div className="crumb"><Link href="/testy">← Testy nanečisto</Link><span aria-hidden="true">/</span><span>Vstupní test z matiky</span></div>;
 
 // Trychtýř před vstupním testem: 1 cíl (nepovinný) → 2 účet → 3 „Připrav se na test“.
 export function TestFunnel({ test }: { test: TestDef }) {

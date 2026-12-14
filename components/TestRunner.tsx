@@ -4,17 +4,20 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { answered, gradeTask, type Answers, type TestDef, type TestTask } from '@/lib/engine/grade';
 import { LESSONS } from '@/lib/content';
-import { recordTest, saveResult } from '@/lib/client/progress';
+import { recordTest, saveResult, type TestResult } from '@/lib/client/progress';
 
 const H = ({ html, className }: { html: string; className?: string }) => <div className={className} dangerouslySetInnerHTML={{ __html: html }} />; // obsah je náš (content/data)
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const kind: Record<TestTask['type'], string> = { num: 'napiš výsledek', expr: 'napiš výraz', txt: 'napiš odpověď', xy: 'napiš obě neznámé', self: 'nakresli na papír a po odevzdání se ohodnoť', yn: 'rozhodni, zda je tvrzení pravdivé', mc: 'vyber jednu možnost' };
 
-export function TestRunner({ test, top }: { test: TestDef; top?: React.ReactNode }) {
+/** Souhrnný test (matika + čeština): test se spustí rovnou a po odevzdání se místo výsledků zavolá onFinish. */
+export type Combo = { part: 1 | 2; label: string; onFinish: (r: TestResult) => void };
+
+export function TestRunner({ test, top, combo }: { test: TestDef; top?: React.ReactNode; combo?: Combo }) {
   const router = useRouter();
   const T = test.tasks;
   const max = useMemo(() => T.reduce((a, t) => a + t.pts, 0), [T]);
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(!!combo);
   const [i, setI] = useState(0);
   const [a, setA] = useState<Answers>({});
   const [left, setLeft] = useState(test.min * 60);
@@ -27,9 +30,11 @@ export function TestRunner({ test, top }: { test: TestDef; top?: React.ReactNode
     doneRef.current = true;
     const rows = T.map((t) => { const g = gradeTask(t, a); return { id: t.id, topic: t.topic, les: t.les, max: t.pts, got: g.got, shown: g.shown, correct: g.correct, sec: tm.current[t.id] ?? 0, ans: g.ans }; });
     const got = rows.reduce((s, r) => s + r.got, 0);
-    saveResult(test.key, { got, max, secs: Math.min(test.min * 60, Math.floor((Date.now() - t0.current) / 1000)), at: Date.now(), rows });
+    const result: TestResult = { got, max, secs: Math.min(test.min * 60, Math.floor((Date.now() - t0.current) / 1000)), at: Date.now(), rows };
+    saveResult(test.key, result);
     if (test.fixed) recordTest(rows.filter((r) => LESSONS[r.les]).map((r) => ({ les: r.les, ok: r.got === r.max }))); // vstupní test a testy nanečisto posouvají denní plán
-    router.push(`/vysledky/${test.key}`);
+    if (combo) combo.onFinish(result);
+    else router.push(`/vysledky/${test.key}`);
   };
 
   useEffect(() => {
@@ -53,7 +58,7 @@ export function TestRunner({ test, top }: { test: TestDef; top?: React.ReactNode
     return (
       <>
         {top}
-        <div className="crumb"><Link href="/testy">← Procvičování</Link><span aria-hidden="true">/</span><span>{test.full}</span></div>
+        <div className="crumb"><Link href="/testy">← Testy nanečisto</Link><span aria-hidden="true">/</span><span>{test.full}</span></div>
         <section className="card tintro">
           <p className="eyebrow" style={{ margin: 0 }}>{first ? 'Tvůj první test' : 'Test nanečisto'}</p>
           <h1 style={{ margin: 0, fontSize: 'clamp(30px,4.6vw,44px)' }}>{test.full}</h1>
@@ -62,7 +67,7 @@ export function TestRunner({ test, top }: { test: TestDef; top?: React.ReactNode
           <div className="tibox"><b style={{ fontSize: 19 }}>Než test spustíš, rozmysli si to a připrav se</b>
             <ul className="tilist">{test.key.startsWith('cj') ? <>{li('📖', 'Žádné nápovědy', 'Slovníky ani pravidla si nehledej. U přijímaček je mít nebudeš.')}{li('✍️', 'Piš celé slovo', 'U úloh s textem piš opravené slovo celé, ne jen písmeno.')}</> : <>{li('📝', 'Papír a tužku na výpočty', 'U některých úloh si postup piš na papír, jako u přijímaček.')}{li('📐', 'Rýsovací potřeby', 'Pravítko s ryskou, kružítko, ostrou tužku a propisku na obtažení výsledku konstrukce.')}{li('🚫', 'Žádnou kalkulačku', 'U přijímaček ji mít nebudeš, tak ani tady.')}</>}{li('⏱️', `${test.min} minut v klidu`, 'Po spuštění se rozběhne čas a nejde zastavit. Vyber si chvíli, kdy tě nikdo nebude rušit.')}</ul></div>
           <div className="tibox" style={{ background: 'var(--okT)' }}><b style={{ fontSize: 19 }}>Co tě čeká po odevzdání</b>
-            <p style={{ margin: 0 }}>Detailní analýza tvojí připravenosti: kolik bodů máš v každé oblasti, kde ti utekl čas, které lekce si doplnit, a plán do přijímaček na míru.{first ? ' Test pak najdeš v sekci Procvičování mezi testy nanečisto a můžeš si ho kdykoli zopakovat.' : ''}</p></div>
+            <p style={{ margin: 0 }}>Detailní analýza tvojí připravenosti: kolik bodů máš v každé oblasti, kde ti utekl čas, které lekce si doplnit, a plán do přijímaček na míru.{first ? ' Test pak najdeš v sekci Testy nanečisto mezi testy nanečisto a můžeš si ho kdykoli zopakovat.' : ''}</p></div>
           <div className="tbtns"><button type="button" className="btn pri big" onClick={() => setStarted(true)}>Mám vše připravené, spustit test ▶</button><Link className="btn big" href="/testy">Ještě ne</Link></div>
         </section>
       </>
@@ -91,7 +96,8 @@ export function TestRunner({ test, top }: { test: TestDef; top?: React.ReactNode
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', marginTop: 12 }}>
         <span className="mnum" style={{ background: test.col, width: 36, height: 36, fontSize: 17 }}>{test.num ?? '✓'}</span>
         <h1 style={{ margin: 0, fontSize: 22 }}>{test.full}</h1>
-        <span className="pill" style={{ background: 'var(--warnT)', color: 'var(--warn)' }}>Ostrý režim · výsledky až po odevzdání</span>
+        {combo && <span className="pill" style={{ background: 'var(--blueT)', color: 'var(--blueD)', fontWeight: 800 }}>Souhrnný test · část {combo.part} ze 2 · {combo.label}</span>}
+        <span className="pill" style={{ background: 'var(--warnT)', color: 'var(--warn)' }}>Ostrý režim · výsledky až po odevzdání{combo ? ' obou částí' : ''}</span>
         <span style={{ flex: 1 }} />
         <span className="timer" aria-label="Zbývající čas">{mmss(left)}</span>
         <button className="btn pri" onClick={() => { if (confirm(`Odevzdat test? Vyplněno ${doneCount} z ${countable} úloh.`)) submit(); }}>Odevzdat test</button>
