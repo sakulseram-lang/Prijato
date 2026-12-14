@@ -8,7 +8,7 @@ const TYP: Record<string, string> = { GY4: 'gymnázium', LYC: 'lyceum', SOS: 'SO
 const norm = (x: string) => String(x || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 export type SchoolHit = { key: string; name: string; obec: string; obor: string; typ: string; min: number };
 
-export function GoalForm() {
+export function GoalForm({ funnel }: { funnel?: { onNext: () => void } } = {}) {
   const p = useProgress();
   const [db, setDb] = useState<Sdb | null>(null);
   const [q, setQ] = useState('');
@@ -34,9 +34,14 @@ export function GoalForm() {
 
   return (
     <>
+      {funnel ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><p className="eyebrow" style={{ margin: 0 }}>Krok 1 ze 3 · nepovinné</p><h1 className="h1" style={{ margin: 0, fontSize: 'clamp(28px,4.2vw,40px)' }}>Kam se chceš dostat?</h1>
+          <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 720 }}>Vyber školy, kam se hlásíš. Po testu ti ukážeme, na kterou bys teď dosáhl a kolik bodů ti do které chybí. Body z přijímaček 2026 doplníme sami. Pomůže nám to i s přesnějším rozborem.</p></div>
+      ) : (<>
       <div className="crumb"><Link href="/testy">← Procvičování</Link><span aria-hidden="true">/</span><span>Můj cíl</span></div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><p className="eyebrow" style={{ margin: 0 }}>Můj cíl</p><h1 className="h1" style={{ margin: 0, fontSize: 'clamp(32px,4.6vw,48px)' }}>Kam se hlásíš?</h1>
         <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 720 }}>Začni psát název školy nebo město a vyber obor. Body, které na něj stačily u přijímaček 2026, doplníme sami. Po každém testu pak uvidíš, jestli bys na školu teď dosáhl a kolik ti chybí.</p></div>
+      </>)}
 
       <section className="card" style={{ padding: 24, display: 'grid', gap: 12 }}>
         <b style={{ fontSize: 18 }}>Cílové školy</b>
@@ -65,7 +70,8 @@ export function GoalForm() {
         <b style={{ fontSize: 18 }}>Cílové body</b>
         <p className="muted" style={{ margin: 0 }}>Kolik bodů ze 100 chceš u přijímaček mít. Když nevyplníš, vezmeme nejvyšší hranici z tvých škol{mins.length ? ` (${Math.max(...mins)} b)` : ''}.</p>
         <label style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 18 }}><input className="ans" style={{ maxWidth: 120 }} inputMode="numeric" value={target} onChange={(e) => saveTarget(e.target.value)} placeholder={eff ? String(eff) : '75'} /> bodů ze 100</label>
-        <div className="navrow" style={{ justifyContent: 'flex-start' }}><Link className="btn pri big" href="/testy">Hotovo</Link>{(p.goal.schools.length > 0 || p.goal.points) && <button className="btn big" onClick={() => { if (confirm('Opravdu smazat školy i body?')) setGoal({ schools: [], points: null }); }}>Smazat cíl</button>}</div>
+        {funnel ? <div className="tbtns"><button type="button" className="btn pri big" onClick={funnel.onNext}>Pokračovat →</button><button type="button" className="linkbtn" onClick={funnel.onNext}>Přeskočit, zatím nevím</button></div> : null}
+        <div className="navrow" style={{ justifyContent: 'flex-start' }}>{!funnel && <Link className="btn pri big" href="/testy">Hotovo</Link>}{(p.goal.schools.length > 0 || p.goal.points) && <button className="btn big" onClick={() => { if (confirm('Opravdu smazat školy i body?')) setGoal({ schools: [], points: null }); }}>Smazat cíl</button>}</div>
       </section>
     </>
   );

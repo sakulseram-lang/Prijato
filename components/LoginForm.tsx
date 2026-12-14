@@ -6,7 +6,7 @@ import { authConfigured, supabaseBrowser } from '@/lib/supabase/client';
 import { NoAuth } from '@/components/NoAuth';
 import { AuthShell } from '@/components/AuthShell';
 
-export function LoginForm({ linkError }: { linkError?: boolean }) {
+export function LoginForm({ linkError, onTab, onDone }: { linkError?: boolean; onTab?: (t: 'reg' | 'log') => void; onDone?: () => void } = {}) {
   const router = useRouter();
   const [err, setErr] = useState(linkError ? 'Odkaz z e-mailu už neplatí. Přihlas se, nebo si pošli nový.' : '');
   const [busy, setBusy] = useState(false);
@@ -19,16 +19,17 @@ export function LoginForm({ linkError }: { linkError?: boolean }) {
     const { error } = await supabaseBrowser().auth.signInWithPassword({ email: String(f.get('email')).trim(), password: String(f.get('password')) });
     setBusy(false);
     if (error) setErr('E-mail nebo heslo nesedí, nebo účet ještě není potvrzený e-mailem.');
+    else if (onDone) onDone();
     else { router.push('/ucet'); router.refresh(); }
   };
   return (
-    <AuthShell tab="log">
+    <AuthShell tab="log" onTab={onTab}>
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <label className="fl"><span className="small muted">E-mail</span><input className="gin" name="email" type="email" required autoComplete="email" placeholder="jmeno@email.cz" /></label>
         <label className="fl"><span className="small muted">Heslo</span><input className="gin" name="password" type="password" required autoComplete="current-password" /></label>
         <button className="btn pri big" style={{ justifyContent: 'center' }} disabled={busy}>{busy ? 'Chvilku…' : 'Přihlásit se →'}</button>
         {err && <p className="fb bad" role="alert">{err}</p>}
-        <p className="small muted" style={{ margin: 0 }}>Nemáš účet? <Link href="/registrace">Vytvořit účet zdarma</Link></p>
+        {!onTab && <p className="small muted" style={{ margin: 0 }}>Nemáš účet? <Link href="/registrace">Vytvořit účet zdarma</Link></p>}
       </form>
     </AuthShell>
   );

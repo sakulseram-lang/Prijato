@@ -6,7 +6,7 @@ import { TERMS_VERSION } from '@/lib/legal';
 import { NoAuth } from '@/components/NoAuth';
 import { AuthShell } from '@/components/AuthShell';
 
-export function RegisterForm() {
+export function RegisterForm({ next, onTab, onDone }: { next?: string; onTab?: (t: 'reg' | 'log') => void; onDone?: () => void } = {}) {
   const [role, setRole] = useState<'zak' | 'rodic'>('zak');
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -16,7 +16,8 @@ export function RegisterForm() {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     setBusy(true); setMsg(null);
-    const { error } = await supabaseBrowser().auth.signUp({
+    if (next) document.cookie = `pr_next=${encodeURIComponent(next)}; path=/; max-age=3600; samesite=lax`; // po potvrzení e-mailu se vrátí sem
+    const { data, error } = await supabaseBrowser().auth.signUp({
       email: String(f.get('email')).trim(), password: String(f.get('password')),
       options: {
         emailRedirectTo: `${location.origin}/auth/callback`,
@@ -24,12 +25,13 @@ export function RegisterForm() {
       },
     });
     setBusy(false);
+    if (!error && data.session && onDone) { onDone(); return; } // potvrzení e-mailem je vypnuté, rovnou jsi přihlášený
     setMsg(error ? { ok: false, t: error.message.includes('already') ? 'Tenhle e-mail už má účet. Zkus se přihlásit.' : 'Registrace se nepovedla. Zkontroluj údaje a zkus to znovu.' }
-                 : { ok: true, t: 'Hotovo! Poslali jsme ti e-mail. Klikni na odkaz v něm a účet se potvrdí.' });
+                 : { ok: true, t: 'Hotovo! Poslali jsme ti e-mail. Klikni na odkaz v něm, účet se potvrdí a vrátíš se sem.' });
   };
 
   return (
-    <AuthShell tab="reg">
+    <AuthShell tab="reg" onTab={onTab}>
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div className="pkseg" role="radiogroup" aria-label="Kdo jsi" style={{ alignSelf: 'flex-start' }}>
           <button type="button" role="radio" aria-checked={role === 'zak'} className={role === 'zak' ? 'on' : ''} onClick={() => setRole('zak')}>🎒 Jsem žák</button>

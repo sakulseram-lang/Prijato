@@ -10,7 +10,7 @@ const H = ({ html, className }: { html: string; className?: string }) => <div cl
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const kind: Record<TestTask['type'], string> = { num: 'napiš výsledek', expr: 'napiš výraz', txt: 'napiš odpověď', xy: 'napiš obě neznámé', self: 'nakresli na papír a po odevzdání se ohodnoť', yn: 'rozhodni, zda je tvrzení pravdivé', mc: 'vyber jednu možnost' };
 
-export function TestRunner({ test }: { test: TestDef }) {
+export function TestRunner({ test, top }: { test: TestDef; top?: React.ReactNode }) {
   const router = useRouter();
   const T = test.tasks;
   const max = useMemo(() => T.reduce((a, t) => a + t.pts, 0), [T]);
@@ -52,6 +52,7 @@ export function TestRunner({ test }: { test: TestDef }) {
     const li = (ic: string, b: string, p?: string) => <li><span className="tiico" aria-hidden="true">{ic}</span><span><b>{b}</b>{p && <><br /><span className="muted">{p}</span></>}</span></li>;
     return (
       <>
+        {top}
         <div className="crumb"><Link href="/testy">← Procvičování</Link><span aria-hidden="true">/</span><span>{test.full}</span></div>
         <section className="card tintro">
           <p className="eyebrow" style={{ margin: 0 }}>{first ? 'Tvůj první test' : 'Test nanečisto'}</p>

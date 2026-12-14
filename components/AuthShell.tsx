@@ -7,14 +7,19 @@ const BEN: [string, string, string][] = [
   ['👨‍👩‍👧', 'Účet pro rodiče', 'propojíte se a rodič vidí výsledky, chyby i čas'],
 ];
 
-export function AuthShell({ tab, children }: { tab: 'reg' | 'log'; children: React.ReactNode }) {
+export function AuthShell({ tab, children, onTab }: { tab: 'reg' | 'log'; children: React.ReactNode; onTab?: (t: 'reg' | 'log') => void }) {
   return (
     <>
       <div className="authgrid">
         <section className="card authcard">
           <div className="pkseg" role="tablist" style={{ alignSelf: 'stretch', display: 'grid', gridTemplateColumns: '1fr 1fr' }}>
-            <Link href="/registrace" role="tab" className={tab === 'reg' ? 'on' : ''} style={{ textAlign: 'center' }}>Vytvořit účet</Link>
-            <Link href="/prihlaseni" role="tab" className={tab === 'log' ? 'on' : ''} style={{ textAlign: 'center' }}>Přihlásit se</Link>
+            {onTab ? (<>
+              <button type="button" role="tab" aria-selected={tab === 'reg'} className={tab === 'reg' ? 'on' : ''} onClick={() => onTab('reg')}>Vytvořit účet</button>
+              <button type="button" role="tab" aria-selected={tab === 'log'} className={tab === 'log' ? 'on' : ''} onClick={() => onTab('log')}>Přihlásit se</button>
+            </>) : (<>
+              <Link href="/registrace" role="tab" className={tab === 'reg' ? 'on' : ''} style={{ textAlign: 'center' }}>Vytvořit účet</Link>
+              <Link href="/prihlaseni" role="tab" className={tab === 'log' ? 'on' : ''} style={{ textAlign: 'center' }}>Přihlásit se</Link>
+            </>)}
           </div>
           <h1 style={{ margin: 0, fontSize: 'clamp(26px,3.6vw,34px)' }}>{tab === 'reg' ? 'Začni zdarma' : 'Vítej zpátky'}</h1>
           {children}
