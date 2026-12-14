@@ -8,7 +8,8 @@ export function SiteHeader() {
   const p = usePathname() || '/';
   const links: [string, string, boolean][] = [
     ['/', 'Domů', p === '/'],
-    ['/prehled', 'Lekce', on(p, /^\/(prehled|lekce|mini|karticky|cestina|navod)/)],
+    ['/prehled', 'Lekce', on(p, /^\/(prehled|lekce|mini|cestina|navod)/)],
+    ['/karticky', 'Kartičky', on(p, /^\/karticky/)],
     ['/testy', 'Procvičování', on(p, /^\/(testy|test|vysledky|denni|cil|statistiky-testu)/)],
     ['/pokrok', 'Můj pokrok', on(p, /^\/(pokrok|rodic)/)],
   ];
