@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation';
 import { authConfigured, supabaseServer } from '@/lib/supabase/server';
-import { AccountPanel, type LinkRow, type Invite } from '@/components/AccountPanel';
+import { AccountPanel, type LinkRow, type Invite, type Plan } from '@/components/AccountPanel';
 import { NoAuth } from '@/components/NoAuth';
 
 export const metadata = { title: 'Účet – Přijato' };
@@ -11,7 +11,7 @@ export default async function Ucet() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/prihlaseni');
 
-  const { data: me } = await supabase.from('profiles').select('id, role, name, under_15').eq('id', user.id).single();
+  const { data: me } = await supabase.from('profiles').select('id, role, name, under_15, news_opt_in, created_at').eq('id', user.id).single();
   if (!me) redirect('/prihlaseni');
 
   const { data: links } = await supabase.from('guardian_links').select('id, parent_id, child_id, state, invited_email, initiated_by').neq('state', 'revoked');
@@ -25,6 +25,7 @@ export default async function Ucet() {
     return { id: l.id, state: l.state, otherId: otherId ?? null, name: p?.name ?? '', invitedEmail: l.invited_email, needsConsent: consent === false };
   }));
   const { data: invites } = await supabase.rpc('my_pending_invites');
+  const { data: sub } = await supabase.from('subscriptions').select('plan, valid_until').eq('beneficiary_id', me.id).eq('status', 'active').gte('valid_until', new Date().toISOString().slice(0, 10)).order('paid_at', { ascending: false }).limit(1).maybeSingle();
 
-  return <AccountPanel me={{ name: me.name, role: me.role, email: user.email ?? '' }} links={rows} invites={(invites ?? []) as unknown as Invite[]} />;
+  return <AccountPanel me={{ name: me.name, role: me.role, email: user.email ?? '', since: me.created_at, news: me.news_opt_in }} links={rows} invites={(invites ?? []) as unknown as Invite[]} plan={(sub ?? null) as Plan} />;
 }
