@@ -33,3 +33,12 @@ console.log('lekce:', Object.keys(lessons).join(' '));
 
 fs.writeFileSync(new URL('../app/prototype-injected.css', import.meta.url), '/* Styly, které prototyp vkládal skriptem za běhu (extract-prototype.mjs) */\n' + P.INJECTED_CSS.join('\n'));
 console.log('injected css bloků:', P.INJECTED_CSS.length);
+
+// Testy (mg, m2, m4 z modulů; vstup, n1–n3 ve struktuře Cermatu). Obrázky se vyřeší přes cfg.img.
+const tests = {};
+for (const key of ['vstup', 'n1', 'n2', 'n3', 'mg', 'm2', 'm4']) {
+  const c = P.TESTS[key];
+  tests[key] = { key, num: c.num ?? null, name: c.name, full: c.full ?? 'Test z modulu ' + c.name, col: c.col ?? '#6D4AFF', min: c.min, note: c.note ?? '', fixed: !!c.fixed,
+    tasks: c.T.map((t) => { const { exp, ...r } = t; return { ...r, exp: typeof exp === 'string' ? exp : undefined, img: c.img ? c.img(t) || undefined : t.img }; }) };
+}
+write('tests.json', tests);

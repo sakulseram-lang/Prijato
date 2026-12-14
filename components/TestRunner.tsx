@@ -1,0 +1,111 @@
+'use client';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { answered, gradeTask, type Answers, type TestDef, type TestTask } from '@/lib/engine/grade';
+import { LESSONS } from '@/lib/content';
+import { recordSkill, saveResult } from '@/lib/client/progress';
+
+const H = ({ html, className }: { html: string; className?: string }) => <div className={className} dangerouslySetInnerHTML={{ __html: html }} />; // obsah je náš (content/data)
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const kind: Record<TestTask['type'], string> = { num: 'napiš výsledek', expr: 'napiš výraz', txt: 'napiš odpověď', xy: 'napiš obě neznámé', self: 'nakresli na papír a po odevzdání se ohodnoť', yn: 'rozhodni, zda je tvrzení pravdivé', mc: 'vyber jednu možnost' };
+
+export function TestRunner({ test }: { test: TestDef }) {
+  const router = useRouter();
+  const T = test.tasks;
+  const max = useMemo(() => T.reduce((a, t) => a + t.pts, 0), [T]);
+  const [started, setStarted] = useState(false);
+  const [i, setI] = useState(0);
+  const [a, setA] = useState<Answers>({});
+  const [left, setLeft] = useState(test.min * 60);
+  const t0 = useRef(0);
+  const tm = useRef<Record<string, number>>({});
+  const doneRef = useRef(false);
+
+  const submit = () => {
+    if (doneRef.current) return;
+    doneRef.current = true;
+    const rows = T.map((t) => { const g = gradeTask(t, a); return { id: t.id, topic: t.topic, les: t.les, max: t.pts, got: g.got, shown: g.shown, correct: g.correct, sec: tm.current[t.id] ?? 0, ans: g.ans }; });
+    const got = rows.reduce((s, r) => s + r.got, 0);
+    saveResult(test.key, { got, max, secs: Math.min(test.min * 60, Math.floor((Date.now() - t0.current) / 1000)), at: Date.now(), rows });
+    if (test.fixed) rows.forEach((r) => { if (LESSONS[r.les]) recordSkill(r.les, r.got === r.max); }); // vstupní test a testy nanečisto posouvají denní plán
+    router.push(`/vysledky/${test.key}`);
+  };
+
+  useEffect(() => {
+    if (!started) return;
+    t0.current = Date.now();
+    const iv = setInterval(() => {
+      const l = Math.max(0, test.min * 60 - Math.floor((Date.now() - t0.current) / 1000));
+      setLeft(l);
+      const id = T[curRef.current]?.id;
+      if (id) tm.current[id] = (tm.current[id] ?? 0) + 1;
+      if (l <= 0) submit();
+    }, 1000);
+    return () => clearInterval(iv);
+  }, [started]); // eslint-disable-line react-hooks/exhaustive-deps
+  const curRef = useRef(0);
+  curRef.current = i;
+
+  if (!started)
+    return (
+      <section className="card art" style={{ marginTop: 16 }}>
+        <p className="eyebrow">Test nanečisto</p>
+        <h1 style={{ margin: 0 }}>{test.full}</h1>
+        <p>{test.note}</p>
+        <ul><li>{T.length} úloh, {max} bodů</li><li>{test.min} minut, čas běží po spuštění</li><li>Bez kalkulačky. Postup piš na papír.</li><li>Výsledky a rozbor uvidíš až po odevzdání.</li></ul>
+        <div className="navrow"><Link className="btn" href="/testy">← Zpět</Link><button className="btn pri big" onClick={() => setStarted(true)}>Začít test</button></div>
+      </section>
+    );
+
+  const t = T[i];
+  const set = (id: string, v: string) => setA((x) => ({ ...x, [id]: v }));
+  const letter = (k: number) => String.fromCharCode(65 + k);
+  let field: React.ReactNode;
+  if (t.type === 'num' || t.type === 'expr' || t.type === 'txt')
+    field = <div className="math"><input className="ans" style={t.type === 'expr' ? { minWidth: 'min(100%,380px)' } : undefined} autoComplete="off" autoCapitalize="off" spellCheck={false} inputMode={t.type === 'num' ? 'decimal' : 'text'} aria-label="Výsledek" value={a[t.id] ?? ''} onChange={(e) => set(t.id, e.target.value)} />{t.u && <span style={{ fontSize: 20 }}> {t.u}</span>}</div>;
+  else if (t.type === 'xy')
+    field = <div className="math" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: 20 }}>{(['x', 'y'] as const).map((v) => <label key={v} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{v} = <input className="ans" style={{ width: 120 }} autoComplete="off" value={a[`${t.id}|${v}`] ?? ''} onChange={(e) => set(`${t.id}|${v}`, e.target.value)} /></label>)}</div>;
+  else if (t.type === 'self') field = <p className="muted">Konstrukci nakresli na papír. Po odevzdání testu ji porovnáš se správným postupem a sám si dáš body.</p>;
+  else if (t.type === 'yn')
+    field = <div className="opts" style={{ gridTemplateColumns: 'repeat(2,minmax(0,140px))' }}>{([['A', 'ANO'], ['N', 'NE']] as const).map(([k, l]) => <label key={k} className="opt"><input type="radio" name="t" checked={a[t.id] === k} onChange={() => set(t.id, k)} />{l}</label>)}</div>;
+  else
+    field = <div className="opts">{t.o?.map((o, k) => <label key={k} className="opt"><input type="radio" name="t" checked={a[t.id] === String(k)} onChange={() => set(t.id, String(k))} /><span>{letter(k)}) <span dangerouslySetInnerHTML={{ __html: o }} /></span></label>)}</div>;
+
+  const doneCount = T.filter((x) => x.type !== 'self' && answered(x, a)).length;
+  const countable = T.filter((x) => x.type !== 'self').length;
+
+  return (
+    <>
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', marginTop: 12 }}>
+        <span className="mnum" style={{ background: test.col, width: 36, height: 36, fontSize: 17 }}>{test.num ?? '✓'}</span>
+        <h1 style={{ margin: 0, fontSize: 22 }}>{test.full}</h1>
+        <span className="pill" style={{ background: 'var(--warnT)', color: 'var(--warn)' }}>Ostrý režim · výsledky až po odevzdání</span>
+        <span style={{ flex: 1 }} />
+        <span className="timer" aria-label="Zbývající čas">{mmss(left)}</span>
+        <button className="btn pri" onClick={() => { if (confirm(`Odevzdat test? Vyplněno ${doneCount} z ${countable} úloh.`)) submit(); }}>Odevzdat test</button>
+      </div>
+      <div className="lesson">
+        <section className="card art">
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}><p className="eyebrow" style={{ margin: 0 }}>Úloha {t.id}</p><span className="small muted">{kind[t.type]} · {t.pts} {t.pts === 1 ? 'bod' : t.pts < 5 ? 'body' : 'bodů'}</span></div>
+          {t.img && <H html={t.img} />}
+          <H className="zq" html={t.q} />
+          {t.m && <H className="zm math" html={t.m} />}
+          {field}
+          <div className="navrow">
+            {i > 0 ? <button className="btn" onClick={() => setI(i - 1)}>← Úloha {T[i - 1].id}</button> : <span />}
+            {i < T.length - 1 ? <button className="btn pri" onClick={() => setI(i + 1)}>Úloha {T[i + 1].id} →</button> : <button className="btn pri" onClick={() => { if (confirm('Odevzdat test?')) submit(); }}>Odevzdat test</button>}
+          </div>
+        </section>
+        <aside className="side">
+          <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <b className="sg" style={{ fontSize: 18 }}>Úlohy v testu</b>
+            <div className="grid4">{T.map((x, k) => <button key={x.id} type="button" className={`cell ${k === i ? 'cur' : ''} ${x.type !== 'self' && answered(x, a) ? 'done' : ''}`} onClick={() => setI(k)} aria-label={`Úloha ${x.id}`}>{x.id}</button>)}</div>
+            <div className="small muted">vyplněno {doneCount} z {countable}</div>
+          </div>
+          <div className="card" style={{ padding: 20 }}><b className="sg" style={{ fontSize: 18 }}>Jako u přijímaček</b><p className="small muted" style={{ margin: '6px 0 0' }}>{test.note} {max} bodů, {test.min} minut, bez kalkulačky.</p></div>
+        </aside>
+      </div>
+    </>
+  );
+}

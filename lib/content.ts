@@ -12,3 +12,9 @@ export const LESSONS = lessons as unknown as Record<string, Lesson>;
 
 export const moduleOf = (id: string) => MATH_MODULES.find((m) => m.les.some(([x]) => x === id));
 export const slug = (id: string) => id; // /lekce/1.2
+
+import testsData from '@/content/data/tests.json';
+import type { TestDef } from '@/lib/engine/grade';
+export const TESTS = testsData as unknown as Record<string, TestDef>;
+export const TEST_ORDER = ['vstup', 'n1', 'n2', 'n3', 'mg', 'm2', 'm4'] as const;
+export const lessonName = (id: string) => LESSONS[id]?.name ?? id;

@@ -17,7 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <header style={{ padding: '14px clamp(16px,4vw,40px)', display: 'flex', gap: 24, alignItems: 'center' }}>
           <Logo />
-          <nav style={{ display: 'flex', gap: 16, flex: 1 }}><Link href="/prehled">Lekce</Link><Link href="/cenik">Ceník</Link><Link href="/ucet" style={{ marginLeft: "auto" }}>Účet</Link></nav>
+          <nav style={{ display: 'flex', gap: 16, flex: 1, flexWrap: 'wrap' }}><Link href="/prehled">Matematika</Link><Link href="/cestina">Čeština</Link><Link href="/testy">Procvičování</Link><Link href="/pokrok">Můj pokrok</Link><Link href="/cenik">Ceník</Link><Link href="/ucet" style={{ marginLeft: "auto" }}>Účet</Link></nav>
         </header>
         <main id="app" style={{ padding: '0 clamp(16px,4vw,40px) 60px', maxWidth: 1100, margin: '0 auto' }}>{children}</main>
         <footer className="small muted" style={{ textAlign: 'center', padding: 24 }}>Přijato není oficiální aplikace Cermatu.</footer>

@@ -18,3 +18,8 @@ a ne být v bundlu ani ve statickém HTML. Jinak půjde zámek obejít zobrazen�
 ## Opravy proti prototypu
 - Lekce 1.2: `nf()` zaokrouhloval na 3 místa a ukazoval špatné řešení (0,0036 → 0,004). Opraveno ve `formatNum`.
 - `exprEq` používal `Function()`; nahrazeno bezpečným parserem.
+
+## Fáze 5 (hotovo v prohlížeči)
+- Testy: `/testy` (rozcestník), `/test/[key]` (vstup, n1–n3, mg, m2, m4), `/vysledky/[key]` (rozbor, slabá témata, sebehodnocení konstrukcí), `/denni`, `/pokrok`, `/cil`, `/rodic`, `/cestina` (jen osnova).
+- Data testů: `content/data/tests.json` (z `scripts/extract-prototype.mjs`). Správné odpovědi jsou zatím v balíčku stránky (viz zámky ve fázi 6).
+- Zatím chybí: hodnocení fotek konstrukcí přes Claude API (je jen sebehodnocení), generovaný „test nanečisto“ (nekonečný), čeština, přehled dítěte ze serveru (teď data z tohoto zařízení).
