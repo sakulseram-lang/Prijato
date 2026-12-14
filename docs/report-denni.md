@@ -1,9 +1,9 @@
 # Report: denní procvičování (ověřovací běh)
 
-Zadání celkem: **40000** (200 šablon × 200 generování).
-Shoda odpovědi s nezávislým výpočtem v Pythonu: **40000 z 40000**.
+Zadání celkem: **48000** (240 šablon × 200 generování).
+Shoda odpovědi s nezávislým výpočtem v Pythonu: **48000 z 48000**.
 
-Druhy zadání: expr 25, frac 39, mc 4, num 129, yn 3.
+Druhy zadání: expr 25, frac 39, mc 5, num 166, yn 5.
 
 ## Počty šablon (lekce × úroveň)
 
@@ -14,7 +14,8 @@ Druhy zadání: expr 25, frac 39, mc 4, num 129, yn 3.
 | 1.3 | 12 | 14 | 14 | 40 |
 | 1.4 | 12 | 14 | 14 | 40 |
 | 1.5 | 12 | 14 | 14 | 40 |
-| **celkem** | 60 | 70 | 70 | 200 |
+| 1.6 | 12 | 14 | 14 | 40 |
+| **celkem** | 72 | 84 | 84 | 240 |
 
 ## Zahozené šablony
 
