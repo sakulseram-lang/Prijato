@@ -1,83 +1,126 @@
 'use client';
+// Výsledky testu: port resultsPage z prototypu (hlavička s koláčem, rozbor, seznam pokusů, rozbalovací úlohy).
 import Link from 'next/link';
 import { useState } from 'react';
 import type { TestDef } from '@/lib/engine/grade';
 import { LESSONS } from '@/lib/content';
 import { rateRow, useProgress } from '@/lib/client/progress';
+import { Donut } from '@/components/SubjectOverview';
+import { TestAnalysis } from '@/components/TestAnalysis';
 
-const H = ({ html, className }: { html: string; className?: string }) => <div className={className} dangerouslySetInnerHTML={{ __html: html }} />; // obsah je náš (content/data)
-const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const H = ({ html, className, style }: { html: string; className?: string; style?: React.CSSProperties }) => <div className={className} style={style} dangerouslySetInnerHTML={{ __html: html }} />; // obsah je náš (content/data)
+const czDate = (at: number) => new Date(at).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' });
+const pcol = (p: number) => (p >= 70 ? 'var(--ok)' : p >= 40 ? 'var(--warn)' : 'var(--bad)');
+const bodTxt = (n: number) => (n === 1 ? 'bod' : 'body');
 
 export function TestResults({ test }: { test: TestDef }) {
   const p = useProgress();
-  const list = p.results[test.key] ?? [];
+  const L = p.results[test.key] ?? [];
   const [sel, setSel] = useState(0);
-  const [open, setOpen] = useState<string | null>(null);
-  const r = list[sel];
-  if (!r) return (<section className="card art" style={{ marginTop: 16 }}><h1 style={{ margin: 0 }}>Zatím tu není žádný výsledek</h1><p className="muted">Napiš test a rozbor se objeví tady.</p><Link className="btn pri" href={`/test/${test.key}`}>Začít test</Link></section>);
+  const [all, setAll] = useState(false);
+  const isNan = test.fixed || /^(vstup|nanecisto|n\d)/.test(test.key);
+  const backHref = isNan ? '/testy' : '/prehled', backTxt = isNan ? '← Procvičování' : '← Lekce';
+  const title = test.full;
+  if (!L.length) return (
+    <div className="card" style={{ padding: 28 }}><h1 style={{ margin: '0 0 8px', fontSize: 28 }}>Zatím žádné pokusy</h1><p className="muted">Napiš {title.toLowerCase()} a výsledky uvidíš tady.</p><Link className="btn pri" href={`/test/${test.key}`}>Spustit test</Link></div>
+  );
+  const pcs = L.map((a) => (a.got / a.max) * 100);
+  const bestI = L.reduce((bi, a, k) => (a.got / a.max > L[bi].got / L[bi].max ? k : bi), 0);
+  const ord = L.map((_, k) => k).sort((x, y) => pcs[y] - pcs[x] || x - y);
+  const newBtn = <Link className="btn pri" href={`/test/${test.key}`}>Napsat nový pokus</Link>;
+  const back = <Link className="btn" href={backHref}>{isNan ? 'Zpět na testy' : 'Zpět na lekce'}</Link>;
 
-  const pct = Math.round((r.got / r.max) * 100);
-  const byLes = new Map<string, { got: number; max: number; topic: string }>();
-  r.rows.forEach((x) => { const c = byLes.get(x.les) ?? { got: 0, max: 0, topic: x.topic }; c.got += x.got; c.max += x.max; byLes.set(x.les, c); });
-  const weak = [...byLes.entries()].filter(([, v]) => v.got < v.max).sort((a, b) => a[1].got / a[1].max - b[1].got / b[1].max);
-  const slow = [...r.rows].filter((x) => x.sec > 0).sort((a, b) => b.sec - a.sec).slice(0, 3);
-  const verdict = pct >= 80 ? 'Výborně, tohle je na dobré cestě.' : pct >= 60 ? 'Slušný základ. Podívej se na slabá témata níže.' : pct >= 40 ? 'Je kam růst. Doporučení níže ti ukážou, kde začít.' : 'Nevadí, od toho tu rozbor je. Začni lekcemi níže.';
+  if (all) {
+    const avgP = Math.round(pcs.reduce((s, v) => s + v, 0) / pcs.length), bP = Math.round(pcs[bestI]);
+    const box = (n: React.ReactNode, t: string, color: string) => <div className="card" style={{ flex: '1 1 180px', padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 2 }}><b className="sg" style={{ fontSize: 32, color }}>{n}</b><span className="small muted">{t}</span></div>;
+    return (
+      <>
+        <div className="crumb"><Link href={backHref}>{backTxt}</Link><span aria-hidden="true">/</span><span>Moje pokusy · {title}</span></div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}><h1 style={{ margin: 0, fontSize: 'clamp(28px,4vw,36px)' }}>Moje pokusy</h1><p className="muted" style={{ margin: 0 }}>{title} · seřazené od nejlepšího po nejhorší. Klikni na pokus a uvidíš celý rozbor.</p></div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>{box(`${avgP} %`, 'průměr ze všech pokusů', 'var(--blueD)')}{box(`🏆 ${bP} %`, `nejlepší výsledek · ${L[bestI].got} z ${L[bestI].max} bodů`, 'var(--ok)')}{box(L.length, L.length === 1 ? 'pokus' : L.length < 5 ? 'pokusy' : 'pokusů', 'var(--ink)')}</div>
+        {!isNan && <p className="small muted" style={{ margin: 0 }}>Výsledky modulových testů se do statistiky lekcí nepočítají.</p>}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, maxWidth: 760 }}>{ord.map((k, n) => { const a = L[k], pc = Math.round(pcs[k]);
+          return (
+            <button type="button" key={a.at} className="card" onClick={() => { setSel(k); setAll(false); }} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 16px', width: '100%', textAlign: 'left', padding: '16px 20px', cursor: 'pointer', font: 'inherit', color: 'inherit' }}>
+              <span className="mnum" style={{ background: n === 0 ? '#16A34A' : 'var(--soft)', color: n === 0 ? '#fff' : 'var(--ink)', width: 36, height: 36, fontSize: 16 }}>{n + 1}.</span>
+              <span style={{ flex: '1 1 160px', display: 'flex', flexDirection: 'column' }}><b>Pokus {L.length - k}{k === bestI ? ' 🏆' : ''}</b><span className="small muted">{czDate(a.at)}</span></span>
+              <b style={{ color: pcol(pc), fontSize: 18 }}>{a.got} / {a.max}</b><b style={{ minWidth: 56, textAlign: 'right', fontSize: 18, color: pcol(pc) }}>{pc} %</b>
+            </button>); })}</div>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12 }}>{newBtn}{back}</div>
+      </>
+    );
+  }
+
+  const idx = Math.min(sel, L.length - 1), r = L[idx], prev = L[idx + 1], best = L[bestI];
+  const pct = Math.round((r.got / r.max) * 100), bad = r.rows.filter((x) => x.got < x.max);
+  const pill = (t: string, st?: React.CSSProperties) => <span className="pill" style={{ fontSize: 14, padding: '6px 12px', background: 'var(--soft)', color: 'var(--ink)', ...st }}>{t}</span>;
+  const d = prev ? r.got - prev.got : 0;
+  const color = pct >= 70 ? '#16A34A' : pct >= 40 ? '#F59E0B' : '#DC2626';
+  const sub = bad.length
+    ? (test.fixed ? 'Níž najdeš rozbor po oblastech, co ti vzalo nejvíc času, lekce na doplnění a plán do přijímaček. Úplně dole je rozbor každé úlohy.'
+      : `Body ti utekly hlavně tady: ${[...new Set(bad.map((b) => b.topic.toLowerCase()))].join(', ')}. Klikni na úlohu níž a uvidíš celý rozbor.`)
+    : 'Všechno správně, skvělá práce.';
 
   return (
     <>
-      <div className="crumb"><Link href="/testy">← Procvičování</Link><span aria-hidden="true">/</span><span>Výsledek · {test.full}</span></div>
-      <section className="card" style={{ padding: 28, display: 'flex', flexWrap: 'wrap', gap: 28, alignItems: 'center' }}>
-        <div className="donut" style={{ ['--p' as string]: pct }}><svg viewBox="0 0 36 36" width="150" height="150"><circle cx="18" cy="18" r="15.9" fill="none" stroke="#E3E8F2" strokeWidth="3.5" /><circle cx="18" cy="18" r="15.9" fill="none" stroke={pct >= 60 ? '#16A34A' : '#F59E0B'} strokeWidth="3.5" strokeDasharray={`${pct} 100`} strokeLinecap="round" transform="rotate(-90 18 18)" /></svg><b>{pct} %</b></div>
-        <div style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <h1 style={{ margin: 0, fontSize: 32 }}>{r.got} z {r.max} bodů</h1>
-          <p style={{ margin: 0 }}>{verdict}</p>
-          <p className="small muted" style={{ margin: 0 }}>Čas: {mmss(r.secs)} z {test.min}:00 · {new Date(r.at).toLocaleDateString('cs-CZ')}</p>
-          {list.length > 1 && <label className="small muted">Starší pokusy: <select value={sel} onChange={(e) => setSel(+e.target.value)}>{list.map((x, k) => <option key={x.at} value={k}>{new Date(x.at).toLocaleString('cs-CZ')} · {x.got}/{x.max} b</option>)}</select></label>}
-          <div className="navrow" style={{ justifyContent: 'flex-start' }}><Link className="btn pri" href={`/test/${test.key}`}>Napsat znovu</Link><Link className="btn" href="/testy">Další testy</Link><Link className="btn" href="/denni">Denní procvičování</Link></div>
+      <div className="crumb"><Link href={backHref}>{backTxt}</Link><span aria-hidden="true">/</span><button type="button" onClick={() => setAll(true)} style={{ border: 0, background: 'none', padding: '8px 0', cursor: 'pointer', color: 'var(--blueD)', fontWeight: 500, fontSize: 15 }}>Moje pokusy</button><span aria-hidden="true">/</span><span>Pokus {L.length - idx}</span></div>
+      <section className="card" style={{ padding: 28, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 32 }}>
+        <Donut pct={pct} color={color} />
+        <div style={{ flex: '1 1 360px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <p className="eyebrow" style={{ margin: 0 }}>Pokus {L.length - idx} · {czDate(r.at)}</p>
+          <h1 style={{ margin: 0, fontSize: 'clamp(28px,4vw,36px)' }}>{pct >= 70 ? 'Výborně, ' : pct >= 40 ? 'Dobrý základ, ' : ''}{r.got} z {r.max} bodů{pct >= 70 ? '!' : ''}</h1>
+          <p className="muted" style={{ margin: 0, fontSize: 17 }}>{sub}</p>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, padding: '12px 16px', borderRadius: 14, background: 'var(--okT)', alignSelf: 'flex-start' }}><span style={{ fontSize: 22 }} aria-hidden="true">🏆</span><span><b style={{ color: 'var(--ok)', fontSize: 18 }}>Nejlepší výsledek: {best.got} z {best.max} bodů ({Math.round((best.got / best.max) * 100)} %)</b><br /><span className="small muted">Pokus {L.length - bestI} · do statistiky lekcí se nepočítá</span></span></div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+            {pill(`Čas: ${Math.ceil(r.secs / 60)} min z ${test.min}`)}
+            {prev && pill(`Předchozí pokus: ${prev.got} z ${prev.max}`)}
+            {prev && pill(`${d >= 0 ? '+' : '−'}${Math.abs(d)} ${Math.abs(d) === 1 ? 'bod' : Math.abs(d) < 5 && d !== 0 ? 'body' : 'bodů'}`, d >= 0 ? { background: 'var(--okT)', color: 'var(--ok)' } : { background: 'var(--badT)', color: 'var(--bad)' })}
+          </div>
         </div>
       </section>
-
-      <section className="card" style={{ padding: 24, marginTop: 16 }}>
-        <h2 style={{ marginTop: 0 }}>Kde ztrácíš body</h2>
-        {weak.length === 0 ? <p>Všechno správně. Skvělé!</p> : (
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: 8 }}>
-            {weak.map(([les, v]) => (
-              <li key={les} style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', padding: '10px 12px', borderRadius: 12, background: 'var(--soft)' }}>
-                <b>{LESSONS[les] ? `${les} ${LESSONS[les].name}` : v.topic}</b><span className="muted small">{v.got} z {v.max} b</span><span style={{ flex: 1 }} />
-                {LESSONS[les] && <><Link className="btn" href={`/lekce/${les}`}>Lekce</Link><Link className="btn" href={`/mini/${les}`}>Mini-test</Link></>}
-              </li>
-            ))}
-          </ul>
-        )}
-        {slow.length > 0 && <p className="small muted" style={{ marginBottom: 0 }}>Nejvíc času sis vzal na úlohy: {slow.map((x) => `${x.id} (${mmss(x.sec)})`).join(', ')}.</p>}
-      </section>
-
-      <section style={{ marginTop: 16, display: 'grid', gap: 10 }}>
-        <h2 style={{ margin: '8px 0 0' }}>Rozbor úloh</h2>
-        {r.rows.map((x) => {
-          const t = test.tasks.find((y) => y.id === x.id);
-          const full = x.got === x.max, none = x.got === 0;
-          return (
-            <article key={x.id} className="card" style={{ padding: 16, borderLeft: `6px solid ${full ? '#16A34A' : none ? '#DC2626' : '#F59E0B'}` }}>
-              <button type="button" onClick={() => setOpen(open === x.id ? null : x.id)} style={{ all: 'unset', cursor: 'pointer', display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', width: '100%' }}>
-                <b>Úloha {x.id}</b><span className="muted">{x.topic}</span><span style={{ flex: 1 }} /><span className="pill" style={{ background: full ? '#E7F7EC' : none ? '#FDECEC' : 'var(--warnT)' }}>{x.got}/{x.max} b</span><span aria-hidden="true">{open === x.id ? '▲' : '▼'}</span>
-              </button>
-              {open === x.id && t && (
-                <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
-                  {t.img && <H html={t.img} />}<H html={t.q} />{t.m && <H className="math" html={t.m} />}
-                  <div className="small"><b>Tvoje odpověď:</b> {x.shown} · <b>Správně:</b> {x.correct}</div>
-                  {t.type === 'self' && (
+      {test.fixed && <TestAnalysis testKey={test.key} r={r} />}
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 24 }}>
+        <section style={{ flex: '3 1 520px', display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '8px 14px' }}><h2 style={{ margin: 0, fontSize: 24 }}>Rozbor všech úloh</h2><span className="small muted">Klikni na úlohu a rozbalí se celé řešení.</span></div>
+          {r.rows.map((x) => {
+            const t = test.tasks.find((y) => y.id === x.id);
+            const ok = x.got === x.max;
+            return (
+              <details key={x.id} className="card" style={{ padding: 0, overflow: 'hidden' }} open={!ok && !test.fixed}>
+                <summary style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px 14px', padding: '16px 20px', cursor: 'pointer', listStyle: 'none' }}>
+                  <span style={{ width: 28, height: 28, borderRadius: '50%', display: 'inline-grid', placeItems: 'center', fontWeight: 800, color: '#fff', background: ok ? 'var(--ok)' : 'var(--bad)' }}>{ok ? '✓' : '✗'}</span>
+                  <b>Úloha {x.id}</b><span className="muted">{x.topic}</span><span style={{ flex: 1 }} />
+                  <span className="pill" style={ok ? { background: 'var(--okT)', color: 'var(--ok)' } : { background: 'var(--badT)', color: 'var(--bad)' }}>{x.got} / {x.max} {x.max === 1 ? 'bod' : bodTxt(x.max)}</span>
+                  <span className="small" style={{ color: 'var(--blueD)', fontWeight: 600 }}>Rozebrat ▾</span>
+                </summary>
+                <div style={{ padding: '0 20px 20px', display: 'flex', flexDirection: 'column', gap: 12, borderTop: '1px solid var(--line)' }}>
+                  <div style={{ height: 4 }} />
+                  {t?.img && <H className="fig2" html={t.img} />}
+                  {t?.q && <H style={{ fontSize: 18, fontWeight: 600, lineHeight: 1.5 }} html={t.q} />}{t?.m && <H className="zm math" html={t.m} />}
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 24px', fontSize: 17 }}><span>Tvoje odpověď: <b style={{ color: ok ? 'var(--ok)' : 'var(--bad)' }}>{x.shown}</b></span><span>Správně: <b style={{ color: 'var(--ok)' }} dangerouslySetInnerHTML={{ __html: x.correct }} /></span></div>
+                  {t?.type === 'self' && (
                     <div className="navrow" style={{ justifyContent: 'flex-start', alignItems: 'center' }}><span className="small">Kolik bodů by ti dal Cermat?</span>
-                      {Array.from({ length: x.max + 1 }, (_, k) => <button key={k} className={`btn ${x.got === k && x.shown.includes('sebehodnocení') ? 'pri' : ''}`} onClick={() => rateRow(test.key, r.at, x.id, k)}>{k} b</button>)}</div>
+                      {Array.from({ length: x.max + 1 }, (_, k) => <button key={k} className={`btn ${x.got === k && x.shown.includes('sebehodnocení') ? 'pri' : ''}`} onClick={() => rateRow(test.key, r.at, x.id, k)}>{k}</button>)}</div>
                   )}
-                  {t.exp ? <div><b>Postup krok za krokem:</b><H html={t.exp} /></div> : null}
-                  {LESSONS[x.les] && <Link className="btn" style={{ alignSelf: 'flex-start' }} href={`/lekce/${x.les}`}>Zopakovat lekci {x.les}</Link>}
+                  {t?.exp ? <div className={`fb ${ok ? 'ok' : 'bad'}`} style={{ gap: 8 }}><b>{ok ? 'Máš to dobře. Takhle se to počítá:' : 'Rozbor krok za krokem:'}</b><H style={{ fontSize: 17 }} html={t.exp} /></div> : <p className="small muted" style={{ margin: 0 }}>U tohoto staršího pokusu se rozbor neuložil.</p>}
+                  {LESSONS[x.les] && <Link className="btn" style={{ alignSelf: 'flex-start', background: 'var(--blueT)', borderColor: 'transparent', color: 'var(--blueD)', fontWeight: 600 }} href={`/lekce/${x.les}`}>Zopakovat lekci {x.les} →</Link>}
                 </div>
-              )}
-            </article>
-          );
-        })}
-      </section>
+              </details>
+            );
+          })}
+        </section>
+        <aside style={{ flex: '1 1 280px', maxWidth: 380, display: 'flex', flexDirection: 'column', gap: 12, position: 'sticky', top: 90 }}>
+          <div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}><b className="sg" style={{ fontSize: 18 }}>Moje pokusy</b>
+            <p className="small muted" style={{ margin: 0 }}>Seřazené od nejlepšího po nejhorší. Klikni na pokus a podívej se, jak jsi ho napsal.</p>
+            {ord.map((k) => { const a = L[k], pc = Math.round((a.got / a.max) * 100);
+              return (
+                <button type="button" key={a.at} onClick={() => setSel(k)} aria-pressed={k === idx} style={{ display: 'flex', alignItems: 'center', gap: 12, width: '100%', textAlign: 'left', padding: '10px 14px', borderRadius: 12, border: `2px solid ${k === idx ? 'var(--blue)' : 'var(--line)'}`, background: k === idx ? 'var(--blueT)' : 'var(--card)', cursor: 'pointer', font: 'inherit', color: 'inherit' }}>
+                  <b style={{ whiteSpace: 'nowrap' }}>Pokus {L.length - k}{k === bestI ? ' 🏆' : ''}</b><span className="small muted" style={{ flex: 1, whiteSpace: 'nowrap' }}>{czDate(a.at)}</span><b style={{ color: pcol(pc) }}>{a.got} / {a.max}</b><span className="small muted" style={{ minWidth: 40, textAlign: 'right' }}>{pc} %</span>
+                </button>); })}
+          </div>
+          <button type="button" className="btn" onClick={() => setAll(true)}>Všechny pokusy a průměr</button>{newBtn}{back}
+        </aside>
+      </div>
     </>
   );
 }
