@@ -1,0 +1,32 @@
+// Jednorázová extrakce obsahu z docs/prototyp.html do content/data/*.json
+// Spuštění: node scripts/extract-prototype.mjs
+import fs from 'node:fs';
+import { loadPrototype } from './load-prototype.mjs';
+
+const P = loadPrototype();
+const out = new URL('../content/data/', import.meta.url);
+fs.mkdirSync(out, { recursive: true });
+const write = (name, data) => {
+  fs.writeFileSync(new URL(name, out), JSON.stringify(data));
+  console.log(name.padEnd(20), (JSON.stringify(data).length / 1024).toFixed(1) + ' kB');
+};
+
+write('modules.json', { math: P.MODS, czech: P.CMODS });
+
+// Lekce 2.x–4.x: statické kroky (HTML výkladu + vyřešené příklady). mini() generátory se portují zvlášť.
+const lessons = {};
+for (const [id, l] of Object.entries(P.L2)) {
+  lessons[id] = { name: l.name, steps: l.steps.map((s) => ({ title: s.t, heading: s.h, html: s.body(), examples: s.ex || [] })) };
+}
+// Lekce 1.1 (zlomky) je v prototypu mimo L2 (LSTEPS + LEX)
+if (!lessons['1.1']) {
+  lessons['1.1'] = { name: 'Zlomky', steps: P.LSTEPS.map((s, i) => ({ title: s.t, heading: s.h, html: null, examples: P.LEX[i] || [] })), note: 'html=null: výklad lekce 1.1 se vykresluje funkcí vL1 v prototypu, doplnit ručně' };
+}
+write('lessons.json', lessons);
+
+write('cards.json', P.KARTY);
+write('prereq.json', P.PREREQ);
+write('schools.json', { SDB: P.SDB, KRJ: P.KRJ });
+write('marketing.json', { TRAPS: P.TRAPS, FAQ: P.FAQ, FACTS: P.FACTS, PKGS: P.PKGS, PROWS: P.PROWS, PFAQ: P.PFAQ, COMPARE: P.COMPARE, STEPS4: P.STEPS4 });
+
+console.log('lekce:', Object.keys(lessons).join(' '));
