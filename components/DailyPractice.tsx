@@ -5,10 +5,10 @@ import { MINI, type MiniTask } from '@/lib/generators/mini';
 import { withSeed } from '@/lib/generators/rng';
 import { checkAnswer, formatNum, parseNum } from '@/lib/engine/answers';
 import { dailyPlan, dayNo, streakLength, type PlanItem } from '@/lib/engine/leitner';
-import { LESSONS, lessonName, moduleOf } from '@/lib/content';
+import { LESSONS, lessonName } from '@/lib/content';
 import { finishDaily, markSeen, recordSkill, useProgress } from '@/lib/client/progress';
 import { hasDaily, vyber } from '@/lib/daily/registry';
-import { LEVELS, LEVEL_LIMIT, LEVEL_NAME, type Hotove, type Level } from '@/lib/daily/types';
+import { LEVELS, LEVEL_COLOR, LEVEL_LIMIT, LEVEL_NAME, type Hotove, type Level } from '@/lib/daily/types';
 import { updateLevel } from '@/lib/engine/level';
 
 export const WHY: Record<PlanItem['why'], [string, string]> = { 'nejde ti': ['#FDECEC', '#DC2626'], nové: ['var(--blueT)', 'var(--blueD)'], opakování: ['#E7F7EC', '#16A34A'] };
@@ -95,7 +95,6 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
   const correct = h ? (h.frac ? `${h.exact[0]}/${h.exact[1]}` : formatNum(h.a)) + (unit ? ` ${unit}` : '') : t!.ex ? t!.ex : t!.disp ?? formatNum(t!.a) + (t!.u ? (t!.u === '°' ? '' : ' ') + t!.u : '');
   const solution = h ? solHtml(h.sol) : t!.sol;
   const [bg, fg] = WHY[why];
-  const col = moduleOf(id)?.c ?? '#6D4AFF';
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,7 +113,7 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
       else if (was === 'T') note = 'Správně a včas. Jsi na nejtěžší úrovni.';
       else note = `Správně a včas (do ${lim} s). Řada správných: ${after.good} ze 3 do zvýšení úrovně${dayNo() - (after.upDay) < 2 && after.good >= 3 ? ' (zvýšení nejdřív po 2 dnech od posledního)' : ''}.`;
     }
-    if (!preview) recordSkill(id, ok, true, h ? sec : undefined);
+    if (!preview) recordSkill(id, ok, true, h ? sec : undefined, h?.uroven);
     if (!ok && h && !retried.current.has(id)) { // opravný návrat: na konec dávky nová čísla, stejná úroveň
       retried.current.add(id);
       const again = makeItem({ id, why: 'nejde ti' }, h.uroven, new Set(Object.keys(p.seen ?? {})), h.id);
@@ -132,7 +131,7 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
             <p className="eyebrow" style={{ margin: 0 }}>Příklad {i + 1} z {items.length} · {id} {lessonName(id)}</p>
             <span className="pill" style={{ background: bg, color: fg }}>{it.retry ? 'opravný pokus, nová čísla' : WHY_TEXT[why]}</span>
-            {lvl ? <span className="pill" style={{ background: `${col}22`, color: col }} title="Úroveň zadání: lehká, střední nebo těžká">{LEVEL_NAME[lvl]} úroveň</span> : <span className="pill" style={{ background: 'var(--soft)', color: 'var(--muted)' }} title="Pro tuto lekci zatím nemáme generovaná zadání s úrovněmi. Použijeme mini-test.">zatím bez úrovní</span>}
+            {lvl ? <span className="pill" style={{ background: LEVEL_COLOR[lvl][0], color: LEVEL_COLOR[lvl][1], fontWeight: 800 }} title="Úroveň zadání: lehká, střední nebo těžká">{LEVEL_NAME[lvl]} úroveň</span> : <span className="pill" style={{ background: 'var(--soft)', color: 'var(--muted)' }} title="Pro tuto lekci zatím nemáme generovaná zadání s úrovněmi. Použijeme mini-test.">zatím bez úrovní</span>}
           </div>
           <div className="math" style={{ margin: 0, fontSize: 'clamp(20px,2.6vw,24px)', fontWeight: 600, lineHeight: 1.4 }}><span dangerouslySetInnerHTML={{ __html: q }} /></div>
           {img && <div dangerouslySetInnerHTML={{ __html: img }} />}
@@ -155,14 +154,14 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
         </section>
         <aside className="side"><div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <b className="sg" style={{ fontSize: 18 }}>Dnešní dávka</b>
-          <div className="grid4">{items.map((x, k) => <span key={k} className={`cell ${k < res.length ? (res[k] ? 'g' : 'r') : k === i ? 'cur' : ''}`} style={{ cursor: 'default', flexDirection: 'column', lineHeight: 1.1 }} title={x.h ? `${LEVEL_NAME[x.h.uroven]} úroveň` : 'zatím bez úrovně'}>{k + 1}<small style={{ fontSize: 10, opacity: 0.75 }}>{x.h ? x.h.uroven : '–'}</small></span>)}</div>
+          <div className="grid4">{items.map((x, k) => <span key={k} className={`cell ${k < res.length ? (res[k] ? 'g' : 'r') : k === i ? 'cur' : ''}`} style={{ cursor: 'default', flexDirection: 'column', lineHeight: 1.1 }} title={x.h ? `${LEVEL_NAME[x.h.uroven]} úroveň` : 'zatím bez úrovně'}>{k + 1}<small style={{ fontSize: 10, fontWeight: 800, color: x.h && k >= res.length && k !== i ? LEVEL_COLOR[x.h.uroven][1] : undefined, opacity: x.h ? 1 : 0.6 }}>{x.h ? x.h.uroven : '–'}</small></span>)}</div>
           <p className="small muted" style={{ margin: 0 }}>Písmeno pod číslem je úroveň příkladu: L lehká, S střední, T těžká. Příklady vybral algoritmus: nejvíc to, co ti nejde, něco nového a občas to, co už umíš.</p>
           <details className="small" style={{ borderTop: '1px solid var(--line)', paddingTop: 12 }} open>
             <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Jak se mění obtížnost</summary>
             <ul style={{ margin: '8px 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <li><b>Lehká (L):</b> jeden krok, jednoduchá čísla.</li>
-              <li><b>Střední (S):</b> 2 až 3 kroky, desetinná čísla, záporná čísla.</li>
-              <li><b>Těžká (T):</b> víc kroků a chyták jako u přijímaček.</li>
+              <li><b style={{ color: LEVEL_COLOR.L[1] }}>Lehká (L):</b> jeden krok, jednoduchá čísla.</li>
+              <li><b style={{ color: LEVEL_COLOR.S[1] }}>Střední (S):</b> 2 až 3 kroky, desetinná čísla, záporná čísla.</li>
+              <li><b style={{ color: LEVEL_COLOR.T[1] }}>Těžká (T):</b> víc kroků a chyták jako u přijímaček.</li>
               <li><b>Výš:</b> 3 správné po sobě v limitu (L 60 s, S 120 s, T 180 s). Další skok nejdřív po 2 dnech.</li>
               <li><b>Níž:</b> 2 špatné po sobě. Chybná lekce se ti navíc vrátí na konci dávky s novými čísly.</li>
               <li><b>Správně, ale pomalu:</b> úroveň zůstává.</li>

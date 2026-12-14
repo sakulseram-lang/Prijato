@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { dayNo, touchStreak, updateSkill, newSkill, type SkillState, type Streak } from '@/lib/engine/leitner';
 import { updateLevel } from '@/lib/engine/level';
+import type { Level } from '@/lib/daily/types';
 
 export type ResultRow = { id: string; topic: string; les: string; max: number; got: number; shown: string; correct: string; sec: number; ans: boolean };
 export type TestResult = { got: number; max: number; secs: number; at: number; rows: ResultRow[] };
@@ -14,11 +15,12 @@ export type Progress = {
   streak: Streak | undefined;
   results: Record<string, TestResult[]>; // podle klíče testu, nejnovější první
   goal: Goal;
+  byLevel: Record<Level, { n: number; ok: number }>; // generovaná zadání podle úrovně: kolik jich bylo a kolik správně
   seen: Record<string, number>; // otisk zadání → číslo dne, kdy se ukázalo (30 dní se neopakuje)
   log: Record<string, { n: number; ok: number }>; // denní procvičování po dnech (číslo dne): kolik příkladů a kolik správně
 };
 const KEY = 'prijato-progress-v1';
-const EMPTY: Progress = { steps: {}, scores: {}, skills: {}, streak: undefined, results: {}, goal: { schools: [], points: null }, log: {}, seen: {} };
+const EMPTY: Progress = { steps: {}, scores: {}, skills: {}, streak: undefined, results: {}, goal: { schools: [], points: null }, log: {}, seen: {}, byLevel: { L: { n: 0, ok: 0 }, S: { n: 0, ok: 0 }, T: { n: 0, ok: 0 } } };
 let cache: Progress | null = null;
 const subs = new Set<() => void>();
 
@@ -42,12 +44,14 @@ export const setSteps = (id: string, n: number) => write({ ...read(), steps: { .
 export const saveScore = (id: string, pct: number) => write({ ...read(), scores: { ...read().scores, [id]: Math.max(read().scores[id] ?? 0, pct) } });
 
 /** Zapíše odpověď k dovednosti (lekci): posune Leitnerovu krabičku. */
-export function recordSkill(lessonId: string, ok: boolean, daily = false, sec?: number) {
+export function recordSkill(lessonId: string, ok: boolean, daily = false, sec?: number, level?: Level) {
   const p = read(), today = dayNo();
   const day = p.log[today] ?? { n: 0, ok: 0 };
   let sk = updateSkill(p.skills[lessonId] ?? newSkill(today), ok, today);
   if (sec != null) sk = { ...sk, ...updateLevel(sk, ok, sec, today) }; // úroveň L/S/T se mění jen u generovaných zadání (dáváme čas)
-  write({ ...p, log: daily ? { ...p.log, [today]: { n: day.n + 1, ok: day.ok + (ok ? 1 : 0) } } : p.log, skills: { ...p.skills, [lessonId]: sk } });
+  const bl = { ...EMPTY.byLevel, ...(p.byLevel ?? {}) };
+  if (level && daily) bl[level] = { n: bl[level].n + 1, ok: bl[level].ok + (ok ? 1 : 0) };
+  write({ ...p, byLevel: bl, log: daily ? { ...p.log, [today]: { n: day.n + 1, ok: day.ok + (ok ? 1 : 0) } } : p.log, skills: { ...p.skills, [lessonId]: sk } });
 }
 /** Zapamatuje si, která zadání se dnes ukázala, ať se do 30 dní neopakují. Starší záznamy maže. */
 export function markSeen(keys: string[]) {

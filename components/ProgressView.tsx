@@ -10,6 +10,7 @@ import { LESSON_IDS } from '@/components/DailyPractice';
 // @ts-expect-error generovaný JS modul
 import { makePk } from '@/lib/client/pk-html';
 import schoolsData from '@/content/data/schools.json';
+import { DifficultyStat } from '@/components/DifficultyStat';
 
 const LV3 = [{ n: 'Nezačato', c: '#8A86A3', bg: 'var(--soft)' }, { n: 'Nejde ti', c: '#DC2626', bg: '#FDECEC' }, { n: 'Učíš se', c: '#D97706', bg: '#FFF4DB' }, { n: 'Umíš', c: '#16A34A', bg: '#E7F7EC' }];
 const esc = (t: unknown) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
@@ -57,6 +58,7 @@ export function ProgressView({ parent = false }: { parent?: boolean }) {
         : real ? <p className="small muted" style={{ margin: 0 }}><button type="button" className="linkbtn" onClick={() => setDemo(true)}>Ukázat ukázková data</button></p> : null}
       <Seg v={tab} set={setTab} items={[['testy', '📝 Testy nanečisto'], ['denni', '🔥 Denní procvičování']]} />
       {tab === 'testy' ? <Seg v={sub} set={setSub} items={SUBS} /> : <Seg v={dsub} set={setDsub} items={SUBS} />}
+      {tab === 'denni' && dsub !== 'cj' && !demo && <DifficultyStat />}
       <div onClick={onClick} style={{ display: 'flex', flexDirection: 'column', gap: 18 }} dangerouslySetInnerHTML={{ __html: html }} />
     </>
   );

@@ -1,4 +1,5 @@
 'use client';
+import { LEVEL_COLOR } from '@/lib/daily/types';
 import Link from 'next/link';
 import { TESTS, NANECISTO_KEYS, isNanecisto, lessonName } from '@/lib/content';
 import { dailyPlan, dayNo, doneToday, streakLength } from '@/lib/engine/leitner';
@@ -74,6 +75,17 @@ export function TestsHub() {
           <div><span className="pill" style={{ background: 'var(--blueT)', color: 'var(--blueD)' }}>nové</span><p>Každý den 1–2 nová témata, nejdřív z lekcí, které už máš prošlé.</p></div>
           <div><span className="pill" style={{ background: '#E7F7EC', color: '#16A34A' }}>opakování</span><p>Co umíš, se vrací čím dál méně často: za 2, 4, 7 a 14 dní. Tak to nezapomeneš.</p></div>
         </div>
+        <h3 style={{ margin: '12px 0 0', fontSize: 20 }}>Tři úrovně obtížnosti</h3>
+        <p className="muted" style={{ margin: 0 }}>Každý příklad má úroveň. Tu si hlídá algoritmus za tebe: když ti jdou, příklady se zkomplikují, když ne, zase zjednoduší.</p>
+        <div className="algo">
+          {([['L', 'lehká', 'Jeden krok a jednoduchá čísla. Tady začínáš.'], ['S', 'střední', 'Dva až tři kroky, desetinná a záporná čísla, zlomky s různými jmenovateli.'], ['T', 'těžká', 'Víc kroků a chyták jako u přijímaček. Sem se dostaneš, když ti jdou střední.']] as const).map(([k, n, t]) => (
+            <div key={k}><span className="pill" style={{ background: LEVEL_COLOR[k][0], color: LEVEL_COLOR[k][1] }}>{n}</span><p>{t}</p></div>
+          ))}
+        </div>
+        <ul className="small muted" style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <li><b style={{ color: LEVEL_COLOR.L[1] }}>Výš:</b> 3 správné příklady po sobě v limitu (lehká 60 s, střední 120 s, těžká 180 s). Další skok nejdřív po 2 dnech.</li>
+          <li><b style={{ color: LEVEL_COLOR.T[1] }}>Níž:</b> 2 špatné po sobě. Správně, ale pomalu, úroveň nemění.</li>
+        </ul>
       </section>
 
       <div className="tshead"><h2>Testy nanečisto</h2><span className="muted">Přesně podle Cermatu, na čas a s podrobným rozborem.{vs.length ? ' Tvůj vstupní test najdeš tady.' : ' Po napsání sem přibude i tvůj vstupní test.'}</span></div>
