@@ -44,3 +44,11 @@ describe('kolo', () => {
     expect(back(r)).toBe(r);
   });
 });
+
+describe('obsah kartiček', () => {
+  it('používá jen povolené značky (br, span) a žádné cizí jako <br2>', () => {
+    const tags = new Set<string>();
+    for (const it of buildItems(ALL)) for (const m of `${it.q}${it.a}${it.why}`.matchAll(/<\/?([a-z0-9]+)[^>]*>/gi)) tags.add(m[1].toLowerCase());
+    expect([...tags].sort()).toEqual(['br', 'span']);
+  });
+});

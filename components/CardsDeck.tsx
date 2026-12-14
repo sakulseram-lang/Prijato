@@ -1,12 +1,12 @@
 'use client';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { H } from '@/components/ui';
 import { back, current, isDone, mark, shuffle, startRound, toRepeat, type Item, type Round } from '@/lib/engine/deck';
 
 export type LessonOpt = { id: string; name: string; count: number };
 
-export function CardsDeck({ items, lessons }: { items: Item[]; lessons: LessonOpt[] }) {
+export function CardsDeck({ items, lessons, lessonId, lessonName }: { items: Item[]; lessons?: LessonOpt[]; lessonId?: string; lessonName?: string }) {
   const [lesson, setLesson] = useState('');             // '' = všechny lekce
   const [mixed, setMixed] = useState(false);
   const [round, setRound] = useState<Round>(() => startRound(items));
@@ -34,20 +34,24 @@ export function CardsDeck({ items, lessons }: { items: Item[]; lessons: LessonOp
     return () => window.removeEventListener('keydown', on);
   }, [flip, done, answer, step]);
 
-  const label = useMemo(() => lessons.find((l) => l.id === lesson)?.name, [lessons, lesson]);
-  const repeat = toRepeat(round);
+    const repeat = toRepeat(round);
 
   return (
     <div className="kd">
+      {lessonId ? (
+        <div className="crumb"><Link href={`/lekce/${lessonId}`}>← Zpět do lekce</Link><span aria-hidden="true">/</span><span>Kartičky · {lessonId} {lessonName}</span></div>
+      ) : null}
       <div className="kd-top">
         <h1>Kartičky</h1>
         <div className="kd-tools">
-          <label className="kd-sel"><span className="sr">Lekce</span>
-            <select value={lesson} onChange={(e) => { setLesson(e.target.value); begin(pool(e.target.value), mixed); }}>
-              <option value="">Všechny lekce · {items.length}</option>
-              {lessons.map((l) => <option key={l.id} value={l.id}>{l.id} {l.name} · {l.count}</option>)}
-            </select>
-          </label>
+          {lessons && (
+            <label className="kd-sel"><span className="sr">Lekce</span>
+              <select value={lesson} onChange={(e) => { setLesson(e.target.value); begin(pool(e.target.value), mixed); }}>
+                <option value="">Všechny lekce · {items.length}</option>
+                {lessons.map((l) => <option key={l.id} value={l.id}>{l.id} {l.name} · {l.count}</option>)}
+              </select>
+            </label>
+          )}
           <button type="button" className={`kd-chip${mixed ? ' on' : ''}`} aria-pressed={mixed} onClick={() => { const m = !mixed; setMixed(m); begin(pool(lesson), m); }}>🔀 Zamíchat</button>
         </div>
       </div>
@@ -65,6 +69,7 @@ export function CardsDeck({ items, lessons }: { items: Item[]; lessons: LessonOp
             {repeat.length > 0 && <button type="button" className="btn pri big" onClick={() => begin(mixed ? shuffle(repeat) : repeat, false)}>Procvičit, co jsem nevěděl ({repeat.length})</button>}
             <button type="button" className="btn big" onClick={() => begin(pool(lesson), mixed)}>Začít znovu</button>
           </div>
+          {lessonId && <div className="kd-btns"><Link className="btn" href={`/lekce/${lessonId}`}>Zpět do lekce</Link><Link className="btn" href={`/mini/${lessonId}`}>Mini-test →</Link></div>}
         </section>
       ) : it && (
         <>
@@ -84,7 +89,7 @@ export function CardsDeck({ items, lessons }: { items: Item[]; lessons: LessonOp
               </span>
               <span className="kd-face back" aria-hidden={!flip}>
                 <span className="kd-tag">Odpověď</span>
-                <span className="kd-txt kd-ans">{it.a}</span>
+                <H as="span" className="kd-txt kd-ans" html={it.a} />
                 {it.why && <H as="span" className="kd-why" html={it.why} />}
               </span>
             </span>
@@ -96,7 +101,6 @@ export function CardsDeck({ items, lessons }: { items: Item[]; lessons: LessonOp
             <button type="button" className="kd-yes" onClick={() => answer(true)} disabled={!flip}><span aria-hidden="true">✓</span> Věděl jsem</button>
           </div>
           <p className="small muted kd-keys">{flip ? 'Dál: ← nevěděl jsem · → věděl jsem' : 'Nejdřív si odpověď řekni nahlas, pak kartičku otoč (mezerník).'}</p>
-          {label && <p className="small muted kd-keys"><Link href={`/lekce/${lesson}`}>Zpět do lekce {lesson}</Link></p>}
         </>
       )}
     </div>
