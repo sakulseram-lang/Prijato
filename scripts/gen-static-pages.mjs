@@ -35,7 +35,12 @@ for (const k of P.KRJ_ORD) {
 P.S.kraj = 'ČR';
 // e-mailový formulář „Ať vám nic neuteče“ nic neodesílá, proto ho z webu vynecháme
 const stripMail = (h) => h.replace(/<div class="card krjmail">[\s\S]*?(?=<\/div>\s*<\/div>\s*<p class="small muted")/, '');
-for (const k of Object.keys(krj)) krj[k] = stripMail(krj[k]);
+void stripMail; // formulář „Ať vám nic neuteče“ se ponechá: odesílá ho StaticPage přes /api/rodic-email
+const MAIL_RE = /<span class="muted">Pošleme vám tento přehled pro [^<]*? a připomeneme termíny: přihlášky, přijímačky, výsledky\.<\/span>/;
+for (const k of Object.keys(krj)) {
+  if (!MAIL_RE.test(krj[k])) throw new Error('Text e-mailového formuláře nenalezen: ' + k);
+  krj[k] = krj[k].replace(MAIL_RE, '<span class="muted">Zadejte svůj e-mail a pošleme vám tuto statistiku a vše, co potřebujete vědět o přijímačkách od Cermatu: termíny, jak se hlásit, jak se počítají body.</span>');
+}
 write('domu.json', JSON.stringify({ pre: fix(domu.slice(0, a)), post: fix(domu.slice(b)), krj }));
 write('cenik.json', JSON.stringify({ html: fix(P.vCenik()) }));
 write('navod.json', JSON.stringify({ html: fix(P.vNavod()) }));
@@ -53,7 +58,8 @@ const tick = (c, sz = 22) => `<svg width="${sz}" height="${sz}" viewBox="0 0 26 
 
 // Ukázková kartička na Domů je z opravdových dat (první kartička lekce 1.1).
 const KARTY_DATA = JSON.parse(fs.readFileSync(new URL('../content/data/cards.json', import.meta.url), 'utf8'));
-const [kq, ka] = KARTY_DATA['1.1'][0];
+const [kq, ka, kb] = KARTY_DATA['2.1'].find((c) => c[0].includes('lichoběžník'));
+const TRAP = '<svg viewBox="0 0 160 74" width="170" height="79" role="img" aria-label="Lichoběžník se stranami a, c a výškou v" style="display:block;margin:0 auto 8px"><polygon points="30,60 140,60 112,12 52,12" fill="var(--blueT)" stroke="var(--blueD)" stroke-width="2.4" stroke-linejoin="round"/><line x1="112" y1="12" x2="112" y2="60" stroke="var(--blueD)" stroke-width="1.6" stroke-dasharray="4 3"/><text x="86" y="72" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor">a</text><text x="82" y="8" font-size="15" font-weight="700" text-anchor="middle" fill="currentColor">c</text><text x="120" y="40" font-size="15" font-weight="700" fill="currentColor">v</text></svg>';
 const kartySection = `<section class="h-sec" id="karticky">
     <h2>Kartičky na opakování k lekcím</h2>
     <p class="sub">Vzorce a pravidla na jedné kartičce. Otoč ji, řekni odpověď a označ, jestli jsi ji věděl.</p>
@@ -63,8 +69,8 @@ const kartySection = `<section class="h-sec" id="karticky">
         <a class="btn pri" style="align-self:flex-start" href="/karticky/1.1">Vyzkoušet kartičky →</a>
       </div>
       <div class="kpr-vis" aria-hidden="true">
-        <div class="kpr-card"><span class="kpr-tag">Otázka · 1.1</span><span class="kpr-q">${kq}</span></div>
-        <div class="kpr-card back"><span class="kpr-tag">Odpověď</span><span class="kpr-q" style="color:var(--blueD)">${ka}</span></div>
+        <div class="kpr-card"><span class="kpr-tag">Otázka · 2.1</span><span class="kpr-q">${kq}</span></div>
+        <div class="kpr-card back"><span class="kpr-tag">Odpověď</span>${TRAP}<span class="kpr-q" style="color:var(--blueD)">${ka}</span><span class="small muted" style="font-size:13px">${kb}</span></div>
         <div class="kpr-btns"><span class="kpr-no">✗ Nevěděl jsem</span><span class="kpr-yes">✓ Věděl jsem</span></div>
       </div>
     </div>
@@ -77,15 +83,47 @@ const kartySection = `<section class="h-sec" id="karticky">
   const d = JSON.parse(fs.readFileSync(new URL('domu.json', out), 'utf8'));
   let pre = d.pre;
   pre = swap(pre, 'v obrázcích a krok za krokem, <b style="color:var(--ink)">neomezeně testů', 'v obrázcích a krok za krokem, <b style="color:var(--ink)">kartičky na opakování</b> k lekcím, <b style="color:var(--ink)">neomezeně testů');
-  pre = liBefore(pre, '<span><b>Diskusní fórum s lektory:', `<li>${tick('#16A34A')}<span><b>Kartičky na opakování k lekcím:</b> otočíš, řekneš odpověď a označíš, jestli jsi ji věděl.</span></li>`);
+  pre = swap(pre, '<span><b>Diskusní fórum s lektory:</b> když něčemu nerozumí, zeptá se a lektor mu odpoví.</span>', '<span><b>Algoritmus, který stupňuje obtížnost:</b> začíná na lehkých příkladech a postupně jde až na nejtěžší (3 úrovně). Co ti nejde, nabízí častěji.</span>');
+  pre = liBefore(pre, '<span><b>Algoritmus, který stupňuje obtížnost:', `<li>${tick('#16A34A')}<span><b>Kartičky na opakování k lekcím:</b> otočíš, řekneš odpověď a označíš, jestli jsi ji věděl.</span></li>`);
   pre = before(pre, '<section class="h-sec">\n    <h2>Tady ostatní ztrácejí body', kartySection);
   write('domu.json', JSON.stringify({ ...d, pre }));
+}
+// ---- Společné doplňky proti prototypu (viz TODO/zadání): bez fóra, algoritmus stupňuje obtížnost, tlačítko „Kam se hlásíš?“ ----
+const LEVELS_TXT = 'začíná na lehčích příkladech a postupně jde až na nejtěžší (3 úrovně)';
+const dropRow = (html, label) => { const i = once(html, `<tr><td style="font-weight:600">${label}</td>`); const e = html.indexOf('</tr>', i) + 5; return html.slice(0, i) + html.slice(e); };
+{
+  const d = JSON.parse(fs.readFileSync(new URL('domu.json', out), 'utf8'));
+  let pre = d.pre;
+  pre = swap(pre, '</b>, který se postará o tu nejlepší přípravu.', `</b>, který častěji nabízí to, co dítěti nejde, a zároveň stupňuje obtížnost: ${LEVELS_TXT}.`);
+  pre = swap(pre, 'nové příklady od specializovaného algoritmu, který hlídá, aby dítě nezapomnělo', `nové příklady od algoritmu, který hlídá, aby dítě nezapomnělo, a stupňuje obtížnost od lehkých úloh po nejtěžší (3 úrovně)`);
+  pre = swap(pre, '15 minut denně příkladů na míru. Od základů až po nejtěžší úlohy.', '15 minut denně příkladů na míru. Co ti nejde, nabízí častěji, a obtížnost stoupá z lehkých příkladů až po nejtěžší (3 úrovně).');
+  pre = swap(pre, '</b> každý den vybere příklady na míru.</span>', `</b> každý den vybere příklady na míru a stupňuje obtížnost: ${LEVELS_TXT}.</span>`);
+  pre = swap(pre, 'Algoritmus každý den vybere příklady na míru. Co dítěti nejde, vrací častěji.', `Algoritmus každý den vybere příklady na míru. Co dítěti nejde, vrací častěji. Zároveň stupňuje obtížnost: ${LEVELS_TXT}.`);
+  pre = swap(pre, ' A když to nestačí, může se zeptat v diskusním fóru, kde odpovídají lektoři.', ' A když to nestačí, může si lekci projít znovu nebo zkusit kartičky na opakování.');
+  pre = dropRow(pre, 'Fórum, kde na dotazy odpovídají lektoři');
+  // tlačítko vedle „Pro rodiče“: vede na konec stránky, kde si žák zadá školy
+  pre = swap(pre, '<button type="button" class="btn big" data-scroll="rodice">Pro rodiče</button>', '<button type="button" class="btn big" data-scroll="rodice">Pro rodiče</button><button type="button" class="btn big" data-scroll="skoly">Kam se hlásíš?</button>');
+  write('domu.json', JSON.stringify({ ...d, pre }));
+  const c = JSON.parse(fs.readFileSync(new URL('cenik.json', out), 'utf8'));
+  let ch = c.html;
+  ch = dropRow(ch, 'Fórum s lektory');
+  while (ch.includes('<span>Fórum s odpověďmi lektorů</span>')) { const k = ch.indexOf('<span>Fórum s odpověďmi lektorů</span>'); ch = ch.slice(0, ch.lastIndexOf('<li', k)) + ch.slice(ch.indexOf('</li>', k) + 5); }
+  ch = ch.replace(/Denní procvičování od algoritmu/g, 'Denní procvičování od algoritmu (3 úrovně obtížnosti)');
+  if (/fórum|lektor(ů|ům)/i.test(ch)) throw new Error('V ceníku zůstalo fórum');
+  write('cenik.json', JSON.stringify({ html: ch }));
 }
 // Jak se učit
 {
   const n = JSON.parse(fs.readFileSync(new URL('navod.json', out), 'utf8'));
   let html = n.html;
+  html = swap(html, 'podle toho, co ti jde a co začínáš zapomínat. Pár minut denně stačí.', 'podle toho, co ti jde a co začínáš zapomínat. Co ti nejde, dostaneš častěji. Obtížnost stoupá: začínáš na lehkých příkladech a jdeš až na nejtěžší (3 úrovně). Pár minut denně stačí.');
   html = swap(html, 'kolik kroků máš za sebou.', 'kolik kroků máš za sebou. Kartičky k lekci najdeš pod tlačítkem Kartičky.');
   html = liBefore(html, '<span><b>Nezapomeň na denní dávku příkladů.', `<li style="display:flex;gap:14px;align-items:flex-start"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="10" fill="var(--blueT)"/><path d="M7.5 12.5 L10.5 15.5 L16.5 9" stroke="#6D4AFF" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Po lekci si projeď kartičky.</b> Najdeš je v lekci pod tlačítkem Kartičky. Otoč kartičku, řekni odpověď nahlas a označ, jestli jsi ji věděl. Co nešlo, si projeď znovu. Stejné kartičky zopakuj za pár dní, pak se vzorce a pravidla opravdu usadí.</span></li>`);
   write('navod.json', JSON.stringify({ html }));
+}
+// Čeština: návod
+{
+  const n = JSON.parse(fs.readFileSync(new URL('navod-cz.json', out), 'utf8'));
+  const html = swap(n.html, 'podle toho, co ti jde a co začínáš zapomínat. Pár minut denně stačí.', 'podle toho, co ti jde a co začínáš zapomínat. Co ti nejde, dostaneš častěji. Obtížnost stoupá: začínáš na lehkých úlohách a jdeš až na nejtěžší (3 úrovně). Pár minut denně stačí.');
+  write('navod-cz.json', JSON.stringify({ html }));
 }

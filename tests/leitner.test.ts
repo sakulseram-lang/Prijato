@@ -97,3 +97,31 @@ describe('dailyPlan8: vždy přesně 8 příkladů', () => {
   it('všechno umí', () => rules(dailyPlan8(ids, Object.fromEntries(ids.map((id) => [id, { box: 5, due: 99, seen: 9, ok: 9 }])), {}, 100)));
   it('i s málem lekcí je dávka plná (8)', () => expect(dailyPlan8(['1.1', '1.2'], {}, {}, 100)).toHaveLength(8));
 });
+
+import { blocker, isKnown, PREREQ } from '../lib/engine/daily';
+describe('dailyPlan8: návaznost lekcí', () => {
+  const ids = Object.keys(PREREQ).concat(['1.1', '1.2', '4.7']).filter((x, k, a) => a.indexOf(x) === k);
+  const ok = { box: 2, due: 200, seen: 2, ok: 2 };
+  it('nový žák: nic, co stojí na neznámém základu', () => {
+    const p = dailyPlan8(ids, {}, {}, 100);
+    p.forEach((x) => expect(blocker(x.id, {}, new Set(ids))).toBeNull());
+  });
+  it('rovnice (1.5) až po výrazech (1.4) a zlomcích (1.1); slovní úloha (4.1) až po rovnicích', () => {
+    const sk = { '1.1': ok, '1.2': ok }; // umí zlomky a desetinná čísla, výrazy ne
+    expect(blocker('4.1', sk, new Set(ids))).toBe('1.4');
+    const known = { ...sk, '1.3': ok, '1.4': ok };
+    expect(blocker('4.1', known, new Set(ids))).toBe('1.5');
+    expect(blocker('4.1', { ...known, '1.5': ok }, new Set(ids))).toBeNull();
+  });
+  it('slabá slovní úloha se nahradí neznámým základem a řekne, pro kterou lekci', () => {
+    const sk = { '4.1': { box: 1, due: 90, seen: 3, ok: 0 } };
+    const p = dailyPlan8(ids, sk, {}, 100);
+    expect(p.some((x) => x.id === '4.1')).toBe(false);
+    expect(p.some((x) => x.for === '4.1')).toBe(true);
+  });
+  it('isKnown: jedna správná odpověď stačí, chyba ne', () => {
+    expect(isKnown({ box: 1, due: 0, seen: 1, ok: 1 })).toBe(true);
+    expect(isKnown({ box: 1, due: 0, seen: 1, ok: 0 })).toBe(false);
+    expect(isKnown(undefined)).toBe(false);
+  });
+});

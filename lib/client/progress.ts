@@ -8,7 +8,10 @@ import type { Level } from '@/lib/daily/types';
 export type ResultRow = { id: string; topic: string; les: string; max: number; got: number; shown: string; correct: string; sec: number; ans: boolean };
 export type TestResult = { got: number; max: number; secs: number; at: number; rows: ResultRow[] };
 export type Goal = { schools: string[]; points: number | null };
+/** Dnešní dávka denního procvičování: ukládá se, ať po obnovení stránky zůstane a po dokončení jde jen prohlížet. */
+export type TodayBatch = { day: number; items: unknown[]; hist: { val: string; ok: boolean }[]; done: boolean };
 export type Progress = {
+  today?: TodayBatch;
   steps: Record<string, number>; // počet dokončených kroků lekce
   scores: Record<string, number>; // nejlepší mini-test v %
   skills: Record<string, SkillState>; // Leitnerovy krabičky podle lekcí
@@ -69,6 +72,23 @@ export const rateRow = (key: string, at: number, rowId: string, got: number) => 
   const p = read();
   write({ ...p, results: { ...p.results, [key]: (p.results[key] ?? []).map((r) => r.at !== at ? r : (() => { const rows = r.rows.map((x) => (x.id === rowId ? { ...x, got: Math.min(x.max, got), shown: `${got} b (sebehodnocení)` } : x)); return { ...r, rows, got: rows.reduce((s, x) => s + x.got, 0) }; })()) } });
 };
+export const saveToday = (today: TodayBatch) => write({ ...read(), today });
+/**
+ * Test (vstupní, nanečisto) nastaví začáteční úroveň u každé lekce: co měl žák dobře, dostane těžší příklady, co špatně, začne u lehkých.
+ * Všechny úlohy lekce správně (aspoň 2) = těžká, jinak správně střední; cokoli špatně = lehká.
+ */
+export function recordTest(rows: { les: string; ok: boolean }[]) {
+  const p = read(), today = dayNo(), skills = { ...p.skills }, by: Record<string, boolean[]> = {};
+  for (const r of rows) {
+    skills[r.les] = updateSkill(skills[r.les] ?? newSkill(today), r.ok, today);
+    (by[r.les] ??= []).push(r.ok);
+  }
+  for (const [id, oks] of Object.entries(by)) {
+    const lvl: Level = oks.every(Boolean) ? (oks.length >= 2 ? 'T' : 'S') : 'L';
+    skills[id] = { ...skills[id], lvl, good: 0, bad: 0 };
+  }
+  write({ ...p, skills });
+}
 export const finishDaily = () => write({ ...read(), streak: touchStreak(read().streak, dayNo()) });
 export const setGoal = (goal: Goal) => write({ ...read(), goal });
 export const resetProgress = () => write(EMPTY);

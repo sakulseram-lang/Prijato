@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { answered, gradeTask, type Answers, type TestDef, type TestTask } from '@/lib/engine/grade';
 import { LESSONS } from '@/lib/content';
-import { recordSkill, saveResult } from '@/lib/client/progress';
+import { recordTest, saveResult } from '@/lib/client/progress';
 
 const H = ({ html, className }: { html: string; className?: string }) => <div className={className} dangerouslySetInnerHTML={{ __html: html }} />; // obsah je náš (content/data)
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -28,7 +28,7 @@ export function TestRunner({ test, top }: { test: TestDef; top?: React.ReactNode
     const rows = T.map((t) => { const g = gradeTask(t, a); return { id: t.id, topic: t.topic, les: t.les, max: t.pts, got: g.got, shown: g.shown, correct: g.correct, sec: tm.current[t.id] ?? 0, ans: g.ans }; });
     const got = rows.reduce((s, r) => s + r.got, 0);
     saveResult(test.key, { got, max, secs: Math.min(test.min * 60, Math.floor((Date.now() - t0.current) / 1000)), at: Date.now(), rows });
-    if (test.fixed) rows.forEach((r) => { if (LESSONS[r.les]) recordSkill(r.les, r.got === r.max); }); // vstupní test a testy nanečisto posouvají denní plán
+    if (test.fixed) recordTest(rows.filter((r) => LESSONS[r.les]).map((r) => ({ les: r.les, ok: r.got === r.max }))); // vstupní test a testy nanečisto posouvají denní plán
     router.push(`/vysledky/${test.key}`);
   };
 

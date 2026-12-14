@@ -55,4 +55,3 @@ Pořadí je důležité. Dělej jeden úkol naráz. Před každým úkolem napi�
 ## Mimo Claude Code (dělá provozovatel)
 - Doplnit placeholdery `[CENA]`, `[14] dní`, `[E-MAIL]`, `[IČO]`.
 - Zásady ochrany údajů a podmínky (souhlas rodiče pod 15 let) nechat zkontrolovat právníkem.
-- Rozhodnout o fóru: zůstane, nebo se odebere.

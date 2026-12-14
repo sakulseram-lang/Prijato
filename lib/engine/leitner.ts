@@ -5,7 +5,7 @@ export const INTERVALS = [0, 1, 2, 4, 7, 14] as const; // dny do dalšího opako
 
 export type SkillState = { box: number; due: number; seen: number; ok: number; lvl?: 'L' | 'S' | 'T'; good?: number; bad?: number; upDay?: number };
 export type Streak = { last: number; n: number };
-export type PlanItem = { id: string; why: 'nejde ti' | 'nové' | 'opakování' };
+export type PlanItem = { id: string; why: 'nejde ti' | 'nové' | 'opakování'; for?: string }; // for: lekce, jejíž základ tím nejdřív ověřujeme
 
 /** Číslo dne (dny od 1. 1. 1970) podle kalendářního data v dané časové zóně. Server běží v UTC, žák v Praze. */
 export function dayNo(at: Date | number = Date.now(), timeZone = 'Europe/Prague'): number {

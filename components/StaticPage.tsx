@@ -10,6 +10,7 @@ export function StaticPage({ html, krj }: { html: string; krj?: Record<string, s
   const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
   const [video, setVideo] = useState(false);
+  const sent = useRef<string | null>(null);
 
   useEffect(() => {
     const el = root.current;
@@ -21,6 +22,20 @@ export function StaticPage({ html, krj }: { html: string; krj?: Record<string, s
       if (b) b.textContent = `${dny(n)} do přijímaček`;
       if (!n) (c as HTMLElement).style.display = 'none';
     });
+    const thanks = (box: Element, email: string) => { box.innerHTML = '<b>✅ Hotovo</b><span class="muted">Statistiku a informace o přijímačkách pošleme na <b></b>.</span>'; box.querySelector('b + span b')!.textContent = email; };
+    const sendMail = async (btn: HTMLButtonElement) => {
+      const box = btn.closest('.krjmail'), inp = el.querySelector('#krjE') as HTMLInputElement | null, err = el.querySelector('.krjerr');
+      if (!box || !inp || !err) return;
+      const em = inp.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { err.textContent = 'Zadejte platný e-mail.'; return; }
+      err.textContent = ''; btn.disabled = true;
+      try {
+        const kraj = (el.querySelector('#krjS') as HTMLSelectElement | null)?.value ?? 'ČR';
+        const r = await fetch('/api/rodic-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: em, kraj }) });
+        if (!r.ok) throw new Error(((await r.json().catch(() => null)) as { error?: string } | null)?.error ?? 'Nepodařilo se odeslat.');
+        sent.current = em; thanks(box, em);
+      } catch (x) { err.textContent = (x as Error).message; btn.disabled = false; }
+    };
     const click = (e: MouseEvent) => {
       const t = e.target as HTMLElement;
       const a = t.closest('a[href^="/"]') as HTMLAnchorElement | null;
@@ -28,10 +43,12 @@ export function StaticPage({ html, krj }: { html: string; krj?: Record<string, s
       const sc = t.closest('[data-scroll]') as HTMLElement | null;
       if (sc) document.getElementById(sc.dataset.scroll!)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       if (t.closest('[data-video]')) setVideo(true);
+      const mb = t.closest('[data-krjmail]') as HTMLButtonElement | null;
+      if (mb) void sendMail(mb);
     };
     const change = (e: Event) => {
       const s = e.target as HTMLSelectElement;
-      if (krj && s.dataset?.krj) { const box = el.querySelector('#body'); if (box) { box.outerHTML = krj[s.value] ?? krj['ČR']; const ns = el.querySelector('#krjS') as HTMLSelectElement | null; if (ns) ns.value = s.value; } }
+      if (krj && s.dataset?.krj) { const box = el.querySelector('#body'); if (box) { box.outerHTML = krj[s.value] ?? krj['ČR']; const ns = el.querySelector('#krjS') as HTMLSelectElement | null; if (ns) ns.value = s.value; const mb = el.querySelector('.krjmail'); if (mb && sent.current) thanks(mb, sent.current); } }
     };
     el.addEventListener('click', click); el.addEventListener('change', change);
     return () => { el.removeEventListener('click', click); el.removeEventListener('change', change); };
