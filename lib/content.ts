@@ -21,3 +21,7 @@ export const NANECISTO_KEYS = Object.keys(genData);
 export const isNanecisto = (k: string) => k.startsWith('nanecisto-');
 export const TEST_ORDER = ['vstup', 'n1', 'n2', 'n3', 'mg', 'm2', 'm4'] as const;
 export const lessonName = (id: string) => LESSONS[id]?.name ?? id;
+
+import { MODUL1 } from '@/content/czech/modul1';
+import type { CzLesson } from '@/content/czech/types';
+export const CZ_LESSONS: Record<string, CzLesson> = Object.fromEntries([...MODUL1].map((l) => [l.id, l]));

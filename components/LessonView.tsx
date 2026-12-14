@@ -6,10 +6,13 @@ import { markStep, useProgress } from '@/lib/client/progress';
 
 const Html = ({ html, className }: { html: string; className?: string }) => <div className={className} dangerouslySetInnerHTML={{ __html: html }} />; // obsah je náš (content/data), ne od uživatele
 
-export function LessonView({ id, lesson, moduleLabel, cardCount = 0 }: { id: string; lesson: Lesson; moduleLabel: string; cardCount?: number }) {
+export function LessonView({ id, lesson, moduleLabel, cardCount = 0, cz = false }: { id: string; lesson: Lesson; moduleLabel: string; cardCount?: number; cz?: boolean }) {
+  const pk = cz ? 'c' + id : id; // klíč pokroku: čeština má předponu c, ať se nepletou čísla lekcí
+  const mini = cz ? `/cestina/mini/${id}` : `/mini/${id}`;
+  const back = cz ? '/cestina' : '/prehled';
   const n = lesson.steps.length;
   const p = useProgress();
-  const done = Math.min(p.steps[id] ?? 0, n);
+  const done = Math.min(p.steps[pk] ?? 0, n);
   const [i, setI] = useState(0);
   useEffect(() => { setI(Math.min(done, n - 1)); /* jen při prvním načtení */ // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -18,7 +21,7 @@ export function LessonView({ id, lesson, moduleLabel, cardCount = 0 }: { id: str
 
   return (
     <>
-      <div className="crumb"><Link href="/prehled">← Lekce</Link><span aria-hidden="true">/</span><span>{moduleLabel}</span><span style={{ marginLeft: 'auto' }}>Krok {i + 1} z {n}</span></div>
+      <div className="crumb"><Link href={back}>← Lekce</Link><span aria-hidden="true">/</span><span>{moduleLabel}</span><span style={{ marginLeft: 'auto' }}>Krok {i + 1} z {n}</span></div>
       <div className="lesson">
         <nav className="card steps" aria-label="Kroky lekce">
           <p className="sg" style={{ margin: '0 0 8px', fontSize: 20, fontWeight: 700 }}>{id} {lesson.name}</p>
@@ -28,7 +31,7 @@ export function LessonView({ id, lesson, moduleLabel, cardCount = 0 }: { id: str
             </button>
           ))}
           {cardCount > 0 && <Link href={`/karticky/${id}`} style={{ marginTop: 8, background: 'var(--blueT)', color: 'var(--blueD)', fontWeight: 600 }}>🃏 Kartičky · {cardCount}</Link>}
-          <Link href={`/mini/${id}`} style={{ marginTop: 8, background: 'var(--warnT)', color: 'var(--warn)', fontWeight: 600 }}>Mini-test · 6 úloh</Link>
+          <Link href={mini} style={{ marginTop: 8, background: 'var(--warnT)', color: 'var(--warn)', fontWeight: 600 }}>Mini-test · 6 úloh</Link>
         </nav>
         <article className="card art">
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -51,8 +54,8 @@ export function LessonView({ id, lesson, moduleLabel, cardCount = 0 }: { id: str
           <div className="navrow">
             {i > 0 ? <button className="btn" onClick={() => go(i - 1)}>← Předchozí krok</button> : <span />}
             {i < n - 1
-              ? <button className="btn pri" onClick={() => { markStep(id, i + 1); go(i + 1); }}>Další krok →</button>
-              : <Link className="btn pri" href={`/mini/${id}`} onClick={() => markStep(id, n)}>Hotovo, jdu na mini-test →</Link>}
+              ? <button className="btn pri" onClick={() => { markStep(pk, i + 1); go(i + 1); }}>Další krok →</button>
+              : <Link className="btn pri" href={mini} onClick={() => markStep(pk, n)}>Hotovo, jdu na mini-test →</Link>}
           </div>
         </article>
       </div>
