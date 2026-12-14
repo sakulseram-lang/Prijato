@@ -72,7 +72,7 @@ def check(r):
     if t == 'expr':
         for x, y in POINTS:
             env = {'x': x, 'y': y}
-            if calc(r['chk'], env) != calc(py_ex(r['ex']), env): return False, f"výraz se liší pro x={x}, y={y}: chk={calc(r['chk'], env)}, odpověď={calc(py_ex(r['ex']), env)}"
+            if calc(py_ex(r['chk']), env) != calc(py_ex(r['ex']), env): return False, f"výraz se liší pro x={x}, y={y}: chk={calc(py_ex(r['chk']), env)}, odpověď={calc(py_ex(r['ex']), env)}"
         return True, ''
     if t == 'yn': v = bool(calc(r['chk'])); return v == bool(r['yn']), f"Python: {v}, kód: {r['yn']}"
     if t == 'mc':
