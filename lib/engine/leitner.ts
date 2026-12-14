@@ -3,7 +3,7 @@
 
 export const INTERVALS = [0, 1, 2, 4, 7, 14] as const; // dny do dalšího opakování podle krabičky 0–5
 
-export type SkillState = { box: number; due: number; seen: number; ok: number };
+export type SkillState = { box: number; due: number; seen: number; ok: number; lvl?: 'L' | 'S' | 'T'; good?: number; bad?: number; upDay?: number };
 export type Streak = { last: number; n: number };
 export type PlanItem = { id: string; why: 'nejde ti' | 'nové' | 'opakování' };
 
@@ -19,7 +19,7 @@ export const newSkill = (today: number): SkillState => ({ box: 0, due: today, se
 /** Po odpovědi: správně = krabička +1 (max 5), špatně = zpět na 1. Vrací nový stav. */
 export function updateSkill(s: SkillState, ok: boolean, today: number): SkillState {
   const box = ok ? Math.min(5, s.box + 1) : 1;
-  return { box, due: today + INTERVALS[box], seen: s.seen + 1, ok: s.ok + (ok ? 1 : 0) };
+  return { ...s, box, due: today + INTERVALS[box], seen: s.seen + 1, ok: s.ok + (ok ? 1 : 0) };
 }
 
 /** 0 = nezačato, 1 = nejde, 2–3 = učíš se, 4–5 = umíš */

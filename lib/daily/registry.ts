@@ -1,0 +1,22 @@
+import { generate } from './core';
+import { ZADANI_1_2 } from './templates/l1_2';
+import type { Hotove, Level, Zadani } from './types';
+
+// Sem přibudou další lekce (1.1, 1.3 …). Dokud lekce není hotová, denní procvičování použije mini-test.
+export const ZADANI: Zadani[] = [...ZADANI_1_2];
+
+export const hasDaily = (lekce: string) => ZADANI.some((z) => z.lekce === lekce);
+export const byLevel = (lekce: string, u: Level) => ZADANI.filter((z) => z.lekce === lekce && z.uroven === u);
+
+/** Vybere šablonu dané lekce a úrovně a vygeneruje zadání, jehož parametry se v poslední době neobjevily. */
+export function vyber(lekce: string, u: Level, rnd: () => number, seen: ReadonlySet<string> = new Set(), avoidId?: string): Hotove | null {
+  const all = byLevel(lekce, u);
+  if (!all.length) return null;
+  for (let k = 0; k < 30; k++) {
+    const pool = all.length > 1 && avoidId ? all.filter((z) => z.id !== avoidId) : all;
+    const z = pool[Math.floor(rnd() * pool.length)];
+    const h = generate(z, Math.floor(rnd() * 2 ** 31));
+    if (h && !seen.has(h.key)) return h;
+  }
+  return null;
+}

@@ -2,6 +2,7 @@
 // Dočasný pokrok v prohlížeči (localStorage). Ve fázi 4 ho nahradí server; rozhraní zůstane stejné.
 import { useSyncExternalStore } from 'react';
 import { dayNo, touchStreak, updateSkill, newSkill, type SkillState, type Streak } from '@/lib/engine/leitner';
+import { updateLevel } from '@/lib/engine/level';
 
 export type ResultRow = { id: string; topic: string; les: string; max: number; got: number; shown: string; correct: string; sec: number; ans: boolean };
 export type TestResult = { got: number; max: number; secs: number; at: number; rows: ResultRow[] };
@@ -13,10 +14,11 @@ export type Progress = {
   streak: Streak | undefined;
   results: Record<string, TestResult[]>; // podle klíče testu, nejnovější první
   goal: Goal;
+  seen: Record<string, number>; // otisk zadání → číslo dne, kdy se ukázalo (30 dní se neopakuje)
   log: Record<string, { n: number; ok: number }>; // denní procvičování po dnech (číslo dne): kolik příkladů a kolik správně
 };
 const KEY = 'prijato-progress-v1';
-const EMPTY: Progress = { steps: {}, scores: {}, skills: {}, streak: undefined, results: {}, goal: { schools: [], points: null }, log: {} };
+const EMPTY: Progress = { steps: {}, scores: {}, skills: {}, streak: undefined, results: {}, goal: { schools: [], points: null }, log: {}, seen: {} };
 let cache: Progress | null = null;
 const subs = new Set<() => void>();
 
@@ -40,10 +42,19 @@ export const setSteps = (id: string, n: number) => write({ ...read(), steps: { .
 export const saveScore = (id: string, pct: number) => write({ ...read(), scores: { ...read().scores, [id]: Math.max(read().scores[id] ?? 0, pct) } });
 
 /** Zapíše odpověď k dovednosti (lekci): posune Leitnerovu krabičku. */
-export function recordSkill(lessonId: string, ok: boolean, daily = false) {
+export function recordSkill(lessonId: string, ok: boolean, daily = false, sec?: number) {
   const p = read(), today = dayNo();
   const day = p.log[today] ?? { n: 0, ok: 0 };
-  write({ ...p, log: daily ? { ...p.log, [today]: { n: day.n + 1, ok: day.ok + (ok ? 1 : 0) } } : p.log, skills: { ...p.skills, [lessonId]: updateSkill(p.skills[lessonId] ?? newSkill(today), ok, today) } });
+  let sk = updateSkill(p.skills[lessonId] ?? newSkill(today), ok, today);
+  if (sec != null) sk = { ...sk, ...updateLevel(sk, ok, sec, today) }; // úroveň L/S/T se mění jen u generovaných zadání (dáváme čas)
+  write({ ...p, log: daily ? { ...p.log, [today]: { n: day.n + 1, ok: day.ok + (ok ? 1 : 0) } } : p.log, skills: { ...p.skills, [lessonId]: sk } });
+}
+/** Zapamatuje si, která zadání se dnes ukázala, ať se do 30 dní neopakují. Starší záznamy maže. */
+export function markSeen(keys: string[]) {
+  const p = read(), today = dayNo(), seen: Record<string, number> = {};
+  for (const [k, d] of Object.entries(p.seen ?? {})) if (today - d < 30) seen[k] = d;
+  keys.forEach((k) => { seen[k] = today; });
+  write({ ...p, seen });
 }
 export const saveResult = (key: string, r: TestResult) => {
   const p = read();

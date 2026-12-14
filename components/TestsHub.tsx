@@ -61,7 +61,7 @@ export function TestsHub() {
 
       <section className="card dncard">
         <span className="ticon" style={{ background: '#D97706', width: 44, height: 44, fontSize: 22 }}>🔥</span>
-        <div className="dninfo"><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 12px' }}><b style={{ fontSize: 20 }}>Denní procvičování</b><span className="small muted">15 minut denně · 8 příkladů · 🔥 {st} {dnyw(st)} v řadě{doneToday(p.streak, today) ? ' · dnes hotovo ✓' : ''}</span></div>
+        <div className="dninfo"><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 12px' }}><b style={{ fontSize: 20 }}>Denní procvičování</b><span className="small muted">15 minut denně · 8 příkladů · 🔥 {st} {dnyw(st)} v řadě</span><span className="pill" style={doneToday(p.streak, today) ? { background: 'var(--okT)', color: 'var(--ok)' } : { background: 'var(--blueT)', color: 'var(--blueD)' }}>{doneToday(p.streak, today) ? 'Dnes hotovo ✓' : 'Dnes 8 zadání'}</span></div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}><span className="small">Dnes pro tebe:</span>{Object.entries(counts).map(([w, c]) => <span key={w} className="pill" style={{ background: WHYC[w][0], color: WHYC[w][1] }}>{c}× {w}</span>)}<span className="small muted">{[...new Set(plan.map((x) => lessonName(x.id)))].slice(0, 3).join(' · ')}</span></div></div>
         <Link className="btn pri big" href="/denni">{doneToday(p.streak, today) ? 'Procvičit ještě jednou' : 'Začít dnešní dávku →'}</Link>
       </section>

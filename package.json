@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "extract": "node scripts/extract-prototype.mjs"
+    "extract": "node scripts/extract-prototype.mjs",
+    "verify:daily": "node scripts/verify-daily.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

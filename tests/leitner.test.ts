@@ -57,3 +57,25 @@ describe('série', () => {
     expect(touchStreak(s, 15).n).toBe(1);
   });
 });
+
+import { updateLevel, NEW_LEVEL, type LevelState } from '../lib/engine/level';
+describe('úroveň zadání (L/S/T)', () => {
+  it('3 správné po sobě v limitu → o úroveň výš, ale nejdřív po 2 dnech od posledního skoku', () => {
+    let s = updateLevel(NEW_LEVEL, true, 30, 100); s = updateLevel(s, true, 30, 100); s = updateLevel(s, true, 30, 100);
+    expect(s.lvl).toBe('S');
+    s = updateLevel(s, true, 60, 101); s = updateLevel(s, true, 60, 101); s = updateLevel(s, true, 60, 101);
+    expect(s.lvl).toBe('S'); // dřív než po 2 dnech se nepovýší
+    s = updateLevel(s, true, 60, 102);
+    expect(s.lvl).toBe('T');
+  });
+  it('správně, ale pomalu: úroveň se nemění a řada správných se přeruší', () => {
+    let s = updateLevel(NEW_LEVEL, true, 30, 100); s = updateLevel(s, true, 30, 100); s = updateLevel(s, true, 61, 100); s = updateLevel(s, true, 30, 100);
+    expect(s.lvl).toBe('L');
+  });
+  it('2 špatné po sobě → o úroveň níž, nejníž L', () => {
+    let s: LevelState = { ...NEW_LEVEL, lvl: 'T' };
+    s = updateLevel(s, false, 10, 100); expect(s.lvl).toBe('T');
+    s = updateLevel(s, false, 10, 100); expect(s.lvl).toBe('S');
+    s = updateLevel({ ...NEW_LEVEL }, false, 1, 1); s = updateLevel(s, false, 1, 1); expect(s.lvl).toBe('L');
+  });
+});
