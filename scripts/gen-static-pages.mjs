@@ -42,3 +42,50 @@ write('navod.json', JSON.stringify({ html: fix(P.vNavod()) }));
 write('navod-cz.json', JSON.stringify({ html: fix(P.vNavodCz()) }));
 write('info-mat.json', JSON.stringify({ html: fix(P.vInfoMat()) }));
 write('info-cz.json', JSON.stringify({ html: fix(P.vInfoCz()) }));
+
+// ---- Doplňky proti prototypu: kartičky na opakování (v prototypu jsou jen u lekcí) ----
+// Vloží HTML před/za kotvu, která musí v textu být právě jednou, jinak skript skončí chybou.
+const once = (html, anchor) => { const i = html.indexOf(anchor); if (i < 0 || html.indexOf(anchor, i + 1) >= 0) throw new Error('Kotva není jednoznačná: ' + anchor.slice(0, 60)); return i; };
+const before = (html, anchor, add) => { const i = once(html, anchor); return html.slice(0, i) + add + html.slice(i); };
+const swap = (html, anchor, to) => { const i = once(html, anchor); return html.slice(0, i) + to + html.slice(i + anchor.length); };
+const liBefore = (html, marker, add) => { const i = once(html, marker); const li = html.lastIndexOf('<li', i); return html.slice(0, li) + add + html.slice(li); };
+const tick = (c, sz = 22) => `<svg width="${sz}" height="${sz}" viewBox="0 0 26 26" aria-hidden="true" style="flex:none"><circle cx="13" cy="13" r="13" fill="${c}"/><path d="M7.5 13.5 L11.5 17.5 L19 9" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+// Ukázková kartička na Domů je z opravdových dat (první kartička lekce 1.1).
+const KARTY_DATA = JSON.parse(fs.readFileSync(new URL('../content/data/cards.json', import.meta.url), 'utf8'));
+const [kq, ka] = KARTY_DATA['1.1'][0];
+const kartySection = `<section class="h-sec" id="karticky">
+    <h2>Kartičky na opakování k lekcím</h2>
+    <p class="sub">Vzorce a pravidla na jedné kartičce. Otoč ji, řekni odpověď a označ, jestli jsi ji věděl.</p>
+    <div class="kpr">
+      <div class="kpr-txt">
+        <ul class="plist"><li>${tick('#16A34A')}<span><b>Otázka na přední straně,</b> odpověď a vysvětlení po otočení.</span></li><li>${tick('#16A34A')}<span><b>Věděl jsem, nevěděl jsem.</b> Co nešlo, se vrátí a můžeš si to projet znovu.</span></li><li>${tick('#16A34A')}<span><b>Dvě minuty po lekci.</b> Stejné kartičky si projeď za pár dní znovu, vydrží ti až do přijímaček.</span></li><li>${tick('#16A34A')}<span><b>Můžeš je zamíchat</b> a procvičit jen to, co ti dělalo potíže.</span></li></ul>
+        <a class="btn pri" style="align-self:flex-start" href="/karticky/1.1">Vyzkoušet kartičky →</a>
+      </div>
+      <div class="kpr-vis" aria-hidden="true">
+        <div class="kpr-card"><span class="kpr-tag">Otázka · 1.1</span><span class="kpr-q">${kq}</span></div>
+        <div class="kpr-card back"><span class="kpr-tag">Odpověď</span><span class="kpr-q" style="color:var(--blueD)">${ka}</span></div>
+        <div class="kpr-btns"><span class="kpr-no">✗ Nevěděl jsem</span><span class="kpr-yes">✓ Věděl jsem</span></div>
+      </div>
+    </div>
+  </section>
+
+  `;
+
+// Domů
+{
+  const d = JSON.parse(fs.readFileSync(new URL('domu.json', out), 'utf8'));
+  let pre = d.pre;
+  pre = swap(pre, 'v obrázcích a krok za krokem, <b style="color:var(--ink)">neomezeně testů', 'v obrázcích a krok za krokem, <b style="color:var(--ink)">kartičky na opakování</b> k lekcím, <b style="color:var(--ink)">neomezeně testů');
+  pre = liBefore(pre, '<span><b>Diskusní fórum s lektory:', `<li>${tick('#16A34A')}<span><b>Kartičky na opakování k lekcím:</b> otočíš, řekneš odpověď a označíš, jestli jsi ji věděl.</span></li>`);
+  pre = before(pre, '<section class="h-sec">\n    <h2>Tady ostatní ztrácejí body', kartySection);
+  write('domu.json', JSON.stringify({ ...d, pre }));
+}
+// Jak se učit
+{
+  const n = JSON.parse(fs.readFileSync(new URL('navod.json', out), 'utf8'));
+  let html = n.html;
+  html = swap(html, 'kolik kroků máš za sebou.', 'kolik kroků máš za sebou. Kartičky k lekci najdeš pod tlačítkem Kartičky.');
+  html = liBefore(html, '<span><b>Nezapomeň na denní dávku příkladů.', `<li style="display:flex;gap:14px;align-items:flex-start"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="10" fill="var(--blueT)"/><path d="M7.5 12.5 L10.5 15.5 L16.5 9" stroke="#6D4AFF" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>Po lekci si projeď kartičky.</b> Najdeš je v lekci pod tlačítkem Kartičky. Otoč kartičku, řekni odpověď nahlas a označ, jestli jsi ji věděl. Co nešlo, si projeď znovu. Stejné kartičky zopakuj za pár dní, pak se vzorce a pravidla opravdu usadí.</span></li>`);
+  write('navod.json', JSON.stringify({ html }));
+}

@@ -311,3 +311,15 @@ td{padding:10px 12px;border-bottom:1px solid var(--soft)}
 .kd-end h2{margin:0;font-size:clamp(26px,4vw,34px)}.kd-end .kd-bar{width:100%;max-width:420px}
 .kd-emoji{font-size:48px}.kd-sum{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.kd-btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 @media(max-width:520px){.kd-card{min-height:260px}.kd-nav{flex-wrap:wrap}.kd-back{order:3;width:100%;border-radius:14px;min-height:44px}.kd-no,.kd-yes{max-width:none}.kd-face{padding:56px 20px 40px}}
+
+/* Domů: ukázka kartiček */
+.kpr{display:flex;flex-wrap:wrap;gap:28px;align-items:center}
+.kpr-txt{flex:1 1 340px;display:flex;flex-direction:column;gap:18px}
+.kpr-vis{flex:1 1 340px;max-width:460px;display:flex;flex-direction:column;gap:12px;padding:24px;border-radius:24px;background:var(--blueT)}
+.kpr-card{position:relative;display:flex;align-items:center;justify-content:center;min-height:120px;padding:34px 22px 18px;border-radius:18px;background:var(--card);box-shadow:0 10px 30px rgba(40,20,120,.12);text-align:center}
+.kpr-card.back{background:var(--card);margin-left:28px}
+.kpr-tag{position:absolute;top:12px;left:16px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blueD)}
+.kpr-q{font-size:18px;font-weight:700;line-height:1.4}
+.kpr-btns{display:flex;gap:10px;justify-content:center}
+.kpr-no,.kpr-yes{padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;background:var(--card);border:2px solid}
+.kpr-no{border-color:#F59E0B;color:var(--warn)}.kpr-yes{border-color:var(--ok);color:var(--ok)}
