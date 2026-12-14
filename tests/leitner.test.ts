@@ -79,3 +79,21 @@ describe('úroveň zadání (L/S/T)', () => {
     s = updateLevel({ ...NEW_LEVEL }, false, 1); s = updateLevel(s, false, 1); expect(s.lvl).toBe('L');
   });
 });
+
+import { dailyPlan8 } from '../lib/engine/daily';
+describe('dailyPlan8: vždy přesně 8 příkladů', () => {
+  const ids = Array.from({ length: 25 }, (_, i) => `${1 + Math.floor(i / 7)}.${(i % 7) + 1}`);
+  const rules = (p: { id: string }[]) => {
+    expect(p).toHaveLength(8);
+    const c: Record<string, number> = {}; p.forEach((x) => (c[x.id] = (c[x.id] ?? 0) + 1));
+    expect(Math.max(...Object.values(c))).toBeLessThanOrEqual(2);
+    p.slice(1).forEach((x, k) => expect(x.id).not.toBe(p[k].id));
+  };
+  it('nový žák', () => rules(dailyPlan8(ids, {}, {}, 100)));
+  it('samá slabá témata splatná dnes (box 1 se opakuje)', () => {
+    const sk = Object.fromEntries(ids.slice(0, 3).map((id) => [id, { box: 1, due: 90, seen: 4, ok: 1 }]));
+    rules(dailyPlan8(ids, sk, {}, 100));
+  });
+  it('všechno umí', () => rules(dailyPlan8(ids, Object.fromEntries(ids.map((id) => [id, { box: 5, due: 99, seen: 9, ok: 9 }])), {}, 100)));
+  it('i s málem lekcí je dávka plná (8)', () => expect(dailyPlan8(['1.1', '1.2'], {}, {}, 100)).toHaveLength(8));
+});

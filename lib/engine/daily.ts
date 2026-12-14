@@ -1,0 +1,36 @@
+// Denní dávka: VŽDY přesně 8 příkladů. Nejvýš 2 z jedné lekce, dvě příklady téže lekce nikdy za sebou.
+import { newSkill, type PlanItem, type SkillState } from './leitner';
+
+export const BATCH = 8;
+
+export function dailyPlan8(lessonIds: string[], skills: Record<string, SkillState | undefined>, stepsDone: Record<string, number | undefined>, today: number, size = BATCH): PlanItem[] {
+  const st = lessonIds.map((id, k) => ({ id, k, s: skills[id] ?? newSkill(today), studied: (stepsDone[id] ?? 0) > 0 }));
+  const cand: PlanItem[] = [];
+  // 1) co ti nejde a je na řadě (nejslabší napřed); nejslabší dvakrát
+  const due = st.filter((x) => x.s.seen && x.s.due <= today && x.s.box < 4).sort((a, b) => a.s.box - b.s.box || a.s.due - b.s.due);
+  due.forEach((x) => { cand.push({ id: x.id, why: 'nejde ti' }); if (x.s.box <= 1) cand.push({ id: x.id, why: 'nejde ti' }); });
+  // 2) nové (nejvýš 2): nejdřív prošlé lekce, pak pořadí kurzu
+  const fresh = st.filter((x) => !x.s.seen).sort((a, b) => Number(b.studied) - Number(a.studied) || a.k - b.k);
+  fresh.slice(0, 2).forEach((x) => cand.push({ id: x.id, why: 'nové' }));
+  // 3) opakování (2): co umíš, podle nejstaršího termínu
+  const strong = st.filter((x) => x.s.box >= 4).sort((a, b) => a.s.due - b.s.due);
+  strong.slice(0, 2).forEach((x) => cand.push({ id: x.id, why: 'opakování' }));
+  // 4) doplnění: nejslabší dovednosti, pak další nové, pak zbytek
+  st.filter((x) => x.s.seen && x.s.box < 4).sort((a, b) => a.s.box - b.s.box || a.s.due - b.s.due).forEach((x) => cand.push({ id: x.id, why: 'nejde ti' }));
+  fresh.slice(2).forEach((x) => cand.push({ id: x.id, why: 'nové' }));
+  strong.slice(2).forEach((x) => cand.push({ id: x.id, why: 'opakování' }));
+
+  const count: Record<string, number> = {}, pick: PlanItem[] = [];
+  for (const c of cand) { if (pick.length >= size) break; if ((count[c.id] ?? 0) >= 2) continue; count[c.id] = (count[c.id] ?? 0) + 1; pick.push(c); }
+  for (let k = 0; pick.length < size && st.length && k < size * 4; k++) { // málo lekcí (např. v testu): doplnit, ať je jich vždy 8
+    const x = st[k % st.length]; pick.push({ id: x.id, why: x.s.box >= 4 ? 'opakování' : x.s.seen ? 'nejde ti' : 'nové' });
+  }
+  // pořadí: dvě stejné lekce za sebou nikdy (když jde)
+  const out: PlanItem[] = [], rest = [...pick];
+  while (rest.length) {
+    let j = rest.findIndex((x) => x.id !== out[out.length - 1]?.id);
+    if (j < 0) j = 0;
+    out.push(rest.splice(j, 1)[0]);
+  }
+  return out.slice(0, size);
+}

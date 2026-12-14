@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { MINI, type MiniTask } from '@/lib/generators/mini';
 import { withSeed } from '@/lib/generators/rng';
 import { checkAnswer, formatNum, parseNum } from '@/lib/engine/answers';
-import { dailyPlan, dayNo, streakLength, type PlanItem } from '@/lib/engine/leitner';
+import { dayNo, streakLength, type PlanItem } from '@/lib/engine/leitner';
+import { dailyPlan8 } from '@/lib/engine/daily';
 import { LESSONS, lessonName } from '@/lib/content';
 import { finishDaily, markSeen, recordSkill, useProgress } from '@/lib/client/progress';
 import { hasDaily, vyber } from '@/lib/daily/registry';
@@ -17,7 +18,7 @@ export const LESSON_IDS = Object.keys(LESSONS).sort((a, b) => a.localeCompare(b,
 const days = (n: number) => (n === 1 ? 'den' : n < 5 ? 'dny' : 'dní');
 
 // Jedno zadání v dávce. Generovaná zadání (h) mají úroveň L/S/T, ostatní lekce zatím používají mini-test (t).
-type Item = PlanItem & { h?: Hotove; t?: MiniTask; retry?: boolean };
+type Item = PlanItem & { h?: Hotove; t?: MiniTask };
 
 const rnd = () => Math.random();
 function makeItem(x: PlanItem, level: Level, seen: ReadonlySet<string>, avoidId?: string): Item {
@@ -25,6 +26,7 @@ function makeItem(x: PlanItem, level: Level, seen: ReadonlySet<string>, avoidId?
   const all = withSeed(Math.floor(rnd() * 2 ** 31), MINI[x.id]);
   return { ...x, t: all[Math.floor(rnd() * all.length)] };
 }
+const pretty = (e: string) => e.replace(/\^2/g, '²').replace(/\^3/g, '³').replace(/\*/g, '·').replace(/-/g, '−');
 const solHtml = (lines: string[]) => `<ol style="margin:6px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px">${lines.map((l) => `<li>${l}</li>`).join('')}</ol>`;
 
 function Donut({ pct }: { pct: number }) {
@@ -43,11 +45,10 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [i, setI] = useState(0);
   const [res, setRes] = useState<boolean[]>([]);
-  const [fb, setFb] = useState<{ ok: boolean; val: string; retry: boolean; note?: string } | null>(null);
+  const [fb, setFb] = useState<{ ok: boolean; val: string; note?: string } | null>(null);
   const [val, setVal] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const loaded = useRef(false);
-  const retried = useRef(new Set<string>());
 
   useEffect(() => {
     if (loaded.current) return;
@@ -58,7 +59,7 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
       const lv: Level[] = ['L', 'L', 'S', 'S', 'S', 'T', 'T', 'T'];
       list = lv.map((l) => ({ ...makeItem({ id: preview, why: 'nové' }, l, seen), lvl: l } as Item));
     } else {
-      list = dailyPlan(LESSON_IDS, p.skills, p.steps, dayNo()).map((x) => makeItem(x, p.skills[x.id]?.lvl ?? 'L', seen));
+      list = dailyPlan8(LESSON_IDS, p.skills, p.steps, dayNo()).map((x) => makeItem(x, p.skills[x.id]?.lvl ?? 'L', seen));
       markSeen(list.flatMap((x) => (x.h ? [x.h.key] : [])));
     }
     setItems(list);
@@ -88,9 +89,9 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
   const h = it.h, t = it.t;
   const q = h ? h.q : t!.q, img = h ? h.img : t!.img, unit = h ? h.u : t!.u;
   const lvl: Level | undefined = h?.uroven;
-  const isFrac = h ? h.frac : !!t!.frac, isExpr = !!t?.ex;
+  const kind = h?.typ ?? 'num', isFrac = h ? h.frac : !!t!.frac, isExpr = h ? kind === 'expr' : !!t?.ex;
   const hint = isExpr ? 'výraz, např. 3x² − 2x + 1' : isFrac ? 'zlomek v základním tvaru, např. 3/4' : '';
-  const correct = h ? (h.frac ? `${h.exact[0]}/${h.exact[1]}` : formatNum(h.a)) + (unit ? ` ${unit}` : '') : t!.ex ? t!.ex : t!.disp ?? formatNum(t!.a) + (t!.u ? (t!.u === '°' ? '' : ' ') + t!.u : '');
+  const correct = h ? (kind === 'expr' ? pretty(h.ex ?? '') : kind === 'yn' ? (h.yn ? 'ANO' : 'NE') : kind === 'mc' ? `${String.fromCharCode(65 + (h.ok ?? 0))}) ${h.opts?.[h.ok ?? 0]}${unit ? ` ${unit}` : ''}` : (h.frac ? `${h.exact[0]}/${h.exact[1]}` : formatNum(h.a)) + (unit ? ` ${unit}` : '')) : t!.ex ? t!.ex : t!.disp ?? formatNum(t!.a) + (t!.u ? (t!.u === '°' ? '' : ' ') + t!.u : '');
   const solution = h ? solHtml(h.sol) : t!.sol;
   const [bg, fg] = WHY[why];
 
@@ -99,9 +100,12 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
     const v = val.trim();
     if (!v) return;
     let ok: boolean;
-    if (h) ok = checkAnswer({ a: h.a, frac: h.frac }, v) && (!h.frac || v.includes('/')); // zlomek se zadává jako zlomek
+    if (h && kind === 'expr') ok = checkAnswer({ ex: h.ex, fac: h.fac }, v);
+    else if (h && kind === 'yn') ok = v === (h.yn ? 'A' : 'N');
+    else if (h && kind === 'mc') ok = Number(v) === h.ok;
+    else if (h) ok = checkAnswer({ a: h.a, frac: h.frac }, v) && (!h.frac || v.includes('/')); // zlomek se zadává jako zlomek
     else ok = checkAnswer(t!, v) || (!!t!.frac && parseNum(v) != null && Math.abs((parseNum(v) as number) - t!.a) < 1e-9);
-    let retry = false, note: string | undefined;
+    let note: string | undefined;
     if (h) { // co se stalo s úrovní: vždy to řekneme, ať je pravidlo vidět
       const before = p.skills[id], was = (before?.lvl ?? 'L') as Level, after = updateLevel(before, ok, dayNo());
       if (after.lvl !== was) note = LEVELS.indexOf(after.lvl) > LEVELS.indexOf(was) ? `⬆ Úroveň se zvyšuje: další příklady z této lekce budou ${LEVEL_NAME[after.lvl]}.` : `⬇ Úroveň se snižuje: další příklady z této lekce budou ${LEVEL_NAME[after.lvl]}.`;
@@ -110,12 +114,7 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
       else note = after.good >= 3 && dayNo() - after.upDay < 2 ? 'Správně! Na vyšší úroveň můžeš nejdřív po 2 dnech od posledního zvýšení.' : `Správně! Řada správných: ${after.good} ze 3 do zvýšení úrovně.`;
     }
     if (!preview) recordSkill(id, ok, true, h?.uroven);
-    if (!ok && h && !retried.current.has(id)) { // opravný návrat: na konec dávky nová čísla, stejná úroveň
-      retried.current.add(id);
-      const again = makeItem({ id, why: 'nejde ti' }, h.uroven, new Set(Object.keys(p.seen ?? {})), h.id);
-      if (again.h) { setItems((xs) => (xs ? [...xs, { ...again, retry: true }] : xs)); retry = true; }
-    }
-    setFb({ ok, val: v, retry, note }); setRes((r) => [...r, ok]);
+    setFb({ ok, val: v, note }); setRes((r) => [...r, ok]);
   };
   const next = () => { if (i === items.length - 1 && !preview) finishDaily(); setI(i + 1); setFb(null); setVal(''); };
 
@@ -126,24 +125,34 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
         <section className="card art">
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
             <p className="eyebrow" style={{ margin: 0 }}>Příklad {i + 1} z {items.length} · {id} {lessonName(id)}</p>
-            <span className="pill" style={{ background: bg, color: fg }}>{it.retry ? 'opravný pokus, nová čísla' : WHY_TEXT[why]}</span>
+            <span className="pill" style={{ background: bg, color: fg }}>{WHY_TEXT[why]}</span>
             {lvl ? <span className="pill" style={{ background: LEVEL_COLOR[lvl][0], color: LEVEL_COLOR[lvl][1], fontWeight: 800 }} title="Úroveň zadání: lehká, střední nebo těžká">{LEVEL_NAME[lvl]} úroveň</span> : <span className="pill" style={{ background: 'var(--soft)', color: 'var(--muted)' }} title="Pro tuto lekci zatím nemáme generovaná zadání s úrovněmi. Použijeme mini-test.">zatím bez úrovní</span>}
           </div>
           <div className="math" style={{ margin: 0, fontSize: 'clamp(20px,2.6vw,24px)', fontWeight: 600, lineHeight: 1.4 }}><span dangerouslySetInnerHTML={{ __html: q }} /></div>
           {img && <div dangerouslySetInnerHTML={{ __html: img }} />}
           <form id="dnForm" className="math" autoComplete="off" style={{ fontSize: 22 }} onSubmit={submit}>
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, font: "500 13px 'Plus Jakarta Sans',sans-serif" }} className="muted">
+            {kind === 'yn' || kind === 'mc' ? (
+              <fieldset style={{ border: 0, margin: 0, padding: 0 }} disabled={!!fb}>
+                <legend className="muted" style={{ font: "500 13px 'Plus Jakarta Sans',sans-serif", marginBottom: 6 }}>Vyber odpověď</legend>
+                <div className="opts" style={kind === 'yn' ? { gridTemplateColumns: 'repeat(2,minmax(0,140px))' } : undefined}>
+                  {(kind === 'yn' ? [['A', 'ANO'], ['N', 'NE']] : (h?.opts ?? []).map((o, k) => [String(k), `${String.fromCharCode(65 + k)}) ${o}${unit ? ` ${unit}` : ''}`])).map(([k, l]) => (
+                    <label key={k} className="opt"><input type="radio" name="dn" checked={(fb ? fb.val : val) === k} onChange={() => setVal(k)} /><span>{l}</span></label>
+                  ))}
+                </div>
+              </fieldset>
+            ) : (
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, font: "500 13px 'Plus Jakarta Sans',sans-serif" }} className="muted">
               Tvoje odpověď{unit ? ` (v ${unit})` : ''}{hint ? ` · ${hint}` : ''}
               <input ref={input} className="ans" inputMode={isExpr || isFrac ? 'text' : 'decimal'} autoCapitalize="off" spellCheck={false} disabled={!!fb} value={fb ? fb.val : val} onChange={(e) => setVal(e.target.value)} />
-            </label>
-            {!fb && <button className="btn pri" type="submit">Zkontrolovat</button>}
+              </label>
+            )}
+            {!fb && <button className="btn pri" type="submit" disabled={!val.trim()}>Zkontrolovat</button>}
           </form>
           {fb && (
             <>
               <div className={`fb ${fb.ok ? 'ok' : 'bad'}`}><b className="t">{fb.ok ? 'Správně!' : 'Tohle nevyšlo.'}</b>
                 <div className="math" style={{ fontSize: 18 }} dangerouslySetInnerHTML={{ __html: fb.ok ? `Správně: ${correct}` : `<b>Postup krok za krokem:</b>${solution}<div style="margin-top:8px"><b>Správný výsledek: ${correct}</b></div>` }} /></div>
               {fb.note && <p className="small" style={{ margin: 0, padding: '10px 14px', borderRadius: 12, background: 'var(--blueT)', color: 'var(--blueD)' }}>{fb.note}</p>}
-              {!fb.ok && fb.retry && <p className="small muted" style={{ margin: 0 }}>Tenhle typ se ti vrátí na konci dávky s jinými čísly.</p>}
               <div className="navrow"><Link className="btn" href={`/lekce/${id}`}>Zopakovat lekci</Link><button className="btn pri" onClick={next}>{i < items.length - 1 ? 'Další příklad →' : 'Dokončit →'}</button></div>
             </>
           )}
@@ -159,7 +168,7 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
               <li><b style={{ color: LEVEL_COLOR.S[1] }}>Střední (S):</b> 2 až 3 kroky, desetinná čísla, záporná čísla.</li>
               <li><b style={{ color: LEVEL_COLOR.T[1] }}>Těžká (T):</b> víc kroků a chyták jako u přijímaček.</li>
               <li><b>Výš:</b> 3 správné po sobě. Další skok nejdřív po 2 dnech.</li>
-              <li><b>Níž:</b> 2 špatné po sobě. Chybná lekce se ti navíc vrátí na konci dávky s novými čísly.</li>
+              <li><b>Níž:</b> 2 špatné po sobě. Dávka má vždy 8 příkladů. Co ti nejde, se vrátí v dalších dnech.</li>
               <li>Zatím mají úrovně jen lekce 1.2. U ostatních je „zatím bez úrovní“, ty doplníme.</li>
             </ul>
           </details>

@@ -1,4 +1,4 @@
-import type { Hotove, Rng, Zadani } from './types';
+import type { Hotove, Rng, Typ, Zadani } from './types';
 
 export function makeRng(seed: number): Rng {
   let s = seed >>> 0;
@@ -13,9 +13,18 @@ export function generate(z: Zadani, seed: number, tries = 50): Hotove | null {
   for (let k = 0; k < tries; k++) {
     let o;
     try { o = z.gen(r); } catch { o = null; }
-    if (!o || !Number.isInteger(o.n) || !Number.isInteger(o.d) || o.d <= 0 || !o.q || !o.sol.length) continue;
-    const g = gcd(o.n, o.d), n = o.n / g, d = o.d / g;
-    return { id: z.id, lekce: z.lekce, uroven: z.uroven, typ: z.typ, q: o.q, a: n / d, frac: z.typ === 'frac' && d > 1, exact: [n, d], u: o.u, sol: o.sol, chk: o.chk, img: o.img, key: `${z.id}|${o.q}` };
+    if (!o || !o.q || !o.sol.length) continue;
+    const base = { id: z.id, lekce: z.lekce, uroven: z.uroven, q: o.q, u: o.u, sol: o.sol, chk: o.chk, img: o.img, key: `${z.id}|${o.q}${o.opts ? '|' + [...o.opts].sort().join(',') : ''}` };
+    if (o.ex != null) { if (!o.ex) continue; return { ...base, typ: 'expr', a: 0, frac: false, exact: [0, 1], ex: o.ex, fac: o.fac }; }
+    if (o.yn != null) return { ...base, typ: 'yn', a: 0, frac: false, exact: [o.yn ? 1 : 0, 1], yn: o.yn };
+    if (o.opts) {
+      if (o.opts.length < 3 || new Set(o.opts).size !== o.opts.length || o.ok == null || o.ok < 0 || o.ok >= o.opts.length) continue;
+      return { ...base, typ: 'mc', a: 0, frac: false, exact: [0, 1], opts: o.opts, ok: o.ok };
+    }
+    if (!Number.isInteger(o.n) || !Number.isInteger(o.d) || (o.d as number) <= 0) continue;
+    const g = gcd(o.n as number, o.d as number), n = (o.n as number) / g, d = (o.d as number) / g;
+    const typ: Typ = z.typ === 'frac' || o.frac ? 'frac' : 'num';
+    return { ...base, typ, a: n / d, frac: typ === 'frac' && d > 1, exact: [n, d] };
   }
   return null;
 }
