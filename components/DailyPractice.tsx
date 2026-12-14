@@ -8,7 +8,7 @@ import { dailyPlan, dayNo, streakLength, type PlanItem } from '@/lib/engine/leit
 import { LESSONS, lessonName } from '@/lib/content';
 import { finishDaily, markSeen, recordSkill, useProgress } from '@/lib/client/progress';
 import { hasDaily, vyber } from '@/lib/daily/registry';
-import { LEVELS, LEVEL_COLOR, LEVEL_LIMIT, LEVEL_NAME, type Hotove, type Level } from '@/lib/daily/types';
+import { LEVELS, LEVEL_COLOR, LEVEL_NAME, type Hotove, type Level } from '@/lib/daily/types';
 import { updateLevel } from '@/lib/engine/level';
 
 export const WHY: Record<PlanItem['why'], [string, string]> = { 'nejde ti': ['#FDECEC', '#DC2626'], nové: ['var(--blueT)', 'var(--blueD)'], opakování: ['#E7F7EC', '#16A34A'] };
@@ -47,7 +47,6 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
   const [val, setVal] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const loaded = useRef(false);
-  const t0 = useRef(Date.now());
   const retried = useRef(new Set<string>());
 
   useEffect(() => {
@@ -63,7 +62,6 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
       markSeen(list.flatMap((x) => (x.h ? [x.h.key] : [])));
     }
     setItems(list);
-    t0.current = Date.now();
   }, [p.skills, p.steps, p.seen, preview]);
   useEffect(() => { if (!fb) input.current?.focus(); }, [i, fb, items]);
 
@@ -100,20 +98,18 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
     e.preventDefault();
     const v = val.trim();
     if (!v) return;
-    const sec = (Date.now() - t0.current) / 1000;
     let ok: boolean;
     if (h) ok = checkAnswer({ a: h.a, frac: h.frac }, v) && (!h.frac || v.includes('/')); // zlomek se zadává jako zlomek
     else ok = checkAnswer(t!, v) || (!!t!.frac && parseNum(v) != null && Math.abs((parseNum(v) as number) - t!.a) < 1e-9);
     let retry = false, note: string | undefined;
     if (h) { // co se stalo s úrovní: vždy to řekneme, ať je pravidlo vidět
-      const before = p.skills[id], was = (before?.lvl ?? 'L') as Level, after = updateLevel(before, ok, sec, dayNo()), lim = LEVEL_LIMIT[was];
+      const before = p.skills[id], was = (before?.lvl ?? 'L') as Level, after = updateLevel(before, ok, dayNo());
       if (after.lvl !== was) note = LEVELS.indexOf(after.lvl) > LEVELS.indexOf(was) ? `⬆ Úroveň se zvyšuje: další příklady z této lekce budou ${LEVEL_NAME[after.lvl]}.` : `⬇ Úroveň se snižuje: další příklady z této lekce budou ${LEVEL_NAME[after.lvl]}.`;
       else if (!ok) note = was === 'L' ? 'Jsi na nejlehčí úrovni. Projdi si postup a zkus další příklad.' : `Úroveň ${LEVEL_NAME[was]}: ještě jedna chyba po sobě a příště dostaneš lehčí příklad.`;
-      else if (sec > lim) note = `Správně, ale pomalu (limit pro ${LEVEL_NAME[was]} úroveň je ${lim} s, tobě to trvalo ${Math.round(sec)} s). Úroveň zůstává.`;
-      else if (was === 'T') note = 'Správně a včas. Jsi na nejtěžší úrovni.';
-      else note = `Správně a včas (do ${lim} s). Řada správných: ${after.good} ze 3 do zvýšení úrovně${dayNo() - (after.upDay) < 2 && after.good >= 3 ? ' (zvýšení nejdřív po 2 dnech od posledního)' : ''}.`;
+      else if (was === 'T') note = 'Správně! Jsi na nejtěžší úrovni.';
+      else note = after.good >= 3 && dayNo() - after.upDay < 2 ? 'Správně! Na vyšší úroveň můžeš nejdřív po 2 dnech od posledního zvýšení.' : `Správně! Řada správných: ${after.good} ze 3 do zvýšení úrovně.`;
     }
-    if (!preview) recordSkill(id, ok, true, h ? sec : undefined, h?.uroven);
+    if (!preview) recordSkill(id, ok, true, h?.uroven);
     if (!ok && h && !retried.current.has(id)) { // opravný návrat: na konec dávky nová čísla, stejná úroveň
       retried.current.add(id);
       const again = makeItem({ id, why: 'nejde ti' }, h.uroven, new Set(Object.keys(p.seen ?? {})), h.id);
@@ -121,7 +117,7 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
     }
     setFb({ ok, val: v, retry, note }); setRes((r) => [...r, ok]);
   };
-  const next = () => { if (i === items.length - 1 && !preview) finishDaily(); setI(i + 1); setFb(null); setVal(''); t0.current = Date.now(); };
+  const next = () => { if (i === items.length - 1 && !preview) finishDaily(); setI(i + 1); setFb(null); setVal(''); };
 
   return (
     <>
@@ -162,9 +158,8 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
               <li><b style={{ color: LEVEL_COLOR.L[1] }}>Lehká (L):</b> jeden krok, jednoduchá čísla.</li>
               <li><b style={{ color: LEVEL_COLOR.S[1] }}>Střední (S):</b> 2 až 3 kroky, desetinná čísla, záporná čísla.</li>
               <li><b style={{ color: LEVEL_COLOR.T[1] }}>Těžká (T):</b> víc kroků a chyták jako u přijímaček.</li>
-              <li><b>Výš:</b> 3 správné po sobě v limitu (L 60 s, S 120 s, T 180 s). Další skok nejdřív po 2 dnech.</li>
+              <li><b>Výš:</b> 3 správné po sobě. Další skok nejdřív po 2 dnech.</li>
               <li><b>Níž:</b> 2 špatné po sobě. Chybná lekce se ti navíc vrátí na konci dávky s novými čísly.</li>
-              <li><b>Správně, ale pomalu:</b> úroveň zůstává.</li>
               <li>Zatím mají úrovně jen lekce 1.2. U ostatních je „zatím bez úrovní“, ty doplníme.</li>
             </ul>
           </details>

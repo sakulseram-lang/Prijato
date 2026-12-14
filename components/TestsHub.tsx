@@ -83,8 +83,8 @@ export function TestsHub() {
           ))}
         </div>
         <ul className="small muted" style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <li><b style={{ color: LEVEL_COLOR.L[1] }}>Výš:</b> 3 správné příklady po sobě v limitu (lehká 60 s, střední 120 s, těžká 180 s). Další skok nejdřív po 2 dnech.</li>
-          <li><b style={{ color: LEVEL_COLOR.T[1] }}>Níž:</b> 2 špatné po sobě. Správně, ale pomalu, úroveň nemění.</li>
+          <li><b style={{ color: LEVEL_COLOR.L[1] }}>Výš:</b> 3 správné příklady po sobě. Další skok nejdřív po 2 dnech.</li>
+          <li><b style={{ color: LEVEL_COLOR.T[1] }}>Níž:</b> 2 špatné po sobě.</li>
         </ul>
       </section>
 

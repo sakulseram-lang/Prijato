@@ -44,11 +44,11 @@ export const setSteps = (id: string, n: number) => write({ ...read(), steps: { .
 export const saveScore = (id: string, pct: number) => write({ ...read(), scores: { ...read().scores, [id]: Math.max(read().scores[id] ?? 0, pct) } });
 
 /** Zapíše odpověď k dovednosti (lekci): posune Leitnerovu krabičku. */
-export function recordSkill(lessonId: string, ok: boolean, daily = false, sec?: number, level?: Level) {
+export function recordSkill(lessonId: string, ok: boolean, daily = false, level?: Level) {
   const p = read(), today = dayNo();
   const day = p.log[today] ?? { n: 0, ok: 0 };
   let sk = updateSkill(p.skills[lessonId] ?? newSkill(today), ok, today);
-  if (sec != null) sk = { ...sk, ...updateLevel(sk, ok, sec, today) }; // úroveň L/S/T se mění jen u generovaných zadání (dáváme čas)
+  if (level) sk = { ...sk, ...updateLevel(sk, ok, today) }; // úroveň L/S/T se mění jen u generovaných zadání
   const bl = { ...EMPTY.byLevel, ...(p.byLevel ?? {}) };
   if (level && daily) bl[level] = { n: bl[level].n + 1, ok: bl[level].ok + (ok ? 1 : 0) };
   write({ ...p, byLevel: bl, log: daily ? { ...p.log, [today]: { n: day.n + 1, ok: day.ok + (ok ? 1 : 0) } } : p.log, skills: { ...p.skills, [lessonId]: sk } });

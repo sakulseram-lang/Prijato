@@ -43,7 +43,7 @@ export function DifficultyStat() {
           );
         })}
       </div>
-      <p className="small muted" style={{ margin: 0 }}>Čím těžší příklady řešíš správně, tím vyšší procento. Úroveň se zvyšuje, když ti příklady jdou rychle a správně.</p>
+      <p className="small muted" style={{ margin: 0 }}>Čím těžší příklady řešíš správně, tím vyšší procento. Úroveň se zvyšuje, když ti příklady jdou správně.</p>
     </section>
   );
 }

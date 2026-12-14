@@ -6,7 +6,6 @@ export const LEVEL_NAME: Record<Level, string> = { L: 'lehká', S: 'střední', 
 export const LEVEL_COLOR: Record<Level, [string, string, string]> = { L: ['#E7F7EC', '#15803D', '#16A34A'], S: ['#FEF3C7', '#A16207', '#EAB308'], T: ['#FDECEC', '#B91C1C', '#DC2626'] };
 /** Váha úrovně pro „průměrnou obtížnost“: samé lehké = 33 %, samé střední = 67 %, samé těžké = 100 %. */
 export const LEVEL_WEIGHT: Record<Level, number> = { L: 1, S: 2, T: 3 };
-export const LEVEL_LIMIT: Record<Level, number> = { L: 60, S: 120, T: 180 }; // sekundy na správnou a rychlou odpověď
 
 export type Rng = { int: (a: number, b: number) => number; pick: <T>(arr: readonly T[]) => T };
 
