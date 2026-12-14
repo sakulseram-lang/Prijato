@@ -59,7 +59,7 @@ export function TestRunner({ test }: { test: TestDef }) {
           <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 680 }}>{first ? 'Zjistíme, jak jsi na přijímačky připravený. Test má stejnou kostru jako skutečná zkouška. Piš ho poctivě a bez pomoci, plán pak bude přesnější.' : test.fixed ? 'Stejná obtížnost, stavba i bodování jako skutečná přijímací zkouška. Ber ho jako generálku.' : test.note}</p>
           <div className="tistats"><div><b>{n}</b><span>úloh</span></div><div><b>{max}</b><span>bodů</span></div><div><b>{test.min}</b><span>minut</span></div></div>
           <div className="tibox"><b style={{ fontSize: 19 }}>Než test spustíš, rozmysli si to a připrav se</b>
-            <ul className="tilist">{li('📝', 'Papír a tužku na výpočty', 'U některých úloh si postup piš na papír, jako u přijímaček.')}{li('📐', 'Rýsovací potřeby', 'Pravítko s ryskou, kružítko, ostrou tužku a propisku na obtažení výsledku konstrukce.')}{li('🚫', 'Žádnou kalkulačku', 'U přijímaček ji mít nebudeš, tak ani tady.')}{li('⏱️', `${test.min} minut v klidu`, 'Po spuštění se rozběhne čas a nejde zastavit. Vyber si chvíli, kdy tě nikdo nebude rušit.')}</ul></div>
+            <ul className="tilist">{test.key.startsWith('cj') ? <>{li('📖', 'Žádné nápovědy', 'Slovníky ani pravidla si nehledej. U přijímaček je mít nebudeš.')}{li('✍️', 'Piš celé slovo', 'U úloh s textem piš opravené slovo celé, ne jen písmeno.')}</> : <>{li('📝', 'Papír a tužku na výpočty', 'U některých úloh si postup piš na papír, jako u přijímaček.')}{li('📐', 'Rýsovací potřeby', 'Pravítko s ryskou, kružítko, ostrou tužku a propisku na obtažení výsledku konstrukce.')}{li('🚫', 'Žádnou kalkulačku', 'U přijímaček ji mít nebudeš, tak ani tady.')}</>}{li('⏱️', `${test.min} minut v klidu`, 'Po spuštění se rozběhne čas a nejde zastavit. Vyber si chvíli, kdy tě nikdo nebude rušit.')}</ul></div>
           <div className="tibox" style={{ background: 'var(--okT)' }}><b style={{ fontSize: 19 }}>Co tě čeká po odevzdání</b>
             <p style={{ margin: 0 }}>Detailní analýza tvojí připravenosti: kolik bodů máš v každé oblasti, kde ti utekl čas, které lekce si doplnit, a plán do přijímaček na míru.{first ? ' Test pak najdeš v sekci Procvičování mezi testy nanečisto a můžeš si ho kdykoli zopakovat.' : ''}</p></div>
           <div className="tbtns"><button type="button" className="btn pri big" onClick={() => setStarted(true)}>Mám vše připravené, spustit test ▶</button><Link className="btn big" href="/testy">Ještě ne</Link></div>
@@ -97,7 +97,7 @@ export function TestRunner({ test }: { test: TestDef }) {
       </div>
       <div className="lesson">
         <section className="card art">
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}><p className="eyebrow" style={{ margin: 0 }}>Úloha {t.id}</p><span className="small muted">{kind[t.type]} · {t.pts} {t.pts === 1 ? 'bod' : t.pts < 5 ? 'body' : 'bodů'}</span></div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}><p className="eyebrow" style={{ margin: 0 }}>Úloha {t.id}</p><span className="small muted">{kind[t.type]} · {String(t.pts).replace('.', ',')} {t.pts === 1 ? 'bod' : t.pts < 1 ? 'bodu' : t.pts < 5 ? 'body' : 'bodů'}</span></div>
           {t.img && <H html={t.img} />}
           <H className="zq" html={t.q} />
           {t.m && <H className="zm math" html={t.m} />}
@@ -113,7 +113,7 @@ export function TestRunner({ test }: { test: TestDef }) {
             <div className="grid4">{T.map((x, k) => <button key={x.id} type="button" className={`cell ${k === i ? 'cur' : ''} ${x.type !== 'self' && answered(x, a) ? 'done' : ''}`} onClick={() => setI(k)} aria-label={`Úloha ${x.id}`}>{x.id}</button>)}</div>
             <div className="small muted">vyplněno {doneCount} z {countable}</div>
           </div>
-          <div className="card" style={{ padding: 20 }}><b className="sg" style={{ fontSize: 18 }}>Jako u přijímaček</b><p className="small muted" style={{ margin: '6px 0 0' }}>{test.note} {max} bodů, {test.min} minut, bez kalkulačky.</p></div>
+          <div className="card" style={{ padding: 20 }}><b className="sg" style={{ fontSize: 18 }}>Jako u přijímaček</b><p className="small muted" style={{ margin: '6px 0 0' }}>{test.note} {String(max).replace('.', ',')} bodů, {test.min} minut{test.key.startsWith('cj') ? '.' : ', bez kalkulačky.'}</p></div>
         </aside>
       </div>
     </>

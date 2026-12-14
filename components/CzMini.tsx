@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { CzQ } from '@/content/czech/types';
 import { saveScore } from '@/lib/client/progress';
+import { H } from '@/components/ui';
 
 const shuffle = <T,>(a: T[]) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
 
@@ -12,7 +13,8 @@ export function CzMini({ id, name, bank }: { id: string; name: string; bank: CzQ
   const [i, setI] = useState(0);
   const [pick, setPick] = useState<number | null>(null);
   const [res, setRes] = useState<boolean[]>([]);
-  const start = () => { setQs(shuffle(bank).slice(0, 6)); setI(0); setPick(null); setRes([]); };
+  // možnosti se míchají, ať správná není pořád první
+  const start = () => { setQs(shuffle(bank).slice(0, 6).map((q) => { const o = shuffle(q.o); return { ...q, o, c: o.indexOf(q.o[q.c]) }; })); setI(0); setPick(null); setRes([]); };
   useEffect(start, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!qs.length) return <p className="muted">Načítám…</p>;
 
@@ -36,13 +38,13 @@ export function CzMini({ id, name, bank }: { id: string; name: string; bank: CzQ
       <div className="lesson">
         <section className="card art">
           <p className="eyebrow">Úloha {i + 1} z {qs.length}</p>
-          <h2 style={{ margin: 0, fontWeight: 600 }}>{q.q}</h2>
+          <H as="p" className="czq" html={q.q} />
           <div className="opts" style={{ gridTemplateColumns: 'repeat(auto-fit,minmax(140px,1fr))' }}>
-            {q.o.map((o, k) => <button key={k} type="button" className="opt" disabled={pick != null} onClick={() => choose(k)} style={pick == null ? undefined : k === q.c ? { borderColor: '#16A34A', background: '#E7F7EC' } : k === pick ? { borderColor: '#DC2626', background: '#FDECEC' } : undefined}>{o}</button>)}
+            {q.o.map((o, k) => <button key={k} type="button" className="opt" disabled={pick != null} onClick={() => choose(k)} dangerouslySetInnerHTML={{ __html: o }} style={pick == null ? undefined : k === q.c ? { borderColor: '#16A34A', background: '#E7F7EC' } : k === pick ? { borderColor: '#DC2626', background: '#FDECEC' } : undefined} />)}
           </div>
           {pick != null && (
             <>
-              <div className={`fb ${pick === q.c ? 'ok' : 'bad'}`}><b className="t">{pick === q.c ? 'Správně!' : 'Tohle nevyšlo.'}</b><div>{q.why}</div></div>
+              <div className={`fb ${pick === q.c ? 'ok' : 'bad'}`}><b className="t">{pick === q.c ? 'Správně!' : 'Tohle nevyšlo.'}</b><H html={q.why} /></div>
               <div className="navrow"><Link className="btn" href={`/cestina/lekce/${id}`}>Zopakovat lekci</Link><button className="btn pri" onClick={next}>{i < qs.length - 1 ? 'Další úloha →' : 'Zobrazit výsledek →'}</button></div>
             </>
           )}

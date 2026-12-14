@@ -323,3 +323,6 @@ td{padding:10px 12px;border-bottom:1px solid var(--soft)}
 .kpr-btns{display:flex;gap:10px;justify-content:center}
 .kpr-no,.kpr-yes{padding:10px 16px;border-radius:999px;font-weight:800;font-size:14px;background:var(--card);border:2px solid}
 .kpr-no{border-color:#F59E0B;color:var(--warn)}.kpr-yes{border-color:var(--ok);color:var(--ok)}
+
+/* Čeština: zadání v mini-testu */
+.czq{margin:0;font-size:clamp(20px,3vw,26px);font-weight:600;line-height:1.45}

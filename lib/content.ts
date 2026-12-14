@@ -16,12 +16,15 @@ export const slug = (id: string) => id; // /lekce/1.2
 import testsData from '@/content/data/tests.json';
 import type { TestDef } from '@/lib/engine/grade';
 import genData from '@/content/data/tests-gen.json';
-export const TESTS = { ...(testsData as unknown as Record<string, TestDef>), ...(genData as unknown as Record<string, TestDef>) };
+export const TESTS = { ...(testsData as unknown as Record<string, TestDef>), ...(genData as unknown as Record<string, TestDef>), ...CZ_TESTS };
 export const NANECISTO_KEYS = Object.keys(genData);
 export const isNanecisto = (k: string) => k.startsWith('nanecisto-');
 export const TEST_ORDER = ['vstup', 'n1', 'n2', 'n3', 'mg', 'm2', 'm4'] as const;
 export const lessonName = (id: string) => LESSONS[id]?.name ?? id;
 
 import { MODUL1 } from '@/content/czech/modul1';
+import { MODUL2 } from '@/content/czech/modul2';
+import { MODUL3 } from '@/content/czech/modul3';
+import { CZ_TESTS } from '@/content/czech/tests';
 import type { CzLesson } from '@/content/czech/types';
-export const CZ_LESSONS: Record<string, CzLesson> = Object.fromEntries([...MODUL1].map((l) => [l.id, l]));
+export const CZ_LESSONS: Record<string, CzLesson> = Object.fromEntries([...MODUL1, ...MODUL2, ...MODUL3].map((l) => [l.id, l]));

@@ -23,3 +23,24 @@ a ne být v bundlu ani ve statickém HTML. Jinak půjde zámek obejít zobrazen�
 - Testy: `/testy` (rozcestník), `/test/[key]` (vstup, n1–n3, mg, m2, m4), `/vysledky/[key]` (rozbor, slabá témata, sebehodnocení konstrukcí), `/denni`, `/pokrok`, `/cil`, `/rodic`, `/cestina` (jen osnova).
 - Data testů: `content/data/tests.json` (z `scripts/extract-prototype.mjs`). Správné odpovědi jsou zatím v balíčku stránky (viz zámky ve fázi 6).
 - Zatím chybí: hodnocení fotek konstrukcí přes Claude API (je jen sebehodnocení), generovaný „test nanečisto“ (nekonečný), čeština, přehled dítěte ze serveru (teď data z tohoto zařízení).
+
+## Čeština: moduly 1–3 (zadání Cestina-modul-1/2/3.md)
+- Lekce 1.1–3.6 (20 lekcí) jsou v `content/czech/modul1–3.ts`, modulové testy `cj1`, `cj2`, `cj3` v `content/czech/tests.ts` (adresy `/test/cj1` …). Mini-test má přesně 6 úloh na lekci, možnosti se míchají.
+- Čísla lekcí češtiny kolidují s matematikou (1.1 …), proto mají úlohy v testech `les: 'c1.3'` a pokrok klíč `c1.3`.
+- Modulový test 2 má podle zadání úlohy za **12 bodů** (zadání uvádí 11, ale 1+3+2+1+1+1+1+1+1 = 12). Pokud má být 11, ubrat jednu úlohu v `cj2`.
+- Textové úlohy mají vlastní kontrolu (`cz: true`): mezery a koncová tečka nevadí, velká písmena se hlídají jen u úloh s `cap`.
+
+### Opravy proti zadání (věcné chyby v původním textu)
+- 1.1: „po b, l, m, p, s, v, z píšeme y“ platí jen pro vyjmenovaná slova.
+- 1.3: střední rod v množném čísle má -a (okna ležela), ne -y.
+- 1.4: s-/z- se řídí znělostí následující hlásky (h, ř jsou znělé); vz- je zvláštní předpona. Předložky s/z se řídí pádem (s + 7. pád, z + 2. pád), ne výslovností. zhlédnout = vidět, shlédnout = podívat se shora.
+- 1.5: odstraněny nejasné příklady („cenny“, „oběti = obětí“, „Byl tam ____ dům“). 1.6: „na konec“ = směr.
+- 2.2: „k hradu“ je 3. pád (v mini-testu nahrazeno „blízko hradu“ = 2. pád). Vzory podstatných jmen přepsány po rodech.
+- 3.1: „V souvětí Sestra je lékařka“ → je to věta. 3.4: „Ukázal, kde je pošta“ je spíš předmětná věta, nahrazeno „Zůstali jsme, kde jsme byli“ (místní).
+- Modulový test 1, úloha A: text v zadání neukazuje, kde jsou chyby (žák je hledá), úlohy jsou vázané na číslo věty.
+
+### Ponecháno mimo web (nejisté, ověřit u učitele češtiny) — `[OVĚŘIT]`
+- „kakao“ jako nesklonné jméno (běžně se skloňuje) → v lekci 2.3 je místo něj „kupé, taxi“.
+- „ničí“ jako přídavné jméno = něčí (je to záporné zájmeno) → vynecháno.
+- „Zůstal jsem zaměřený / zaměřen na práci“ (správnější je asi „zaměřen“) → vynecháno.
+- „sklopit / zklopit oči“ (nevím, zda test Cermatu bere obě podoby) → vynecháno.
