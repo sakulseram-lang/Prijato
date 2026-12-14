@@ -1,9 +1,20 @@
 'use client';
 import Link from 'next/link';
-import { TESTS, TEST_ORDER, LESSONS, NANECISTO_KEYS, isNanecisto } from '@/lib/content';
+import { TESTS, NANECISTO_KEYS, isNanecisto, lessonName } from '@/lib/content';
 import { dailyPlan, dayNo, doneToday, streakLength } from '@/lib/engine/leitner';
-import { useProgress } from '@/lib/client/progress';
-import { LESSON_IDS, WHY } from '@/components/DailyPractice';
+import { useProgress, type Progress } from '@/lib/client/progress';
+import { LESSON_IDS } from '@/components/DailyPractice';
+
+const WHYC: Record<string, [string, string]> = { 'nejde ti': ['var(--badT)', 'var(--bad)'], nové: ['var(--blueT)', 'var(--blueD)'], opakování: ['var(--okT)', 'var(--ok)'] };
+const NAN: [string, string, string][] = [['n1', 'Test nanečisto 1', 'podle 2. řádného termínu 2026'], ['n2', 'Test nanečisto 2', 'podle 1. náhradního termínu 2026'], ['n3', 'Test nanečisto 3', 'podle 2. náhradního termínu 2026'],
+  ...NANECISTO_KEYS.map((k, i): [string, string, string] => [k, `Test nanečisto ${i + 4}`, 'nová čísla, stejná stavba'])];
+const MATH = { col: '#6D4AFF', tint: 'light-dark(#ECE8FF,#2A2152)' }, CZ = { col: '#DC2626', tint: 'light-dark(#FDECEC,#3A1616)' };
+const nextNan = (p: Progress) => NAN.find(([k]) => !p.results[k]?.length) ?? NAN.slice().sort((a, b) => (p.results[a[0]][0].at || 0) - (p.results[b[0]][0].at || 0))[0];
+const pc = (a: { got: number; max: number }) => Math.round((a.got / a.max) * 100);
+const cl = (v: number) => (v >= 80 ? '#16A34A' : v >= 50 ? '#D97706' : '#DC2626');
+const dnyw = (n: number) => (n === 1 ? 'den' : n >= 2 && n <= 4 ? 'dny' : 'dní');
+const sty = (c: { col: string; tint: string }) => ({ ['--sj' as string]: c.col, ['--sjt' as string]: c.tint });
+const Head = ({ m }: { m: boolean }) => <div className="sjhead"><span className="sjicon" style={{ background: m ? MATH.col : CZ.col }}>{m ? '🔢' : '📖'}</span><div><b>{m ? 'Matematika' : 'Čeština'}</b><span className="small muted">{m ? '16 úloh · 50 bodů · 70 minut' : '30 úloh · 50 bodů · 60 minut'}</span></div></div>;
 
 export function TestsHub() {
   const p = useProgress();
@@ -12,58 +23,77 @@ export function TestsHub() {
   const counts: Record<string, number> = {};
   plan.forEach((x) => { counts[x.why] = (counts[x.why] ?? 0) + 1; });
   const st = streakLength(p.streak, today);
-  const vs = p.results.vstup?.[0];
-  const card = (key: string) => {
-    const t = TESTS[key], last = p.results[key]?.[0], max = t.tasks.reduce((a, x) => a + x.pts, 0);
-    return (
-      <section key={key} className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 8, borderTop: `5px solid ${t.col}` }}>
-        <h3 style={{ margin: 0 }}>{t.full}</h3>
-        <p className="small muted" style={{ margin: 0 }}>{t.tasks.length} úloh · {max} bodů · {t.min} min</p>
-        {last && <p className="small" style={{ margin: 0 }}>Poslední pokus: <b>{last.got}/{last.max} b</b> ({Math.round((last.got / last.max) * 100)} %)</p>}
-        <div className="navrow" style={{ marginTop: 'auto', justifyContent: 'flex-start' }}><Link className="btn pri" href={`/test/${key}`}>{last ? 'Napsat znovu' : 'Začít'}</Link>{last && <Link className="btn" href={`/vysledky/${key}`}>Rozbor</Link>}</div>
-      </section>
-    );
-  };
-  const nan = Object.entries(p.results).filter(([k]) => isNanecisto(k)).flatMap(([k, l]) => l.map((r) => ({ ...r, k }))).sort((a, b) => b.at - a.at);
-  const nanKey = (() => { const used = new Set(nan.map((x) => x.k)); const fresh = NANECISTO_KEYS.filter((k) => !used.has(k)); const pool = fresh.length ? fresh : NANECISTO_KEYS; return pool[today % pool.length]; })();
-  const mathCermat = TEST_ORDER.filter((k) => ['vstup', 'n1', 'n2', 'n3'].includes(k));
-  const mods = TEST_ORDER.filter((k) => ['mg', 'm2', 'm4'].includes(k));
+  const vs = p.results.vstup ?? [];
+  const A = [['vstup', 'Vstupní test'] as const, ...NAN.map(([k, n]) => [k, n] as const)].flatMap(([k, nm]) => (p.results[k] ?? []).map((a) => ({ ...a, key: k, nm }))).sort((a, b) => a.at - b.at);
+  const nx = nextNan(p);
+  const g = p.goal, sch = g.schools;
+  void isNanecisto; void TESTS;
+
+  const avg = A.length ? Math.round(A.reduce((s, a) => s + pc(a), 0) / A.length) : 0;
+  const best = A.length ? A.reduce((x, a) => (a.got > x.got ? a : x)) : null, last = A[A.length - 1];
+  const T = g.points ?? null;
+
   return (
     <>
-      <p className="eyebrow" style={{ margin: '12px 0 0' }}>Procvičování</p>
-      <h1 className="h1" style={{ margin: '4px 0', fontSize: 'clamp(34px,5vw,52px)' }}>Trénuj jako u přijímaček</h1>
-      <p className="muted" style={{ fontSize: 18, maxWidth: 760 }}>Denní procvičování od chytrého algoritmu a testy nanečisto z matiky přesně podle Cermatu.{vs ? '' : ' Začni vstupním testem zdarma.'}</p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><p className="eyebrow" style={{ margin: 0 }}>Procvičování</p><h1 className="h1" style={{ margin: 0, fontSize: 'clamp(34px,5vw,52px)' }}>Trénuj jako u přijímaček</h1>
+        <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 760 }}>Denní procvičování od chytrého algoritmu a testy nanečisto z matiky i češtiny přesně podle Cermatu.{vs.length ? '' : ' Začni vstupním testem zdarma.'}</p></div>
 
-      <section className="card dncard" style={{ marginTop: 8 }}>
-        <div className="dninfo" style={{ flex: 1 }}>
-          <b style={{ fontSize: 20 }}>🔥 Denní procvičování</b> <span className="small muted">15 minut denně · {plan.length} příkladů · {st} {st === 1 ? 'den' : st < 5 ? 'dny' : 'dní'} v řadě</span>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center', marginTop: 6 }}><span className="small">Dnes pro tebe:</span>{Object.entries(counts).map(([w, c]) => <span key={w} className="pill" style={{ background: WHY[w as keyof typeof WHY][0], color: WHY[w as keyof typeof WHY][1] }}>{c}× {w}</span>)}</div>
-        </div>
+      <Link className="card gstrip" href="/cil"><span style={{ fontSize: 26 }}>🎯</span>
+        {T || sch.length ? (
+          <div style={{ flex: 1 }}><b>Můj cíl{T ? `: ${T} bodů ze 100` : ''}</b><span className="small muted">{sch.length ? `${sch.length} ${sch.length === 1 ? 'škola' : sch.length < 5 ? 'školy' : 'škol'} v přihlášce.` : 'Přidej školy, kam se hlásíš.'} Na které školy by ti to stačilo, uvidíš po každém testu v rozboru.</span></div>
+        ) : <div style={{ flex: 1 }}><b>Nastav si cíl</b><span className="small muted">Zadej školy, kam se hlásíš. Po každém testu uvidíš, jestli bys na ně teď dosáhl.</span></div>}
+        <span className="btn">{T || sch.length ? 'Upravit' : 'Nastavit →'}</span></Link>
+
+      {!vs.length && (
+        <>
+          <section className="card vfree"><div className="vfhead"><span className="vfzd">Zdarma</span><h2>Vstupní test zdarma s podrobným rozborem</h2><p className="vfcer"><span>✓</span>Přesně na styl Cermatu: stejné typy úloh, stavba, bodování i čas jako u přijímaček</p><p className="muted">Za 70 minut zjistíš, jak jsi na tom a jestli bys teď dosáhl na svou školu. Hned po odevzdání dostaneš:</p></div>
+            <ul className="sjperks"><li><i>🔍</i><span><b>Rozbor každé úlohy</b><small>správné řešení a postup slovy, krok za krokem</small></span></li><li><i>📊</i><span><b>Analýza chyb</b><small>kde přesně ztrácíš body, oblast po oblasti</small></span></li><li><i>⏱️</i><span><b>Časová statistika</b><small>čas u každé úlohy a kde ti utíká víc, než je třeba</small></span></li><li><i>🗓️</i><span><b>Plán na míru</b><small>čím začít, jak pokračovat a co kdy, po týdnech</small></span></li></ul></section>
+          <div className="sjgrid">
+            <section className="card sjcard sjhl" style={sty(MATH)}><Head m />
+              <div className="sjfree"><span className="pill" style={{ alignSelf: 'flex-start', background: '#E7F7EC', color: '#15803D' }}>Zdarma</span><b>Vstupní test z matiky</b><span className="muted">Úlohy přesně ve stylu Cermatu, ze všech oblastí, které přijdou u přijímaček. Rozbor, časová statistika a plán na míru hned po odevzdání.</span>
+                <Link className="btn pri big" href="/test/vstup">Začít vstupní test →</Link></div></section>
+            <section className="card sjcard" style={sty(CZ)}><Head m={false} />
+              <div className="sjfree"><span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}><span className="pill" style={{ background: '#E7F7EC', color: '#15803D' }}>Zdarma</span><span className="pill" style={{ background: 'var(--card)', color: 'var(--muted)' }}>Připravujeme</span></span><b>Vstupní test z češtiny</b><span className="muted">Pravopis, skladba, porozumění textu i literatura. Úlohy přesně ve stylu Cermatu, stejná kostra jako u přijímaček a stejně podrobný rozbor jako u matiky.</span>
+                <span className="btn big" aria-disabled="true" style={{ alignSelf: 'flex-start', opacity: 0.6, cursor: 'default' }}>Vstupní test brzy →</span></div></section>
+          </div>
+        </>
+      )}
+
+      <section className="card dncard">
+        <span className="ticon" style={{ background: '#D97706', width: 44, height: 44, fontSize: 22 }}>🔥</span>
+        <div className="dninfo"><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 12px' }}><b style={{ fontSize: 20 }}>Denní procvičování</b><span className="small muted">15 minut denně · 8 příkladů · 🔥 {st} {dnyw(st)} v řadě{doneToday(p.streak, today) ? ' · dnes hotovo ✓' : ''}</span></div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}><span className="small">Dnes pro tebe:</span>{Object.entries(counts).map(([w, c]) => <span key={w} className="pill" style={{ background: WHYC[w][0], color: WHYC[w][1] }}>{c}× {w}</span>)}<span className="small muted">{[...new Set(plan.map((x) => lessonName(x.id)))].slice(0, 3).join(' · ')}</span></div></div>
         <Link className="btn pri big" href="/denni">{doneToday(p.streak, today) ? 'Procvičit ještě jednou' : 'Začít dnešní dávku →'}</Link>
       </section>
 
-      <section className="card" style={{ padding: 24, marginTop: 16 }}>
-        <h2 style={{ marginTop: 0 }}>Jak algoritmus vybírá příklady</h2>
+      <section className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <h2 style={{ margin: 0, fontSize: 24 }}>Jak algoritmus vybírá příklady</h2>
         <div className="algo">
+          <div><span className="pill" style={{ background: '#E0F2FE', color: '#0369A1' }}>ověř základ</span><p>Než dostaneš těžší téma, ověří si, že umíš to, na čem stojí. Třeba před procentovými úlohami procenta. Když ne, začne tím.</p></div>
           <div><span className="pill" style={{ background: '#FDECEC', color: '#DC2626' }}>nejde ti</span><p>Co ti nejde, dostaneš hned další den, a to dvakrát. Dokud to nezvládneš.</p></div>
           <div><span className="pill" style={{ background: 'var(--blueT)', color: 'var(--blueD)' }}>nové</span><p>Každý den 1–2 nová témata, nejdřív z lekcí, které už máš prošlé.</p></div>
           <div><span className="pill" style={{ background: '#E7F7EC', color: '#16A34A' }}>opakování</span><p>Co umíš, se vrací čím dál méně často: za 2, 4, 7 a 14 dní. Tak to nezapomeneš.</p></div>
         </div>
       </section>
 
-      <div className="tshead" style={{ marginTop: 24 }}><h2>Testy nanečisto z matiky</h2><span className="muted">Podle stavby Cermatu 2026: 16 úloh, 50 bodů, 70 minut, na čas a s rozborem.</span></div>
-      <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))' }}>
-        <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 8, borderTop: '5px solid #6D4AFF' }}>
-          <h3 style={{ margin: 0 }}>Test nanečisto z matiky ∞</h3>
-          <p className="small muted" style={{ margin: 0 }}>16 úloh · 50 bodů · 70 min. Pokaždé nová čísla, stejná obtížnost jako u přijímaček ({NANECISTO_KEYS.length} sad).</p>
-          {nan[0] && <p className="small" style={{ margin: 0 }}>Poslední pokus: <b>{nan[0].got}/{nan[0].max} b</b> · napsáno {nan.length}×</p>}
-          <div className="navrow" style={{ marginTop: 'auto', justifyContent: 'flex-start' }}><Link className="btn pri" href={`/test/${nanKey}`}>Nový test</Link>{nan[0] && <Link className="btn" href={`/vysledky/${nan[0].k}`}>Rozbor</Link>}</div>
-        </section>
-        {mathCermat.map(card)}</div>
-      <p className="small" style={{ marginTop: 12 }}><Link href="/statistiky-testu">📊 Všechny výsledky a statistiky z testů</Link> · <Link href="/cil">🎯 Můj cíl</Link></p>
-      <div className="tshead" style={{ marginTop: 24 }}><h2>Testy z modulů</h2><span className="muted">Kratší testy na jedno téma. Zbývá {Object.keys(LESSONS).length} lekcí na cestě k přijímačkám.</span></div>
-      <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fill,minmax(250px,1fr))' }}>{mods.map(card)}</div>
-      <p className="small muted" style={{ marginTop: 24 }}>Čeština: lekce a testy z češtiny teprve připravujeme. Přehled osnovy najdeš v sekci <Link href="/cestina">Čeština</Link>.</p>
+      <div className="tshead"><h2>Testy nanečisto</h2><span className="muted">Přesně podle Cermatu, na čas a s podrobným rozborem.{vs.length ? ' Tvůj vstupní test najdeš tady.' : ' Po napsání sem přibude i tvůj vstupní test.'}</span></div>
+      <div className="sjgrid">
+        <section className="card sjcard sjwide" style={sty(MATH)}><Head m />
+          <div className="paidgrid"><div className="paidstart"><div className="paidtx"><span className="pill" style={{ alignSelf: 'flex-start', background: '#E7F7EC', color: '#15803D' }}>✓ Odemčeno</span><b style={{ fontSize: 19 }}>Test nanečisto z matiky</b><span className="muted">Přesně podle Cermatu: stejné typy úloh, obtížnost, bodování i 70 minut. Po odevzdání podrobný rozbor.</span></div>
+            <Link className="btn pri big sjstart" href={`/test/${nx[0]}`}><span>Začít test nanečisto →</span><small>na řadě: {nx[1]}</small></Link>
+            {!vs.length && <Link className="btn" href="/test/vstup">Vstupní test zdarma</Link>}</div>
+            <div className="pastbox">
+              {!A.length ? <><div className="pasthead"><b>📊 Minulé výsledky</b></div><p className="muted" style={{ margin: 0 }}>Zatím žádný test. Po prvním testu tu uvidíš body, průměr a každý test si budeš moct kdykoli rozkliknout a projít rozbor úloh.</p></> : (
+                <>
+                  <div className="pasthead"><b>📊 Minulé výsledky</b><Link className="small" href="/statistiky-testu">Všechny statistiky →</Link></div>
+                  <div className="nstats"><div><b>{A.length}</b><span>{A.length === 1 ? 'test' : A.length < 5 ? 'testy' : 'testů'}</span></div><div><b>{avg} %</b><span>průměr</span></div><div><b>{best!.got}/50</b><span>nejlepší</span></div><div><b>{last.got}/50</b><span>poslední</span></div></div>
+                  <div className="pastlist">{A.slice().reverse().slice(0, 5).map((a) => <Link key={a.key + a.at} className="pastrow" href={`/vysledky/${a.key}`}><span className="pastn"><b>{a.nm}</b><span className="small muted">{new Date(a.at).toLocaleDateString('cs-CZ')}</span></span><span className="pastbar"><i style={{ width: `${Math.max(3, pc(a))}%`, background: cl(pc(a)) }} /></span><b className="pasts" style={{ color: cl(pc(a)) }}>{a.got}/{a.max}</b><span className="pastgo">Rozbor →</span></Link>)}</div>
+                  {A.length > 5 && <Link className="small" href="/statistiky-testu">Zobrazit všechny pokusy →</Link>}<span className="small muted">Klikni na test a uvidíš celý rozbor každé úlohy.</span>
+                </>
+              )}
+            </div></div></section>
+        <section className="card sjcard" style={sty(CZ)}><Head m={false} /><div className="sjlockbox"><b>📖 Testy nanečisto z češtiny</b><span className="muted">Připravujeme. Stejně jako u matiky: přesně podle Cermatu, na čas a s podrobným rozborem.</span></div></section>
+      </div>
     </>
   );
 }

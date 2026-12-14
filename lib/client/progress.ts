@@ -35,6 +35,7 @@ function write(p: Progress) {
 }
 
 export const markStep = (id: string, doneSteps: number) => write({ ...read(), steps: { ...read().steps, [id]: Math.max(read().steps[id] ?? 0, doneSteps) } });
+export const setSteps = (id: string, n: number) => write({ ...read(), steps: { ...read().steps, [id]: n } });
 export const saveScore = (id: string, pct: number) => write({ ...read(), scores: { ...read().scores, [id]: Math.max(read().scores[id] ?? 0, pct) } });
 
 /** Zapíše odpověď k dovednosti (lekci): posune Leitnerovu krabičku. */

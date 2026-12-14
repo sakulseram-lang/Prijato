@@ -52,3 +52,17 @@ for (let k = 1; k <= 8; k++) {
     tasks: T.map((t) => { const { exp, ...r } = t; return { ...r, exp: typeof exp === 'string' ? exp : undefined, img: t.img || undefined }; }) };
 }
 write('tests-gen.json', gen);
+
+// Test z modulu 1 (Výpočty): prototyp ho skládá za běhu (genModul). Předgenerujeme jednu sadu pod klíčem m1.
+{
+  const conv = (t) => {
+    const base = { id: t.id, pts: t.pts, topic: t.topic, les: t.lesson, q: t.q, exp: typeof t.exp === 'string' ? t.exp : undefined };
+    if (t.type === 'mc') return { ...base, type: 'mc', o: t.o, c: t.c };
+    if (t.type === 'sys') return { ...base, type: 'xy', x: t.ans[0], y: t.ans[1], disp: `x = ${t.ans[0]}, y = ${t.ans[1]}` };
+    const v = t.ans.n / t.ans.d;
+    return { ...base, type: 'num', a: v, disp: t.type === 'fr' ? (t.ans.d === 1 ? String(t.ans.n) : `${t.ans.n}/${t.ans.d}`) : undefined };
+  };
+  const m1 = { m1: { key: 'm1', num: '1', name: 'Výpočty', full: 'Test z modulu Výpočty', col: '#6D4AFF', min: 25, note: 'Úlohy 1–5 testu Cermatu, 15 bodů, 25 minut. Bez kalkulačky.', fixed: false, tasks: P.genModul().map(conv) } };
+  const cur = JSON.parse(fs.readFileSync(new URL('tests.json', out), 'utf8'));
+  write('tests.json', { m1: m1.m1, ...cur });
+}

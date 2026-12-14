@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Logo } from '@/components/Logo';
-import './globals.css';
+import { SiteHeader } from '@/components/SiteHeader';
 import './prototype-injected.css';
+import './globals.css';
 
 export const metadata: Metadata = { title: 'Přijato – příprava na přijímačky', description: 'Cermat tě nezaskočí. Matematika a čeština pro deváťáky.' };
 
@@ -15,12 +15,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
       </head>
       <body>
-        <header style={{ padding: '14px clamp(16px,4vw,40px)', display: 'flex', gap: 24, alignItems: 'center' }}>
-          <Logo />
-          <nav style={{ display: 'flex', gap: 16, flex: 1, flexWrap: 'wrap' }}><Link href="/prehled">Matematika</Link><Link href="/cestina">Čeština</Link><Link href="/testy">Procvičování</Link><Link href="/pokrok">Můj pokrok</Link><Link href="/cenik">Ceník</Link><Link href="/ucet" style={{ marginLeft: "auto" }}>Účet</Link></nav>
-        </header>
-        <main id="app" style={{ padding: '0 clamp(16px,4vw,40px) 60px', maxWidth: 1100, margin: '0 auto' }}>{children}</main>
-        <footer className="small muted" style={{ textAlign: 'center', padding: 24 }}>Přijato není oficiální aplikace Cermatu. · <Link href="/navod">Jak se učit</Link> · <Link href="/podminky">Podmínky</Link> · <Link href="/soukromi">Ochrana údajů</Link></footer>
+        <SiteHeader />
+        <main className="wrap" id="app">{children}</main>
+        <footer className="foot"><div className="wrap"><b>Přijato</b><span>Cermat tě nezaskočí.</span><span className="small muted">Kontakt: [E-MAIL] · IČO [IČO]</span><span className="small muted"><Link href="/navod">Jak se učit</Link> · <Link href="/podminky">Podmínky</Link> · <Link href="/soukromi">Ochrana údajů</Link></span><span className="small muted" style={{ flex: '1 1 320px', textAlign: 'right' }}>Přijato není oficiální aplikace Cermatu (CZVV) a není s ním nijak spojené.</span></div></footer>
       </body>
     </html>
   );
