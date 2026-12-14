@@ -169,7 +169,6 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
               <li><b style={{ color: LEVEL_COLOR.T[1] }}>Těžká (T):</b> víc kroků a chyták jako u přijímaček.</li>
               <li><b>Výš:</b> 3 správné po sobě. Další skok nejdřív po 2 dnech.</li>
               <li><b>Níž:</b> 2 špatné po sobě. Dávka má vždy 8 příkladů. Co ti nejde, se vrátí v dalších dnech.</li>
-              <li>Zatím mají úrovně jen lekce 1.2. U ostatních je „zatím bez úrovní“, ty doplníme.</li>
             </ul>
           </details>
         </div></aside>
