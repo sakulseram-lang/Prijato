@@ -8,7 +8,8 @@ import { dailyPlan, dayNo, streakLength, type PlanItem } from '@/lib/engine/leit
 import { LESSONS, lessonName, moduleOf } from '@/lib/content';
 import { finishDaily, markSeen, recordSkill, useProgress } from '@/lib/client/progress';
 import { hasDaily, vyber } from '@/lib/daily/registry';
-import { LEVEL_NAME, type Hotove, type Level } from '@/lib/daily/types';
+import { LEVELS, LEVEL_LIMIT, LEVEL_NAME, type Hotove, type Level } from '@/lib/daily/types';
+import { updateLevel } from '@/lib/engine/level';
 
 export const WHY: Record<PlanItem['why'], [string, string]> = { 'nejde ti': ['#FDECEC', '#DC2626'], nové: ['var(--blueT)', 'var(--blueD)'], opakování: ['#E7F7EC', '#16A34A'] };
 const WHY_TEXT: Record<PlanItem['why'], string> = { 'nejde ti': 'tohle ti zatím nejde', nové: 'nové téma', opakování: 'opakování, ať nezapomeneš' };
@@ -42,7 +43,7 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
   const [items, setItems] = useState<Item[] | null>(null);
   const [i, setI] = useState(0);
   const [res, setRes] = useState<boolean[]>([]);
-  const [fb, setFb] = useState<{ ok: boolean; val: string; retry: boolean } | null>(null);
+  const [fb, setFb] = useState<{ ok: boolean; val: string; retry: boolean; note?: string } | null>(null);
   const [val, setVal] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const loaded = useRef(false);
@@ -104,14 +105,22 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
     let ok: boolean;
     if (h) ok = checkAnswer({ a: h.a, frac: h.frac }, v) && (!h.frac || v.includes('/')); // zlomek se zadává jako zlomek
     else ok = checkAnswer(t!, v) || (!!t!.frac && parseNum(v) != null && Math.abs((parseNum(v) as number) - t!.a) < 1e-9);
-    let retry = false;
+    let retry = false, note: string | undefined;
+    if (h) { // co se stalo s úrovní: vždy to řekneme, ať je pravidlo vidět
+      const before = p.skills[id], was = (before?.lvl ?? 'L') as Level, after = updateLevel(before, ok, sec, dayNo()), lim = LEVEL_LIMIT[was];
+      if (after.lvl !== was) note = LEVELS.indexOf(after.lvl) > LEVELS.indexOf(was) ? `⬆ Úroveň se zvyšuje: další příklady z této lekce budou ${LEVEL_NAME[after.lvl]}.` : `⬇ Úroveň se snižuje: další příklady z této lekce budou ${LEVEL_NAME[after.lvl]}.`;
+      else if (!ok) note = was === 'L' ? 'Jsi na nejlehčí úrovni. Projdi si postup a zkus další příklad.' : `Úroveň ${LEVEL_NAME[was]}: ještě jedna chyba po sobě a příště dostaneš lehčí příklad.`;
+      else if (sec > lim) note = `Správně, ale pomalu (limit pro ${LEVEL_NAME[was]} úroveň je ${lim} s, tobě to trvalo ${Math.round(sec)} s). Úroveň zůstává.`;
+      else if (was === 'T') note = 'Správně a včas. Jsi na nejtěžší úrovni.';
+      else note = `Správně a včas (do ${lim} s). Řada správných: ${after.good} ze 3 do zvýšení úrovně${dayNo() - (after.upDay) < 2 && after.good >= 3 ? ' (zvýšení nejdřív po 2 dnech od posledního)' : ''}.`;
+    }
     if (!preview) recordSkill(id, ok, true, h ? sec : undefined);
     if (!ok && h && !retried.current.has(id)) { // opravný návrat: na konec dávky nová čísla, stejná úroveň
       retried.current.add(id);
       const again = makeItem({ id, why: 'nejde ti' }, h.uroven, new Set(Object.keys(p.seen ?? {})), h.id);
       if (again.h) { setItems((xs) => (xs ? [...xs, { ...again, retry: true }] : xs)); retry = true; }
     }
-    setFb({ ok, val: v, retry }); setRes((r) => [...r, ok]);
+    setFb({ ok, val: v, retry, note }); setRes((r) => [...r, ok]);
   };
   const next = () => { if (i === items.length - 1 && !preview) finishDaily(); setI(i + 1); setFb(null); setVal(''); t0.current = Date.now(); };
 
@@ -123,7 +132,7 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
             <p className="eyebrow" style={{ margin: 0 }}>Příklad {i + 1} z {items.length} · {id} {lessonName(id)}</p>
             <span className="pill" style={{ background: bg, color: fg }}>{it.retry ? 'opravný pokus, nová čísla' : WHY_TEXT[why]}</span>
-            {lvl && <span className="pill" style={{ background: `${col}22`, color: col }}>{LEVEL_NAME[lvl]}</span>}
+            {lvl ? <span className="pill" style={{ background: `${col}22`, color: col }} title="Úroveň zadání: lehká, střední nebo těžká">{LEVEL_NAME[lvl]} úroveň</span> : <span className="pill" style={{ background: 'var(--soft)', color: 'var(--muted)' }} title="Pro tuto lekci zatím nemáme generovaná zadání s úrovněmi. Použijeme mini-test.">zatím bez úrovní</span>}
           </div>
           <div className="math" style={{ margin: 0, fontSize: 'clamp(20px,2.6vw,24px)', fontWeight: 600, lineHeight: 1.4 }}><span dangerouslySetInnerHTML={{ __html: q }} /></div>
           {img && <div dangerouslySetInnerHTML={{ __html: img }} />}
@@ -138,6 +147,7 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
             <>
               <div className={`fb ${fb.ok ? 'ok' : 'bad'}`}><b className="t">{fb.ok ? 'Správně!' : 'Tohle nevyšlo.'}</b>
                 <div className="math" style={{ fontSize: 18 }} dangerouslySetInnerHTML={{ __html: fb.ok ? `Správně: ${correct}` : `<b>Postup krok za krokem:</b>${solution}<div style="margin-top:8px"><b>Správný výsledek: ${correct}</b></div>` }} /></div>
+              {fb.note && <p className="small" style={{ margin: 0, padding: '10px 14px', borderRadius: 12, background: 'var(--blueT)', color: 'var(--blueD)' }}>{fb.note}</p>}
               {!fb.ok && fb.retry && <p className="small muted" style={{ margin: 0 }}>Tenhle typ se ti vrátí na konci dávky s jinými čísly.</p>}
               <div className="navrow"><Link className="btn" href={`/lekce/${id}`}>Zopakovat lekci</Link><button className="btn pri" onClick={next}>{i < items.length - 1 ? 'Další příklad →' : 'Dokončit →'}</button></div>
             </>
@@ -145,8 +155,20 @@ export function DailyPractice({ preview }: { preview?: string } = {}) {
         </section>
         <aside className="side"><div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <b className="sg" style={{ fontSize: 18 }}>Dnešní dávka</b>
-          <div className="grid4">{items.map((_, k) => <span key={k} className={`cell ${k < res.length ? (res[k] ? 'g' : 'r') : k === i ? 'cur' : ''}`} style={{ cursor: 'default' }}>{k + 1}</span>)}</div>
-          <p className="small muted" style={{ margin: 0 }}>Příklady vybral algoritmus: nejvíc to, co ti nejde, něco nového a občas to, co už umíš.</p>
+          <div className="grid4">{items.map((x, k) => <span key={k} className={`cell ${k < res.length ? (res[k] ? 'g' : 'r') : k === i ? 'cur' : ''}`} style={{ cursor: 'default', flexDirection: 'column', lineHeight: 1.1 }} title={x.h ? `${LEVEL_NAME[x.h.uroven]} úroveň` : 'zatím bez úrovně'}>{k + 1}<small style={{ fontSize: 10, opacity: 0.75 }}>{x.h ? x.h.uroven : '–'}</small></span>)}</div>
+          <p className="small muted" style={{ margin: 0 }}>Písmeno pod číslem je úroveň příkladu: L lehká, S střední, T těžká. Příklady vybral algoritmus: nejvíc to, co ti nejde, něco nového a občas to, co už umíš.</p>
+          <details className="small" style={{ borderTop: '1px solid var(--line)', paddingTop: 12 }} open>
+            <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Jak se mění obtížnost</summary>
+            <ul style={{ margin: '8px 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <li><b>Lehká (L):</b> jeden krok, jednoduchá čísla.</li>
+              <li><b>Střední (S):</b> 2 až 3 kroky, desetinná čísla, záporná čísla.</li>
+              <li><b>Těžká (T):</b> víc kroků a chyták jako u přijímaček.</li>
+              <li><b>Výš:</b> 3 správné po sobě v limitu (L 60 s, S 120 s, T 180 s). Další skok nejdřív po 2 dnech.</li>
+              <li><b>Níž:</b> 2 špatné po sobě. Chybná lekce se ti navíc vrátí na konci dávky s novými čísly.</li>
+              <li><b>Správně, ale pomalu:</b> úroveň zůstává.</li>
+              <li>Zatím mají úrovně jen lekce 1.2. U ostatních je „zatím bez úrovní“, ty doplníme.</li>
+            </ul>
+          </details>
         </div></aside>
       </div>
     </>
