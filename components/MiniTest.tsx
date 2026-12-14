@@ -66,8 +66,8 @@ export function MiniTest({ id, name }: { id: string; name: string }) {
       <div className="lesson">
         <section className="card art">
           <p className="eyebrow">Úloha {i + 1} z {tasks.length}</p>
-          <form className="math" autoComplete="off" onSubmit={submit}>
-            <span dangerouslySetInnerHTML={{ __html: t.q }} />
+          <form className="math" autoComplete="off" onSubmit={submit} style={{ fontSize: 22 }}>
+            <div style={{ fontSize: 'clamp(20px,2.6vw,24px)', fontWeight: 600, lineHeight: 1.4 }} dangerouslySetInnerHTML={{ __html: t.q }} />
             {t.img && <div dangerouslySetInnerHTML={{ __html: t.img }} />}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4, font: "500 13px 'Plus Jakarta Sans',sans-serif" }} className="muted">
               Tvoje odpověď{hint ? ` (${hint})` : ''}
@@ -85,7 +85,7 @@ export function MiniTest({ id, name }: { id: string; name: string }) {
         <aside className="side"><div className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
           <b className="sg" style={{ fontSize: 18 }}>Průběh testu</b>
           <div className="grid6">{tasks.map((_, k) => <span key={k} className={`cell ${k < res.length ? (res[k] === 'ok' ? 'g' : res[k] === 'warn' ? 'y' : 'r') : k === i ? 'cur' : ''}`} style={{ cursor: 'default' }}>{k + 1}</span>)}</div>
-          <p className="small muted" style={{ margin: 0 }}>Test si můžeš kdykoli zopakovat, počítá se nejlepší výsledek.</p>
+          <p className="small muted" style={{ margin: 0 }}>Čísla se pokaždé vygenerují nová. Počítá se nejlepší výsledek.</p>
         </div></aside>
       </div>
     </>

@@ -13,9 +13,10 @@ export type Progress = {
   streak: Streak | undefined;
   results: Record<string, TestResult[]>; // podle klíče testu, nejnovější první
   goal: Goal;
+  log: Record<string, { n: number; ok: number }>; // denní procvičování po dnech (číslo dne): kolik příkladů a kolik správně
 };
 const KEY = 'prijato-progress-v1';
-const EMPTY: Progress = { steps: {}, scores: {}, skills: {}, streak: undefined, results: {}, goal: { schools: [], points: null } };
+const EMPTY: Progress = { steps: {}, scores: {}, skills: {}, streak: undefined, results: {}, goal: { schools: [], points: null }, log: {} };
 let cache: Progress | null = null;
 const subs = new Set<() => void>();
 
@@ -39,9 +40,10 @@ export const setSteps = (id: string, n: number) => write({ ...read(), steps: { .
 export const saveScore = (id: string, pct: number) => write({ ...read(), scores: { ...read().scores, [id]: Math.max(read().scores[id] ?? 0, pct) } });
 
 /** Zapíše odpověď k dovednosti (lekci): posune Leitnerovu krabičku. */
-export function recordSkill(lessonId: string, ok: boolean) {
+export function recordSkill(lessonId: string, ok: boolean, daily = false) {
   const p = read(), today = dayNo();
-  write({ ...p, skills: { ...p.skills, [lessonId]: updateSkill(p.skills[lessonId] ?? newSkill(today), ok, today) } });
+  const day = p.log[today] ?? { n: 0, ok: 0 };
+  write({ ...p, log: daily ? { ...p.log, [today]: { n: day.n + 1, ok: day.ok + (ok ? 1 : 0) } } : p.log, skills: { ...p.skills, [lessonId]: updateSkill(p.skills[lessonId] ?? newSkill(today), ok, today) } });
 }
 export const saveResult = (key: string, r: TestResult) => {
   const p = read();

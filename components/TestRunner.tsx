@@ -47,16 +47,26 @@ export function TestRunner({ test }: { test: TestDef }) {
   const curRef = useRef(0);
   curRef.current = i;
 
-  if (!started)
+  if (!started) {
+    const first = test.key === 'vstup', n = new Set(T.map((t) => t.id.split('.')[0])).size;
+    const li = (ic: string, b: string, p?: string) => <li><span className="tiico" aria-hidden="true">{ic}</span><span><b>{b}</b>{p && <><br /><span className="muted">{p}</span></>}</span></li>;
     return (
-      <section className="card art" style={{ marginTop: 16 }}>
-        <p className="eyebrow">Test nanečisto</p>
-        <h1 style={{ margin: 0 }}>{test.full}</h1>
-        <p>{test.note}</p>
-        <ul><li>{T.length} úloh, {max} bodů</li><li>{test.min} minut, čas běží po spuštění</li><li>Bez kalkulačky. Postup piš na papír.</li><li>Výsledky a rozbor uvidíš až po odevzdání.</li></ul>
-        <div className="navrow"><Link className="btn" href="/testy">← Zpět</Link><button className="btn pri big" onClick={() => setStarted(true)}>Začít test</button></div>
-      </section>
+      <>
+        <div className="crumb"><Link href="/testy">← Procvičování</Link><span aria-hidden="true">/</span><span>{test.full}</span></div>
+        <section className="card tintro">
+          <p className="eyebrow" style={{ margin: 0 }}>{first ? 'Tvůj první test' : 'Test nanečisto'}</p>
+          <h1 style={{ margin: 0, fontSize: 'clamp(30px,4.6vw,44px)' }}>{test.full}</h1>
+          <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 680 }}>{first ? 'Zjistíme, jak jsi na přijímačky připravený. Test má stejnou kostru jako skutečná zkouška. Piš ho poctivě a bez pomoci, plán pak bude přesnější.' : test.fixed ? 'Stejná obtížnost, stavba i bodování jako skutečná přijímací zkouška. Ber ho jako generálku.' : test.note}</p>
+          <div className="tistats"><div><b>{n}</b><span>úloh</span></div><div><b>{max}</b><span>bodů</span></div><div><b>{test.min}</b><span>minut</span></div></div>
+          <div className="tibox"><b style={{ fontSize: 19 }}>Než test spustíš, rozmysli si to a připrav se</b>
+            <ul className="tilist">{li('📝', 'Papír a tužku na výpočty', 'U některých úloh si postup piš na papír, jako u přijímaček.')}{li('📐', 'Rýsovací potřeby', 'Pravítko s ryskou, kružítko, ostrou tužku a propisku na obtažení výsledku konstrukce.')}{li('🚫', 'Žádnou kalkulačku', 'U přijímaček ji mít nebudeš, tak ani tady.')}{li('⏱️', `${test.min} minut v klidu`, 'Po spuštění se rozběhne čas a nejde zastavit. Vyber si chvíli, kdy tě nikdo nebude rušit.')}</ul></div>
+          <div className="tibox" style={{ background: 'var(--okT)' }}><b style={{ fontSize: 19 }}>Co tě čeká po odevzdání</b>
+            <p style={{ margin: 0 }}>Detailní analýza tvojí připravenosti: kolik bodů máš v každé oblasti, kde ti utekl čas, které lekce si doplnit, a plán do přijímaček na míru.{first ? ' Test pak najdeš v sekci Procvičování mezi testy nanečisto a můžeš si ho kdykoli zopakovat.' : ''}</p></div>
+          <div className="tbtns"><button type="button" className="btn pri big" onClick={() => setStarted(true)}>Mám vše připravené, spustit test ▶</button><Link className="btn big" href="/testy">Ještě ne</Link></div>
+        </section>
+      </>
     );
+  }
 
   const t = T[i];
   const set = (id: string, v: string) => setA((x) => ({ ...x, [id]: v }));

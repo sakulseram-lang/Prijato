@@ -10,7 +10,7 @@ export function loadPrototype(file = new URL('../docs/prototyp.html', import.met
   // poslední `render();\n}` v bloku: nahradíme exportem
   const tail = code.lastIndexOf('\nrender();\n}');
   if (tail < 0) throw new Error('Nenalezen konec bloku prototypu');
-  const names = ['MODS','CMODS','L2','KARTY','TESTS','CT','PREREQ','SDB','KRJ','TRAPS','FAQ','FACTS','PKGS','PROWS','PFAQ','COMPARE','STEPS4','LEX','LSTEPS','MC','T2','T4','TG','T2MIN','PAINS','INTV','nf','chkA','parseNum','exprEq','genModul','vDomu','vCenik','vNavod','vInfo','vNavodCz','vInfoMat','vInfoCz','krjBox','KRJ_ORD','S','vTesty','vCestina','subjCard','testsCard','goalStrip'];
+  const names = ['MODS','CMODS','L2','KARTY','TESTS','CT','PREREQ','SDB','KRJ','TRAPS','FAQ','FACTS','PKGS','PROWS','PFAQ','COMPARE','STEPS4','LEX','LSTEPS','MC','T2','T4','TG','T2MIN','PAINS','INTV','nf','chkA','parseNum','exprEq','genModul','vDomu','vCenik','vNavod','vInfo','vNavodCz','vInfoMat','vInfoCz','krjBox','KRJ_ORD','S','vTesty','vCestina','subjCard','testsCard','goalStrip','vAuth','vUcet','AUTH'];
   const exp = `\nglobalThis.__P = {${names.map((n) => `${n}: (typeof ${n} !== 'undefined' ? ${n} : undefined)`).join(',')}};\n}`;
   code = code.slice(0, tail) + exp;
   const el = () => new Proxy(function () {}, { get: (t, k) => (k === 'style' || k === 'dataset' || k === 'classList' ? el() : k === Symbol.toPrimitive ? () => '' : el()), apply: () => el(), set: () => true });

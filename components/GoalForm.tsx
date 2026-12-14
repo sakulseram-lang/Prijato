@@ -35,9 +35,8 @@ export function GoalForm() {
   return (
     <>
       <div className="crumb"><Link href="/testy">← Procvičování</Link><span aria-hidden="true">/</span><span>Můj cíl</span></div>
-      <p className="eyebrow" style={{ margin: '12px 0 0' }}>Můj cíl</p>
-      <h1 className="h1" style={{ margin: '4px 0', fontSize: 'clamp(32px,4.6vw,48px)' }}>Kam se hlásíš?</h1>
-      <p className="muted" style={{ fontSize: 18, maxWidth: 720 }}>Začni psát název školy nebo město a vyber obor. Body, které na něj stačily u přijímaček 2026, doplníme sami.</p>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><p className="eyebrow" style={{ margin: 0 }}>Můj cíl</p><h1 className="h1" style={{ margin: 0, fontSize: 'clamp(32px,4.6vw,48px)' }}>Kam se hlásíš?</h1>
+        <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 720 }}>Začni psát název školy nebo město a vyber obor. Body, které na něj stačily u přijímaček 2026, doplníme sami. Po každém testu pak uvidíš, jestli bys na školu teď dosáhl a kolik ti chybí.</p></div>
 
       <section className="card" style={{ padding: 24, display: 'grid', gap: 12 }}>
         <b style={{ fontSize: 18 }}>Cílové školy</b>

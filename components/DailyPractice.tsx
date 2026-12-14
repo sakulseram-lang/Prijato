@@ -58,7 +58,7 @@ export function DailyPractice() {
     const v = val.trim();
     if (!v) return;
     const ok = checkAnswer(t, v) || (!!t.frac && parseNum(v) != null && Math.abs((parseNum(v) as number) - t.a) < 1e-9); // nezkrácený zlomek bereme jako správně, jen u mini-testu upozorníme
-    recordSkill(id, ok);
+    recordSkill(id, ok, true);
     setFb({ ok, val: v }); setRes((r) => [...r, ok]);
   };
   const next = () => { if (i === n - 1) finishDaily(); setI(i + 1); setFb(null); setVal(''); };
@@ -68,13 +68,13 @@ export function DailyPractice() {
       <div className="crumb"><Link href="/testy">← Procvičování</Link><span aria-hidden="true">/</span><span>Denní procvičování</span>{streak > 0 && <span style={{ marginLeft: 'auto' }}>🔥 {streak} {days(streak)}</span>}</div>
       <div className="lesson">
         <section className="card art">
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}><p className="eyebrow" style={{ margin: 0 }}>Příklad {i + 1} z {n} · {id} {lessonName(id)}</p><span className="pill" style={{ background: bg, color: fg }}>{why === 'nejde ti' ? 'tohle ti zatím nejde' : why}</span></div>
-          <form className="math" autoComplete="off" onSubmit={submit}>
-            <span dangerouslySetInnerHTML={{ __html: t.q }} />
-            {t.img && <div dangerouslySetInnerHTML={{ __html: t.img }} />}
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}><p className="eyebrow" style={{ margin: 0 }}>Příklad {i + 1} z {n} · {id} {lessonName(id)}</p><span className="pill" style={{ background: bg, color: fg }}>{why === 'nejde ti' ? 'tohle ti zatím nejde' : why === 'opakování' ? 'opakování, ať nezapomeneš' : 'nové téma'}</span></div>
+          <div className="math" style={{ margin: 0, fontSize: 'clamp(20px,2.6vw,24px)', fontWeight: 600, lineHeight: 1.4 }}><span dangerouslySetInnerHTML={{ __html: t.q }} /></div>
+          {t.img && <div dangerouslySetInnerHTML={{ __html: t.img }} />}
+          <form className="math" autoComplete="off" style={{ fontSize: 22 }} onSubmit={submit}>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 4, font: "500 13px 'Plus Jakarta Sans',sans-serif" }} className="muted">
               Tvoje odpověď{t.u ? ` (v ${t.u})` : ''}{hint ? ` · ${hint}` : ''}
-              <input ref={input} className="ans" inputMode="text" disabled={!!fb} value={fb ? fb.val : val} onChange={(e) => setVal(e.target.value)} />
+              <input ref={input} className="ans" inputMode={t.ex || t.frac ? 'text' : 'decimal'} autoCapitalize="off" spellCheck={false} disabled={!!fb} value={fb ? fb.val : val} onChange={(e) => setVal(e.target.value)} />
             </label>
             {!fb && <button className="btn pri" type="submit">Zkontrolovat</button>}
           </form>

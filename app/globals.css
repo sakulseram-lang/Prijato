@@ -269,3 +269,5 @@ td{padding:10px 12px;border-bottom:1px solid var(--soft)}
 .band p{margin:0;color:#D9D5EA;font-size:18px;max-width:560px}
 .band .btn.pri{background:#16A34A;border-color:#16A34A}
 .band .note{color:#B9B3D1}
+.pkseg a{border:0;background:transparent;color:var(--muted);font-weight:700;font-size:15px;padding:9px 16px;border-radius:10px;cursor:pointer;text-decoration:none}
+.pkseg a.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(27,20,64,.1)}

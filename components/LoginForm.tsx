@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { authConfigured, supabaseBrowser } from '@/lib/supabase/client';
 import { NoAuth } from '@/components/NoAuth';
+import { AuthShell } from '@/components/AuthShell';
 
 export function LoginForm({ linkError }: { linkError?: boolean }) {
   const router = useRouter();
@@ -21,13 +22,14 @@ export function LoginForm({ linkError }: { linkError?: boolean }) {
     else { router.push('/ucet'); router.refresh(); }
   };
   return (
-    <form className="card art" onSubmit={submit} style={{ maxWidth: 480, margin: '16px auto', gap: 14 }}>
-      <h1 style={{ margin: 0 }}>Přihlášení</h1>
-      <label>E-mail<input className="ans" name="email" type="email" required autoComplete="email" /></label>
-      <label>Heslo<input className="ans" name="password" type="password" required autoComplete="current-password" /></label>
-      <button className="btn pri big" disabled={busy}>{busy ? 'Chvilku…' : 'Přihlásit se'}</button>
-      {err && <p className="fb bad" role="alert">{err}</p>}
-      <p className="small muted">Nemáš účet? <Link href="/registrace">Zaregistrovat se</Link></p>
-    </form>
+    <AuthShell tab="log">
+      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <label className="fl"><span className="small muted">E-mail</span><input className="gin" name="email" type="email" required autoComplete="email" placeholder="jmeno@email.cz" /></label>
+        <label className="fl"><span className="small muted">Heslo</span><input className="gin" name="password" type="password" required autoComplete="current-password" /></label>
+        <button className="btn pri big" style={{ justifyContent: 'center' }} disabled={busy}>{busy ? 'Chvilku…' : 'Přihlásit se →'}</button>
+        {err && <p className="fb bad" role="alert">{err}</p>}
+        <p className="small muted" style={{ margin: 0 }}>Nemáš účet? <Link href="/registrace">Vytvořit účet zdarma</Link></p>
+      </form>
+    </AuthShell>
   );
 }

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { authConfigured, supabaseBrowser } from '@/lib/supabase/client';
 import { TERMS_VERSION } from '@/lib/legal';
 import { NoAuth } from '@/components/NoAuth';
+import { AuthShell } from '@/components/AuthShell';
 
 export function RegisterForm() {
   const [role, setRole] = useState<'zak' | 'rodic'>('zak');
@@ -28,20 +29,22 @@ export function RegisterForm() {
   };
 
   return (
-    <form className="card art" onSubmit={submit} style={{ maxWidth: 480, margin: '16px auto', gap: 14 }}>
-      <h1 style={{ margin: 0 }}>Registrace</h1>
-      <div role="radiogroup" aria-label="Kdo jsi" style={{ display: 'flex', gap: 8 }}>
-        {(['zak', 'rodic'] as const).map((r) => <button key={r} type="button" role="radio" aria-checked={role === r} className={`btn ${role === r ? 'pri' : ''}`} onClick={() => setRole(r)}>{r === 'zak' ? 'Jsem žák' : 'Jsem rodič'}</button>)}
-      </div>
-      <label>Jméno<input className="ans" name="name" required maxLength={60} autoComplete="given-name" /></label>
-      <label>E-mail<input className="ans" name="email" type="email" required autoComplete="email" /></label>
-      <label>Heslo (aspoň 8 znaků)<input className="ans" name="password" type="password" required minLength={8} autoComplete="new-password" /></label>
-      {role === 'zak' && <label style={{ display: 'flex', gap: 8 }}><input type="checkbox" name="under15" />Je mi méně než 15 let (pak bude potřeba souhlas rodiče)</label>}
-      <label style={{ display: 'flex', gap: 8 }}><input type="checkbox" required />Souhlasím s podmínkami a zásadami ochrany osobních údajů</label>
-      <label style={{ display: 'flex', gap: 8 }}><input type="checkbox" name="news" />Chci občas dostat e-mail s novinkami (nepovinné)</label>
-      <button className="btn pri big" disabled={busy}>{busy ? 'Chvilku…' : 'Vytvořit účet'}</button>
-      {msg && <p className={`fb ${msg.ok ? 'ok' : 'bad'}`} role="status">{msg.t}</p>}
-      <p className="small muted">Už máš účet? <Link href="/prihlaseni">Přihlásit se</Link></p>
-    </form>
+    <AuthShell tab="reg">
+      <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="pkseg" role="radiogroup" aria-label="Kdo jsi" style={{ alignSelf: 'flex-start' }}>
+          <button type="button" role="radio" aria-checked={role === 'zak'} className={role === 'zak' ? 'on' : ''} onClick={() => setRole('zak')}>🎒 Jsem žák</button>
+          <button type="button" role="radio" aria-checked={role === 'rodic'} className={role === 'rodic' ? 'on' : ''} onClick={() => setRole('rodic')}>👨‍👩‍👧 Jsem rodič</button>
+        </div>
+        <label className="fl"><span className="small muted">Jméno nebo přezdívka</span><input className="gin" name="name" required maxLength={60} autoComplete="given-name" placeholder="např. Ondra" /></label>
+        <label className="fl"><span className="small muted">E-mail</span><input className="gin" name="email" type="email" required autoComplete="email" placeholder="jmeno@email.cz" /></label>
+        <label className="fl"><span className="small muted">Heslo (aspoň 8 znaků)</span><input className="gin" name="password" type="password" required minLength={8} autoComplete="new-password" /></label>
+        {role === 'zak' && <label className="fchk"><input type="checkbox" name="under15" /><span>Je mi méně než 15 let (pak bude potřeba souhlas rodiče)</span></label>}
+        <label className="fchk"><input type="checkbox" name="news" /><span>Chci dostávat tipy k přípravě na přijímačky.</span></label>
+        <label className="fchk"><input type="checkbox" required /><span>Souhlasím s <Link href="/podminky">podmínkami</Link> a <Link href="/soukromi">zásadami ochrany osobních údajů</Link>.</span></label>
+        <button className="btn pri big" style={{ justifyContent: 'center' }} disabled={busy}>{busy ? 'Chvilku…' : 'Vytvořit účet zdarma →'}</button>
+        {msg && <p className={`fb ${msg.ok ? 'ok' : 'bad'}`} role="status">{msg.t}</p>}
+        <p className="small muted" style={{ margin: 0 }}>Bez platební karty.</p>
+      </form>
+    </AuthShell>
   );
 }
