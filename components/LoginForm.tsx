@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { authConfigured, supabaseBrowser } from '@/lib/supabase/client';
 import { NoAuth } from '@/components/NoAuth';
 import { AuthShell } from '@/components/AuthShell';
+import { PasswordInput, Spinner } from '@/components/PasswordInput';
 
 export function LoginForm({ linkError, onTab, onDone }: { linkError?: boolean; onTab?: (t: 'reg' | 'log') => void; onDone?: () => void } = {}) {
   const router = useRouter();
@@ -26,8 +27,8 @@ export function LoginForm({ linkError, onTab, onDone }: { linkError?: boolean; o
     <AuthShell tab="log" onTab={onTab}>
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <label className="fl"><span className="small muted">E-mail</span><input className="gin" name="email" type="email" required autoComplete="email" placeholder="jmeno@email.cz" /></label>
-        <label className="fl"><span className="small muted">Heslo</span><input className="gin" name="password" type="password" required autoComplete="current-password" /></label>
-        <button className="btn pri big" style={{ justifyContent: 'center' }} disabled={busy}>{busy ? 'Chvilku…' : 'Přihlásit se →'}</button>
+        <label className="fl"><span className="small muted">Heslo</span><PasswordInput name="password" autoComplete="current-password" /></label>
+        <button className="btn pri big" style={{ justifyContent: 'center' }} disabled={busy}>{busy ? <><Spinner /> Přihlašuji…</> : 'Přihlásit se →'}</button>
         {err && <p className="fb bad" role="alert">{err}</p>}
         {!onTab && <p className="small muted" style={{ margin: 0 }}>Nemáš účet? <Link href="/registrace">Vytvořit účet</Link> · Máš účet jen s e-mailem (bez hesla)? Pošli si odkaz u <Link href="/test/vstup">vstupního testu</Link>.</p>}
       </form>

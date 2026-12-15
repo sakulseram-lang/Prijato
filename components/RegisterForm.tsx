@@ -5,17 +5,23 @@ import { authConfigured, supabaseBrowser } from '@/lib/supabase/client';
 import { TERMS_VERSION } from '@/lib/legal';
 import { NoAuth } from '@/components/NoAuth';
 import { AuthShell } from '@/components/AuthShell';
+import { PasswordInput, Spinner, checkPassword } from '@/components/PasswordInput';
 
 /** Plná registrace (jméno, e-mail, heslo). Zdarma obsah (vstupní test, první lekce, procvičování) chce jen e-mail: viz EmailRegister / EmailGate. */
 export function RegisterForm({ next, onTab, onDone }: { next?: string; onTab?: (t: 'reg' | 'log') => void; onDone?: () => void } = {}) {
   const [role, setRole] = useState<'zak' | 'rodic'>('zak');
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [pw, setPw] = useState('');
+  const [pw2, setPw2] = useState('');
+  const pc = checkPassword(pw);
   if (!authConfigured()) return <NoAuth />;
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
+    if (!pc.ok) { setMsg({ ok: false, t: 'Heslo musí mít aspoň 8 znaků, písmeno a číslici.' }); return; }
+    if (pw !== pw2) { setMsg({ ok: false, t: 'Hesla se neshodují.' }); return; }
     setBusy(true); setMsg(null);
     if (next) document.cookie = `pr_next=${encodeURIComponent(next)}; path=/; max-age=3600; samesite=lax`; // po potvrzení e-mailu se vrátí sem
     const { data, error } = await supabaseBrowser().auth.signUp({
@@ -40,11 +46,18 @@ export function RegisterForm({ next, onTab, onDone }: { next?: string; onTab?: (
         </div>
         <label className="fl"><span className="small muted">Jméno nebo přezdívka</span><input className="gin" name="name" required maxLength={60} autoComplete="given-name" placeholder="např. Ondra" /></label>
         <label className="fl"><span className="small muted">E-mail</span><input className="gin" name="email" type="email" required autoComplete="email" placeholder="jmeno@email.cz" /></label>
-        <label className="fl"><span className="small muted">Heslo (aspoň 8 znaků)</span><input className="gin" name="password" type="password" required minLength={8} autoComplete="new-password" /></label>
+        <label className="fl"><span className="small muted">Heslo</span><PasswordInput name="password" autoComplete="new-password" minLength={8} value={pw} onChange={setPw} /></label>
+        <ul className="pwchk" aria-live="polite">
+          <li className={pc.len ? 'y' : ''}>{pc.len ? '✓' : '○'} aspoň 8 znaků</li>
+          <li className={pc.letter ? 'y' : ''}>{pc.letter ? '✓' : '○'} písmeno</li>
+          <li className={pc.digit ? 'y' : ''}>{pc.digit ? '✓' : '○'} číslice</li>
+        </ul>
+        <label className="fl"><span className="small muted">Heslo znovu</span><PasswordInput name="password2" autoComplete="new-password" value={pw2} onChange={setPw2} /></label>
+        {pw2 && <p className={`small ${pw === pw2 ? 'ok' : 'bad'}`} style={{ margin: 0 }} aria-live="polite">{pw === pw2 ? '✓ Hesla se shodují' : 'Hesla se zatím neshodují'}</p>}
         {role === 'zak' && <label className="fchk"><input type="checkbox" name="under15" /><span>Je mi méně než 15 let (pak bude potřeba souhlas rodiče)</span></label>}
         <label className="fchk"><input type="checkbox" name="news" /><span>Chci dostávat tipy k přípravě na přijímačky.</span></label>
         <label className="fchk"><input type="checkbox" required /><span>Souhlasím s <Link href="/podminky">podmínkami</Link> a <Link href="/soukromi">zásadami ochrany osobních údajů</Link>.</span></label>
-        <button className="btn pri big" style={{ justifyContent: 'center' }} disabled={busy}>{busy ? 'Chvilku…' : 'Vytvořit účet zdarma →'}</button>
+        <button className="btn pri big" style={{ justifyContent: 'center' }} disabled={busy}>{busy ? <><Spinner /> Zakládám účet…</> : 'Vytvořit účet zdarma →'}</button>
         {msg && <p className={`fb ${msg.ok ? 'ok' : 'bad'}`} role="status">{msg.t}</p>}
         <p className="small muted" style={{ margin: 0 }}>Bez platební karty.</p>
       </form>
