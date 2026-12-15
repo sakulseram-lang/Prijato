@@ -11,6 +11,8 @@
 - **Zbývá (fáze 2 zámků):** čeština (`CZ_LESSONS` je v klientském balíčku kvůli denní banky úloh), testy nanečisto a modulové testy (`TESTS` s odpověďmi), banky denního procvičování a generátory mini-testů. Řešení: poslat je ze serveru po kontrole balíčku (API nebo server komponenta), ne importovat do klienta.
 - Dokud tohle není hotové, `PAYWALL=1` zamyká jen matematické lekce, kartičky a mini-test stránky, ne obsah, který je v balíčku stránky.
 
+- **Účet majitele s balíčkem Komplet:** do plateb se přidělí ručně skriptem `supabase/grant-komplet.sql` (SQL Editor, doplnit e-mail). Nepřihlášený návštěvník vidí placené zamčené, přihlášený majitel vše.
+
 ## Extrakce obsahu (`npm run extract`)
 - Výstup je při každém spuštění stejný. Generované sady (`tests-gen.json`, test `m1`) a ručně upravený `marketing.json` se **nepřepisují**; nové sady jen s `--regen-tests`, marketing s `--regen-marketing`.
 - Testy hlídají počty (25 lekcí, 1 035 škol, 2 477 oborů) a že správná odpověď u každé úlohy dostane plné body (`tests/grade-all.test.ts`).
