@@ -7,12 +7,12 @@ export const dynamic = 'force-dynamic';
 
 export default async function Page() {
   const access = await canNeed('cz');
-  if (!access.ok) return (
+  const locked = (
     <LockedArea eyebrow="Denní procvičování z češtiny" title="Každý den 8 příkladů z češtiny"
       lead="Pravopis, větné členy, slovní druhy a další. Algoritmus hlídá, co ti dělá potíže, a vrací ti to, dokud to nebudeš umět."
       facts={[['8', 'příkladů denně']]}
       bullets={{ title: 'Jak to funguje', items: ['každý den nové příklady z různých oblastí češtiny', 'u každé chyby krátké vysvětlení proč', 'co zapomínáš, se vrací dřív', 'vidíš, jak se ti daří'] }}
       subject="cz" loggedIn={access.loggedIn} free={{ href: '/cestina', label: 'Nejdřív zdarma: první lekce češtiny' }} />
   );
-  return <DailyPractice subject="cj" />;
+  return <DailyPractice subject="cj" trial={!access.ok} lockedView={access.ok ? undefined : locked} />;
 }

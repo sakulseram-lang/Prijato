@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { useAccess } from '@/lib/client/access';
 
 const TXT = {
-  ma: { pkg: 'Matematika', free: ['vstupní test s rozborem', 'první lekce z každého modulu', 'zkušební sada příkladů'], paid: ['všechny lekce a mini-testy', 'neomezeně testů nanečisto', 'denní procvičování od algoritmu', 'Můj pokrok se statistikami'] },
-  cz: { pkg: 'Čeština', free: ['první lekce z každého modulu'], paid: ['všechny lekce a mini-testy', 'testy z češtiny', 'denní procvičování', 'Můj pokrok se statistikami'] },
+  ma: { pkg: 'Matematika', free: ['vstupní test s rozborem', 'první lekce z každého modulu', 'prvních 8 příkladů denního procvičování'], paid: ['všechny lekce a mini-testy', 'neomezeně testů nanečisto', 'denní procvičování od algoritmu', 'Můj pokrok se statistikami'] },
+  cz: { pkg: 'Čeština', free: ['první lekce z každého modulu', 'prvních 8 příkladů denního procvičování'], paid: ['všechny lekce a mini-testy', 'testy z češtiny', 'denní procvičování', 'Můj pokrok se statistikami'] },
 } as const;
 
 /** Pruh pro nezaplaceného návštěvníka: co má zdarma, co dostane s balíčkem. Kdo balíček má (nebo zámky nejsou), nevidí nic. */
