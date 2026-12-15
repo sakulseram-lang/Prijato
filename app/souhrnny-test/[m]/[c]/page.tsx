@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
-import { TESTS } from '@/lib/content';
+import { TESTS_FULL as TESTS } from '@/lib/tests-server';
+import { stripAnswers } from '@/lib/engine/grade';
 import { CZ_TEST_KEYS, NAN } from '@/lib/nextTests';
 import { CombinedRunner } from '@/components/CombinedTest';
 import { canNeed } from '@/lib/access';
@@ -8,7 +9,7 @@ import { LockedArea } from '@/components/LockedArea';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Souhrnný test – Přijato' };
 
-const strip = (k: string) => { const t = TESTS[k]; return { ...t, tasks: t.tasks.map(({ exp: _exp, ...r }) => r) }; };
+const strip = (k: string) => stripAnswers(TESTS[k]);
 
 export default async function Page({ params }: { params: Promise<{ m: string; c: string }> }) {
   const { m, c } = await params;

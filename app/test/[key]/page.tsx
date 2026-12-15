@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
-import { TESTS } from '@/lib/content';
+import { TESTS_FULL as TESTS } from '@/lib/tests-server';
+import { stripAnswers } from '@/lib/engine/grade';
 import { testNeed } from '@/lib/access-rules';
 import { canTakeTest } from '@/lib/access';
 import { TestRunner } from '@/components/TestRunner';
@@ -29,7 +30,7 @@ export default async function Page({ params }: { params: Promise<{ key: string }
         subject={cz ? 'cz' : 'ma'} loggedIn={access.loggedIn} free={{ href: '/test/vstup', label: 'Nejdřív zdarma: vstupní test s rozborem' }} />
     );
   }
-  const test = { ...t, tasks: t.tasks.map(({ exp: _exp, ...r }) => r) };
+  const test = stripAnswers(t); // správné odpovědi a postupy do prohlížeče nejdou; hodnotí server
   if (t.key === 'vstup') return <TestFunnel test={test} />; // cíl → účet → start testu
   return <TestRunner test={test} />;
 }

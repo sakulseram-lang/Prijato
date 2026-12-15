@@ -19,3 +19,12 @@ export const CZ_META = meta.cz as Record<string, LessonMeta>;
 export const LESSON_IDS_ALL = Object.keys(LESSON_META);
 
 export const moduleOf = (id: string) => MATH_MODULES.find((m) => m.les.some(([x]) => x === id));
+
+import testMeta from '@/content/data/test-meta.json';
+/** Úloha testu bez zadání a odpovědí: jen to, co klient potřebuje na statistiky a rozbory. */
+export type MetaTask = { id: string; pts: number; type: 'num' | 'expr' | 'txt' | 'xy' | 'self' | 'yn' | 'mc'; topic: string; les: string; tx?: number };
+export type TestMeta = { key: string; num: string | null; name: string; full: string; col: string; min: number; note: string; fixed: boolean; tasks: MetaTask[] };
+export const TEST_META = testMeta as unknown as Record<string, TestMeta>;
+export const NANECISTO_KEYS = Object.keys(TEST_META).filter((k) => k.startsWith('nanecisto-'));
+/** Modul češtiny → klíč jeho testu. */
+export const CZ_MODULE_TEST: Record<string, string> = { '1': 'cj1', '2': 'cj2', '3': 'cj3' };

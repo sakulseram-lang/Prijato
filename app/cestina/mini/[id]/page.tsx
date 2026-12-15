@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { CZ_LESSONS } from '@/lib/content';
+import { CZ_LESSONS } from '@/lib/cz-server';
 import { canViewLesson } from '@/lib/access';
 import { CzMini } from '@/components/CzMini';
 import { LockedLesson } from '@/components/LockedLesson';

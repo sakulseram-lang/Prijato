@@ -6,7 +6,8 @@ import { withSeed } from '@/lib/generators/rng';
 import { checkAnswer, formatNum, parseNum } from '@/lib/engine/answers';
 import { dayNo, streakLength, type PlanItem } from '@/lib/engine/leitner';
 import { dailyPlan8 } from '@/lib/engine/daily';
-import { CZ_IDS, CZ_LESSONS, LESSON_META, lessonName } from '@/lib/content';
+import { CZ_IDS, LESSON_META, lessonName } from '@/lib/content';
+import type { CzTask } from '@/lib/engine/cz-pick';
 import type { Subject } from '@/lib/client/progress';
 import { PREREQ } from '@/lib/engine/daily';
 import { finishDaily, markSeen, recordSkill, saveToday, useProgress } from '@/lib/client/progress';
@@ -21,21 +22,12 @@ export const LESSON_IDS = Object.keys(LESSON_META).sort((a, b) => a.localeCompar
 const days = (n: number) => (n === 1 ? 'den' : n < 5 ? 'dny' : 'dní');
 
 // Jedno zadání v dávce. Generovaná zadání (h) mají úroveň L/S/T, ostatní lekce zatím používají mini-test (t).
-type CzTask = { q: string; o: string[]; c: number; why: string; key: string };
 type Item = PlanItem & { h?: Hotove; t?: MiniTask; z?: CzTask }; // z = úloha z češtiny (výběr z možností)
 
 const rnd = () => Math.random();
-const hash = (t: string) => { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h.toString(36); };
-/** Úloha z banku češtiny: nedávno ukázané se vynechají, možnosti se zamíchají. */
-function makeCzItem(x: PlanItem, seen: ReadonlySet<string>): Item {
-  const bank = CZ_LESSONS[x.id.slice(1)]?.bank ?? [];
-  const fresh = bank.filter((b) => !seen.has(`${x.id}:${hash(b.q)}`));
-  const b = (fresh.length ? fresh : bank)[Math.floor(rnd() * (fresh.length ? fresh : bank).length)];
-  const o = [...b.o]; for (let i = o.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [o[i], o[j]] = [o[j], o[i]]; }
-  return { ...x, z: { q: b.q, o, c: o.indexOf(b.o[b.c]), why: b.why, key: `${x.id}:${hash(b.q)}` } };
-}
+/** Úloha z češtiny dodá server (`/api/denni-cj`); banka úloh v prohlížeči není. */
 function makeItem(x: PlanItem, level: Level, seen: ReadonlySet<string>, avoidId?: string): Item {
-  if (x.id.startsWith('c')) return makeCzItem(x, seen);
+  if (x.id.startsWith('c')) return { ...x }; // úlohu z češtiny doplní server při sestavení dávky
   if (hasDaily(x.id)) { const h = vyber(x.id, level, rnd, seen, avoidId); if (h) return { ...x, h }; }
   const all = withSeed(Math.floor(rnd() * 2 ** 31), MINI[x.id]);
   return { ...x, t: all[Math.floor(rnd() * all.length)] };
@@ -108,10 +100,19 @@ export function DailyPractice({ preview, subject = 'ma' }: { preview?: string; s
       setClosed(batch.done || batch.hist.length >= it.length);
       return;
     }
-    const list = dailyPlan8(ids, p.skills, p.steps, today, undefined, cz ? {} : PREREQ).map((x) => makeItem(x, p.skills[x.id]?.lvl ?? 'L', seen));
-    markSeen(list.flatMap((x) => (x.h ? [x.h.key] : x.z ? [x.z.key] : [])));
-    saveToday({ day: today, items: list, hist: [], done: false }, subject);
-    setItems(list);
+    const plan = dailyPlan8(ids, p.skills, p.steps, today, undefined, cz ? {} : PREREQ);
+    const finish = (list: Item[]) => {
+      markSeen(list.flatMap((x) => (x.h ? [x.h.key] : x.z ? [x.z.key] : [])));
+      saveToday({ day: today, items: list, hist: [], done: false }, subject);
+      setItems(list);
+    };
+    if (!cz) { finish(plan.map((x) => makeItem(x, p.skills[x.id]?.lvl ?? 'L', seen))); return; }
+    // čeština: dnešní úlohy vybere server (po kontrole balíčku); bez odpovědi serveru se dávka nesestaví
+    const seenKeys = [...seen];
+    fetch('/api/denni-cj', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: plan.map((x) => ({ id: x.id, seen: seenKeys.filter((k) => k.startsWith(`${x.id}:`)) })) }) })
+      .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((j: { items: (CzTask | null)[] }) => finish(plan.flatMap((x, k) => (j.items[k] ? [{ ...x, z: j.items[k] } as Item] : []))))
+      .catch(() => { loaded.current = false; setItems([]); });
   }, [mounted, p, preview, today]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!fb && view === null) input.current?.focus(); }, [i, fb, items, view]);
 

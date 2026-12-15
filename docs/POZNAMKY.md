@@ -55,3 +55,9 @@
 - „ničí“ jako přídavné jméno = něčí (je to záporné zájmeno) → vynecháno.
 - „Zůstal jsem zaměřený / zaměřen na práci“ (správnější je asi „zaměřen“) → vynecháno.
 - „sklopit / zklopit oči“ (nevím, zda test Cermatu bere obě podoby) → vynecháno.
+
+## Zámky, fáze 2: odpovědi jen na serveru
+- Do prohlížeče jde jen **metadata** (`content/data/test-meta.json`, `lesson-meta.json`; generují `scripts/gen-test-meta.ts`, `scripts/gen-lesson-meta.ts`). Plné testy a lekce jsou v `lib/tests-server.ts`, `lib/lessons-server.ts`, `lib/cz-server.ts` (`server-only`).
+- Test se odevzdává na `POST /api/test/vyhodnotit` (kontrola přístupu + hodnocení na serveru). Rozbor úloh je `GET /api/test/rozbor?key=…` (jen kdo test smí). Česká denní dávka je `POST /api/denni-cj`.
+- Po úpravě obsahu: `npm run build && npm run check:leaks` (hlídá, že se placený obsah nedostal do `.next/static`). Výjimka záměrně: generátory mini-testů a denního cvičení (`lib/generators`, `lib/daily`) jsou algoritmy v prohlížeči.
+- `server-only` nejde načíst ve vitestu, testy proto čtou data přímo (viz `tests/strip-answers.test.ts`).

@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { answered, gradeTask, type Answers, type TestDef, type TestTask } from '@/lib/engine/grade';
+import { answered, type Answers, type TestDef, type TestTask } from '@/lib/engine/grade';
 import { LESSON_META } from '@/lib/content';
 import { recordTest, saveResult, type TestResult } from '@/lib/client/progress';
 
@@ -25,11 +25,23 @@ export function TestRunner({ test, top, combo }: { test: TestDef; top?: React.Re
   const tm = useRef<Record<string, number>>({});
   const doneRef = useRef(false);
 
-  const submit = () => {
+  const aRef = useRef(a); aRef.current = a; // nejnovější odpovědi i pro časovač (jinak by po vypršení času šly staré)
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const submit = async () => {
     if (doneRef.current) return;
     doneRef.current = true;
-    const rows = T.map((t) => { const g = gradeTask(t, a); return { id: t.id, topic: t.topic, les: t.les, max: t.pts, got: g.got, shown: g.shown, correct: g.correct, sec: tm.current[t.id] ?? 0, ans: g.ans }; });
-    const got = rows.reduce((s, r) => s + r.got, 0);
+    setBusy(true); setErr('');
+    // Hodnotí server: správné odpovědi se do prohlížeče před odevzdáním nikdy neposílají.
+    let res: { rows: TestResult['rows']; got: number; max: number } | null = null;
+    for (let k = 0; k < 3 && !res; k++) {
+      try {
+        const r = await fetch('/api/test/vyhodnotit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: test.key, answers: aRef.current, sec: tm.current }) });
+        if (r.ok) res = await r.json(); else if (r.status === 403 || r.status === 404) break;
+      } catch { /* zkusí se znovu */ }
+    }
+    if (!res) { doneRef.current = false; setBusy(false); setErr('Odevzdání se nepovedlo. Odpovědi máš dál na obrazovce, zkus to znovu.'); return; }
+    const { rows, got } = res;
     const result: TestResult = { got, max, secs: Math.min(test.min * 60, Math.floor((Date.now() - t0.current) / 1000)), at: Date.now(), rows };
     saveResult(test.key, result);
     if (test.fixed) recordTest(rows.filter((r) => LESSON_META[r.les]).map((r) => ({ les: r.les, ok: r.got === r.max }))); // vstupní test a testy nanečisto posouvají denní plán
@@ -37,6 +49,7 @@ export function TestRunner({ test, top, combo }: { test: TestDef; top?: React.Re
     else router.push(`/vysledky/${test.key}`);
   };
 
+  const submitRef = useRef(submit); submitRef.current = submit;
   useEffect(() => {
     if (!started) return;
     t0.current = Date.now();
@@ -45,7 +58,7 @@ export function TestRunner({ test, top, combo }: { test: TestDef; top?: React.Re
       setLeft(l);
       const id = T[curRef.current]?.id;
       if (id) tm.current[id] = (tm.current[id] ?? 0) + 1;
-      if (l <= 0) submit();
+      if (l <= 0) void submitRef.current();
     }, 1000);
     return () => clearInterval(iv);
   }, [started]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -100,8 +113,9 @@ export function TestRunner({ test, top, combo }: { test: TestDef; top?: React.Re
         <span className="pill" style={{ background: 'var(--warnT)', color: 'var(--warn)' }}>Ostrý režim · výsledky až po odevzdání{combo ? ' obou částí' : ''}</span>
         <span style={{ flex: 1 }} />
         <span className="timer" aria-label="Zbývající čas">{mmss(left)}</span>
-        <button className="btn pri" onClick={() => { if (confirm(`Odevzdat test? Vyplněno ${doneCount} z ${countable} úloh.`)) submit(); }}>Odevzdat test</button>
+        <button className="btn pri" disabled={busy} onClick={() => { if (confirm(`Odevzdat test? Vyplněno ${doneCount} z ${countable} úloh.`)) void submit(); }}>{busy ? 'Hodnotím…' : 'Odevzdat test'}</button>
       </div>
+      {err && <p role="alert" style={{ margin: '8px 0 0', color: 'var(--bad)', fontWeight: 600 }}>{err}</p>}
       <div className="lesson">
         <section className="card art">
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}><p className="eyebrow" style={{ margin: 0 }}>Úloha {t.id}</p><span className="small muted">{kind[t.type]} · {String(t.pts).replace('.', ',')} {t.pts === 1 ? 'bod' : t.pts < 1 ? 'bodu' : t.pts < 5 ? 'body' : 'bodů'}</span></div>
@@ -111,7 +125,7 @@ export function TestRunner({ test, top, combo }: { test: TestDef; top?: React.Re
           {field}
           <div className="navrow">
             {i > 0 ? <button className="btn" onClick={() => setI(i - 1)}>← Úloha {T[i - 1].id}</button> : <span />}
-            {i < T.length - 1 ? <button className="btn pri" onClick={() => setI(i + 1)}>Úloha {T[i + 1].id} →</button> : <button className="btn pri" onClick={() => { if (confirm('Odevzdat test?')) submit(); }}>Odevzdat test</button>}
+            {i < T.length - 1 ? <button className="btn pri" onClick={() => setI(i + 1)}>Úloha {T[i + 1].id} →</button> : <button className="btn pri" onClick={() => { if (confirm('Odevzdat test?')) void submit(); }}>Odevzdat test</button>}
           </div>
         </section>
         <aside className="side">

@@ -1,7 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { CZECH_MODULES, CZ_META, LESSON_META, MATH_MODULES, TESTS } from '@/lib/content';
-import { CZ_MODULE_TEST } from '@/content/czech/tests';
+import { CZECH_MODULES, CZ_META, CZ_MODULE_TEST, LESSON_META, MATH_MODULES, TESTS } from '@/lib/content';
 import { setSteps, useProgress } from '@/lib/client/progress';
 import { useAccess } from '@/lib/client/access';
 import { LockBanner } from '@/components/LockBanner';

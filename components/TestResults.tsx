@@ -1,9 +1,8 @@
 'use client';
 // Výsledky testu: port resultsPage z prototypu (hlavička s koláčem, rozbor, seznam pokusů, rozbalovací úlohy).
 import Link from 'next/link';
-import { useState } from 'react';
-import type { TestDef } from '@/lib/engine/grade';
-import { LESSON_META, CZ_LESSONS } from '@/lib/content';
+import { useEffect, useState } from 'react';
+import { LESSON_META, CZ_META, type TestMeta } from '@/lib/content';
 import { rateRow, useProgress } from '@/lib/client/progress';
 import { Donut } from '@/components/SubjectOverview';
 import { TestAnalysis } from '@/components/TestAnalysis';
@@ -13,9 +12,22 @@ const czDate = (at: number) => new Date(at).toLocaleDateString('cs-CZ', { day: '
 const pcol = (p: number) => (p >= 70 ? 'var(--ok)' : p >= 40 ? 'var(--warn)' : 'var(--bad)');
 const bodTxt = (n: number) => (n === 1 ? 'bod' : 'body');
 
-export function TestResults({ test }: { test: TestDef }) {
+type Review = Record<string, { q: string; m?: string; img?: string; exp?: string }>;
+
+export function TestResults({ test }: { test: TestMeta }) {
   const p = useProgress();
   const L = p.results[test.key] ?? [];
+  // Zadání a postupy úloh se dotahují ze serveru až po odevzdání (jen s nárokem na test); v prohlížeči před tím nejsou.
+  const [rev, setRev] = useState<Review | 'chyba' | null>(null);
+  const hasResults = L.length > 0;
+  useEffect(() => {
+    if (!hasResults) return;
+    let on = true;
+    fetch(`/api/test/rozbor?key=${encodeURIComponent(test.key)}`, { cache: 'no-store' }).then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+      .then((j: { tasks: ({ id: string } & Review[string])[] }) => on && setRev(Object.fromEntries(j.tasks.map((t) => [t.id, t]))))
+      .catch(() => on && setRev('chyba'));
+    return () => { on = false; };
+  }, [test.key, hasResults]);
   const [sel, setSel] = useState(0);
   const [all, setAll] = useState(false);
   const isNan = test.fixed || /^(vstup|nanecisto|n\d)/.test(test.key);
@@ -81,9 +93,10 @@ export function TestResults({ test }: { test: TestDef }) {
       {test.fixed && <TestAnalysis testKey={test.key} r={r} />}
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 24 }}>
         <section style={{ flex: '3 1 520px', display: 'flex', flexDirection: 'column', gap: 12, minWidth: 0 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '8px 14px' }}><h2 style={{ margin: 0, fontSize: 24 }}>Rozbor všech úloh</h2><span className="small muted">Klikni na úlohu a rozbalí se celé řešení.</span></div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '8px 14px' }}><h2 style={{ margin: 0, fontSize: 24 }}>Rozbor všech úloh</h2><span className="small muted">{rev === null ? 'Načítám rozbor…' : rev === 'chyba' ? 'Rozbor se nepodařilo načíst, zkus stránku obnovit.' : 'Klikni na úlohu a rozbalí se celé řešení.'}</span></div>
           {r.rows.map((x) => {
-            const t = test.tasks.find((y) => y.id === x.id);
+            const meta = test.tasks.find((y) => y.id === x.id);
+            const t = rev && rev !== 'chyba' ? rev[x.id] : undefined;
             const ok = x.got === x.max;
             return (
               <details key={x.id} className="card" style={{ padding: 0, overflow: 'hidden' }} open={!ok && !test.fixed}>
@@ -98,12 +111,12 @@ export function TestResults({ test }: { test: TestDef }) {
                   {t?.img && <H className="fig2" html={t.img} />}
                   {t?.q && <H style={{ fontSize: 18, fontWeight: 600, lineHeight: 1.5 }} html={t.q} />}{t?.m && <H className="zm math" html={t.m} />}
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px 24px', fontSize: 17 }}><span>Tvoje odpověď: <b style={{ color: ok ? 'var(--ok)' : 'var(--bad)' }}>{x.shown}</b></span><span>Správně: <b style={{ color: 'var(--ok)' }} dangerouslySetInnerHTML={{ __html: x.correct }} /></span></div>
-                  {t?.type === 'self' && (
+                  {meta?.type === 'self' && (
                     <div className="navrow" style={{ justifyContent: 'flex-start', alignItems: 'center' }}><span className="small">Kolik bodů by ti dal Cermat?</span>
                       {Array.from({ length: x.max + 1 }, (_, k) => <button key={k} className={`btn ${x.got === k && x.shown.includes('sebehodnocení') ? 'pri' : ''}`} onClick={() => rateRow(test.key, r.at, x.id, k)}>{k}</button>)}</div>
                   )}
                   {t?.exp ? <div className={`fb ${ok ? 'ok' : 'bad'}`} style={{ gap: 8 }}><b>{ok ? 'Máš to dobře. Takhle se to počítá:' : 'Rozbor krok za krokem:'}</b><H style={{ fontSize: 17 }} html={t.exp} /></div> : <p className="small muted" style={{ margin: 0 }}>U tohoto staršího pokusu se rozbor neuložil.</p>}
-                  {CZ_LESSONS[x.les.slice(1)] && x.les[0] === 'c' && <Link className="btn" style={{ alignSelf: 'flex-start', background: 'var(--blueT)', borderColor: 'transparent', color: 'var(--blueD)', fontWeight: 600 }} href={`/cestina/lekce/${x.les.slice(1)}`}>Zopakovat lekci {x.les.slice(1)} →</Link>}
+                  {CZ_META[x.les.slice(1)] && x.les[0] === 'c' && <Link className="btn" style={{ alignSelf: 'flex-start', background: 'var(--blueT)', borderColor: 'transparent', color: 'var(--blueD)', fontWeight: 600 }} href={`/cestina/lekce/${x.les.slice(1)}`}>Zopakovat lekci {x.les.slice(1)} →</Link>}
                   {LESSON_META[x.les] && <Link className="btn" style={{ alignSelf: 'flex-start', background: 'var(--blueT)', borderColor: 'transparent', color: 'var(--blueD)', fontWeight: 600 }} href={`/lekce/${x.les}`}>Zopakovat lekci {x.les} →</Link>}
                 </div>
               </details>

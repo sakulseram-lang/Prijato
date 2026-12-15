@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { CZ_LESSONS, CZECH_MODULES, TESTS } from '../lib/content';
+import { CZECH_MODULES, TESTS } from '../lib/content';
+import { CZ_LESSONS } from '../content/czech/all';
 import { CZ_TESTS } from '../content/czech/tests';
 import { gradeTask, type Answers } from '../lib/engine/grade';
 
@@ -40,7 +41,7 @@ describe('modulové testy češtiny', () => {
   it('jsou v registru testů a mají očekávaný počet bodů', () => {
     const sum = (k: string) => CZ_TESTS[k].tasks.reduce((a, t) => a + t.pts, 0);
     expect(sum('cj1')).toBe(11); expect(sum('cj2')).toBe(12); expect(sum('cj3')).toBe(11);
-    for (const k of Object.keys(CZ_TESTS)) expect(TESTS[k]).toBe(CZ_TESTS[k]);
+    for (const k of Object.keys(CZ_TESTS)) expect(TESTS[k].tasks.map((t) => t.id)).toEqual(CZ_TESTS[k].tasks.map((t) => t.id));
   });
   it('úlohy odkazují na existující lekce a mají rozbor; id jsou jedinečná', () => {
     for (const t of Object.values(CZ_TESTS)) {
