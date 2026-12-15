@@ -3,6 +3,8 @@ import Link from 'next/link';
 import { TESTS } from '@/lib/content';
 import { NAN, CZ_TEST_KEYS, nextCzKey, nextMathKey } from '@/lib/nextTests';
 import { useProgress, type Progress } from '@/lib/client/progress';
+import { useAccess } from '@/lib/client/access';
+import { LockBanner } from '@/components/LockBanner';
 const MATH = { col: '#6D4AFF', tint: 'light-dark(#ECE8FF,#2A2152)' }, CZ = { col: '#DC2626', tint: 'light-dark(#FDECEC,#3A1616)' };
 const nextNan = (p: Progress) => NAN.find(([k]) => k === nextMathKey(p))!;
 const pc = (a: { got: number; max: number }) => Math.round((a.got / a.max) * 100);
@@ -12,6 +14,8 @@ const Head = ({ m }: { m: boolean }) => <div className="sjhead"><span className=
 
 export function TestsHub() {
   const p = useProgress();
+  const ac = useAccess();
+  const lockedMa = ac.ready && ac.paywall && !ac.ma;
   const vs = p.results.vstup ?? [];
   const A = [['vstup', 'Vstupní test'] as const, ...NAN.map(([k, n]) => [k, n] as const)].flatMap(([k, nm]) => (p.results[k] ?? []).map((a) => ({ ...a, key: k, nm }))).sort((a, b) => a.at - b.at);
   const nx = nextNan(p);
@@ -25,6 +29,7 @@ export function TestsHub() {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><p className="eyebrow" style={{ margin: 0 }}>Testy nanečisto</p><h1 className="h1" style={{ margin: 0, fontSize: 'clamp(34px,5vw,52px)' }}>Testy jako u přijímaček</h1>
         <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 760 }}>Vstupní test, testy nanečisto a souhrnný test z matematiky i češtiny. Přesně podle Cermatu, na čas a s podrobným rozborem.{vs.length ? '' : ' Začni vstupním testem zdarma.'}</p></div>
 
+      <LockBanner subject="ma" />
       {!vs.length && (
         <>
           <section className="card vfree"><div className="vfhead"><span className="vfzd">Zdarma</span><h2>Vstupní test zdarma s podrobným rozborem</h2><p className="vfcer"><span>✓</span>Přesně na styl Cermatu: stejné typy úloh, stavba, bodování i čas jako u přijímaček</p><p className="muted">Za 70 minut zjistíš, jak jsi na tom a jestli bys teď dosáhl na svou školu. Hned po odevzdání dostaneš:</p></div>
@@ -52,7 +57,7 @@ export function TestsHub() {
       <div className="tshead"><h2>Testy nanečisto</h2><span className="muted">Přesně podle Cermatu, na čas a s podrobným rozborem.{vs.length ? ' Tvůj vstupní test najdeš tady.' : ' Po napsání sem přibude i tvůj vstupní test.'}</span></div>
       <div className="sjgrid">
         <section className="card sjcard sjwide" style={sty(MATH)}><Head m />
-          <div className="paidgrid"><div className="paidstart"><div className="paidtx"><span className="pill" style={{ alignSelf: 'flex-start', background: '#E7F7EC', color: '#15803D' }}>✓ Odemčeno</span><b style={{ fontSize: 19 }}>Test nanečisto z matiky</b><span className="muted">Přesně podle Cermatu: stejné typy úloh, obtížnost, bodování i 70 minut. Po odevzdání podrobný rozbor.</span></div>
+          <div className="paidgrid"><div className="paidstart"><div className="paidtx"><span className="pill" style={{ alignSelf: 'flex-start', background: '#E7F7EC', color: '#15803D' }}>{lockedMa ? '🔒 V balíčku' : '✓ Odemčeno'}</span><b style={{ fontSize: 19 }}>Test nanečisto z matiky</b><span className="muted">Přesně podle Cermatu: stejné typy úloh, obtížnost, bodování i 70 minut. Po odevzdání podrobný rozbor.</span></div>
             <Link className="btn pri big sjstart" href={`/test/${nx[0]}`}><span>Začít test nanečisto →</span><small>na řadě: {nx[1]}</small></Link>
             {!vs.length && <Link className="btn" href="/test/vstup">Vstupní test zdarma</Link>}</div>
             <div className="pastbox">

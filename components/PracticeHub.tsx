@@ -5,6 +5,8 @@ import { CZ_IDS, lessonName } from '@/lib/content';
 import { dayNo, streakLength } from '@/lib/engine/leitner';
 import { dailyPlan8 } from '@/lib/engine/daily';
 import { useProgress } from '@/lib/client/progress';
+import { useAccess } from '@/lib/client/access';
+import { LockBanner } from '@/components/LockBanner';
 import { LESSON_IDS } from '@/components/DailyPractice';
 import { useEffect, useState } from 'react';
 
@@ -20,6 +22,8 @@ const dnyw = (n: number) => (n === 1 ? 'den' : n >= 2 && n <= 4 ? 'dny' : 'dní'
 
 export function PracticeHub() {
   const p = useProgress();
+  const ac = useAccess();
+  const lockedMa = ac.ready && ac.paywall && !ac.ma, lockedCz = ac.ready && ac.paywall && !ac.cz;
   const today = dayNo();
   const plan = dailyPlan8(LESSON_IDS, p.skills, p.steps, today);
   const planCj = dailyPlan8(CZ_IDS, p.skills, p.steps, today, undefined, {});
@@ -45,17 +49,26 @@ export function PracticeHub() {
         ) : <div style={{ flex: 1 }}><b>Nastav si cíl</b><span className="small muted">Zadej školy, kam se hlásíš. Po každém testu uvidíš, jestli bys na ně teď dosáhl.</span></div>}
         <span className="btn">{T || sch.length ? 'Upravit' : 'Nastavit →'}</span></Link>
 
+      <LockBanner subject="ma" />
+      {(lockedMa || lockedCz) && (
+        <section className="card dncard" style={{ border: '2px dashed #16A34A', background: 'linear-gradient(135deg,#fff 60%,#16A34A12)' }}>
+          <span className="ticon" style={{ background: '#16A34A', width: 44, height: 44, fontSize: 22 }}>🃏</span>
+          <div className="dninfo"><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 12px' }}><b style={{ fontSize: 20 }}>Zkušební kartičky</b><span className="pill" style={{ background: '#E7F7EC', color: '#15803D' }}>Zdarma</span></div>
+            <span className="muted">12 kartiček z různých modulů. Vyzkoušíš si, jak se s nimi pracuje, a uvidíš, co v balíčku najdeš.</span></div>
+          <Link className="btn pri big" href="/karticky/zkusebni">Vyzkoušet kartičky →</Link>
+        </section>
+      )}
       <section className="card dncard">
         <span className="ticon" style={{ background: '#6D4AFF', width: 44, height: 44, fontSize: 22 }}>🔢</span>
         <div className="dninfo"><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 12px' }}><b style={{ fontSize: 20 }}>Matematika</b><span className="small muted">8 příkladů denně · 🔥 {st} {dnyw(st)} v řadě</span><span className="pill" style={{ ...((doneMa) ? { background: 'var(--okT)', color: 'var(--ok)' } : { background: 'var(--blueT)', color: 'var(--blueD)' }) }}>{(doneMa) ? 'Dnes hotovo ✓' : 'Dnes 8 zadání'}</span></div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}><span className="small">Dnes pro tebe:</span>{Object.entries(counts).map(([w, c]) => <span key={w} className="pill" style={{ background: WHYC[w][0], color: WHYC[w][1] }}>{c}× {w}</span>)}<span className="small muted">{[...new Set(plan.map((x) => lessonName(x.id)))].slice(0, 3).join(' · ')}</span></div></div>
-        <Link className="btn pri big" href="/denni">{(doneMa) ? 'Dnes máš hotovo: zobrazit řešení' : 'Začít dnešní dávku →'}</Link>
+        <Link className="btn pri big" href="/denni">{lockedMa ? '🔒 Co v tom je →' : (doneMa) ? 'Dnes máš hotovo: zobrazit řešení' : 'Začít dnešní dávku →'}</Link>
       </section>
       <section className="card dncard">
         <span className="ticon" style={{ background: '#DC2626', width: 44, height: 44, fontSize: 22 }}>📖</span>
         <div className="dninfo"><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 12px' }}><b style={{ fontSize: 20 }}>Čeština</b><span className="small muted">8 příkladů denně · 🔥 {st} {dnyw(st)} v řadě</span><span className="pill" style={{ ...((doneCj) ? { background: 'var(--okT)', color: 'var(--ok)' } : { background: 'var(--blueT)', color: 'var(--blueD)' }) }}>{(doneCj) ? 'Dnes hotovo ✓' : 'Dnes 8 zadání'}</span></div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}><span className="small">Dnes pro tebe:</span>{Object.entries(countsCj).map(([w, c]) => <span key={w} className="pill" style={{ background: WHYC[w][0], color: WHYC[w][1] }}>{c}× {w}</span>)}<span className="small muted">{[...new Set(planCj.map((x) => lessonName(x.id)))].slice(0, 3).join(' · ')}</span></div></div>
-        <Link className="btn pri big" href="/denni-cj">{(doneCj) ? 'Dnes máš hotovo: zobrazit řešení' : 'Začít dnešní dávku →'}</Link>
+        <Link className="btn pri big" href="/denni-cj">{lockedCz ? '🔒 Co v tom je →' : (doneCj) ? 'Dnes máš hotovo: zobrazit řešení' : 'Začít dnešní dávku →'}</Link>
       </section>
 
       <section className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>

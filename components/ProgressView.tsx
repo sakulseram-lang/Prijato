@@ -22,12 +22,13 @@ const Seg = ({ v, set, items }: { v: string; set: (x: string) => void; items: [s
 const SUBS: [string, string][] = [['ma', '🔢 Matematika'], ['cj', '📖 Čeština'], ['obe', '🧪 Souhrnné testy']];
 const DSUBS: [string, string][] = [['ma', '🔢 Matematika'], ['cj', '📖 Čeština']];
 
-export function ProgressView({ parent = false }: { parent?: boolean }) {
+/** preview: nezaplacený návštěvník vidí ukázková data a nabídku balíčku (statistiky jsou součást balíčku). */
+export function ProgressView({ parent = false, preview = false }: { parent?: boolean; preview?: boolean }) {
   const p = useProgress();
   const [tab, setTab] = useState('testy');
   const [sub, setSub] = useState('ma');
   const [dsub, setDsub] = useState('ma');
-  const [demo, setDemo] = useState(false);
+  const [demo, setDemo] = useState(preview);
   const html = useMemo(() => {
     const SDB = (schoolsData as any).SDB;
     const goalOf = () => ({ target: p.goal.points, schools: p.goal.schools.map((k) => SDB.o[+k]).filter(Boolean).map((o: any) => ({ name: `${SDB.s[o[0]][0]} · ${o[1]}`, body: o[3] })) });
@@ -54,7 +55,16 @@ export function ProgressView({ parent = false }: { parent?: boolean }) {
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><p className="eyebrow" style={{ margin: 0 }}>{parent ? 'Přehled dítěte' : 'Můj pokrok'}</p>
         <h1 className="h1" style={{ margin: 0, fontSize: 'clamp(34px,5vw,52px)' }}>{parent ? 'Jak se dítěti daří' : 'Jak se zlepšuješ'}</h1>
         <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 760 }}>Všechny tvoje statistiky na jednom místě: jak ti rostou body v testech nanečisto, kde se zlepšuješ a kde body padají, jak stíháš čas, kolik chybí do cílové školy, kolik procvičuješ a co už umíš.</p></div>
-      {demo ? <div className="pkdemo">👀 Prohlížíš si <b>ukázková data</b>, takhle to bude vypadat po 13 testech a pár měsících přípravy. <button type="button" className="linkbtn" onClick={() => setDemo(false)}>Zpět na moje data</button></div>
+      {preview && (
+        <section className="card" style={{ padding: 20, display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', border: '2px solid #6D4AFF', background: 'linear-gradient(135deg,#fff 60%,#6D4AFF12)' }}>
+          <div style={{ flex: '1 1 340px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <b className="sg" style={{ fontSize: 20 }}>👀 Takhle bude vypadat tvůj pokrok</b>
+            <span>{demo ? 'Prohlížíš si ukázková data (jako po 13 testech a pár měsících přípravy).' : 'Tohle jsou tvoje data ze vstupního testu.'} S balíčkem uvidíš tohle všechno o sobě: kde ztrácíš body, jak stíháš čas a kolik chybí do cílové školy.</span>
+          </div>
+          <div className="navrow"><Link className="btn pri" href="/cenik">Odemknout statistiky →</Link>{real && <button type="button" className="btn" onClick={() => setDemo(!demo)}>{demo ? 'Moje data' : 'Ukázková data'}</button>}</div>
+        </section>
+      )}
+      {preview ? null : demo ? <div className="pkdemo">👀 Prohlížíš si <b>ukázková data</b>, takhle to bude vypadat po 13 testech a pár měsících přípravy. <button type="button" className="linkbtn" onClick={() => setDemo(false)}>Zpět na moje data</button></div>
         : real ? <p className="small muted" style={{ margin: 0 }}><button type="button" className="linkbtn" onClick={() => setDemo(true)}>Ukázat ukázková data</button></p> : null}
       <Seg v={tab} set={setTab} items={[['testy', '📝 Testy nanečisto'], ['denni', '🔥 Denní procvičování']]} />
       {tab === 'testy' ? <Seg v={sub} set={setSub} items={SUBS} /> : <Seg v={dsub} set={setDsub} items={DSUBS} />}
