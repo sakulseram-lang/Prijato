@@ -14,7 +14,7 @@ export default async function Page() {
       lead="Algoritmus ví, co ti jde a co ne. Dá ti to, co potřebuješ procvičit, a co už umíš, nechá odpočinout. Stačí 15 minut denně."
       facts={[['8', 'příkladů denně'], ['3', 'úrovně obtížnosti']]}
       bullets={{ title: 'Jak to funguje', items: ['příklady se hlídají na opakování: co zapomínáš, se vrací dřív', 'tři správné po sobě = těžší úroveň, dvě špatné po sobě = lehčí', 'každý den nové příklady, stejné se 30 dní neopakují', 'každý den vidíš, co už umíš a co ještě chybí'] }}
-      subject="ma" loggedIn={access.loggedIn} free={{ href: '/test/vstup', label: 'Nejdřív zdarma: vstupní test s rozborem' }} />
+      subject="ma" loggedIn={access.loggedIn} free={{ href: '/test/vstup', label: 'Nejdřív zdarma: vstupní test z matematiky s rozborem' }} />
   );
   return <DailyPractice trial={!access.ok} lockedView={access.ok ? undefined : locked} />;
 }

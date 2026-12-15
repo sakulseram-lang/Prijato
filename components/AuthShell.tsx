@@ -1,7 +1,7 @@
 import Link from 'next/link';
 
 const BEN: [string, string, string][] = [
-  ['📊', 'Vstupní test z matiky', 's podrobným rozborem, časovou statistikou a plánem na míru'],
+  ['📊', 'Vstupní test z matematiky', 's podrobným rozborem, časovou statistikou a plánem na míru'],
   ['📚', 'První lekci z každého modulu', 'výklad, úlohy jako u Cermatu a mini-test s vysvětlením chyb'],
   ['🎯', 'Cílovou školu', 'kolik bodů ti chybí do školy, kterou chceš'],
   ['👨‍👩‍👧', 'Účet pro rodiče', 'propojíte se a rodič vidí výsledky, chyby i čas'],

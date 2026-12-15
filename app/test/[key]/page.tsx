@@ -27,7 +27,7 @@ export default async function Page({ params }: { params: Promise<{ key: string }
         facts={[[String(t.tasks.length), 'úloh'], [String(pts), pts === 1 ? 'bod' : pts < 5 ? 'body' : 'bodů'], [String(t.min), 'minut']]}
         chips={topics.length ? { title: 'Co tenhle test prověří', items: topics } : undefined}
         bullets={{ title: 'Po odevzdání uvidíš', items: ['kolik bodů máš a kolik ti chybí do cílové školy', 'u každé úlohy správné řešení a postup slovy, krok za krokem', 'čas, který ti zabrala každá úloha, a kde ztrácíš minuty', 'které lekce si zopakovat, aby ti body naskočily nejrychleji'] }}
-        subject={cz ? 'cz' : 'ma'} loggedIn={access.loggedIn} free={{ href: '/test/vstup', label: 'Nejdřív zdarma: vstupní test s rozborem' }} />
+        subject={cz ? 'cz' : 'ma'} loggedIn={access.loggedIn} free={{ href: '/test/vstup', label: 'Nejdřív zdarma: vstupní test z matematiky s rozborem' }} />
     );
   }
   const test = stripAnswers(t); // správné odpovědi a postupy do prohlížeče nejdou; hodnotí server

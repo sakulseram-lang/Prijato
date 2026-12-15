@@ -121,7 +121,7 @@ export function AccountPanel({ me, links, invites, plan }: { me: Me; links: Link
       <div className="ugrid">
         <Tile icon="💳" title="Předplatné">
           <div className="ubig">{plan ? PLAN_N[plan.plan] : 'Zdarma'}</div>
-          <span className="muted">{plan ? `${PLAN_T[plan.plan]} Platí do ${fmt(plan.valid_until)}.` : 'Máš vstupní test a první lekci z každého modulu. Testy nanečisto, denní procvičování a všechny lekce odemkne předplatné.'}</span>
+          <span className="muted">{plan ? `${PLAN_T[plan.plan]} Platí do ${fmt(plan.valid_until)}.` : 'Máš vstupní test z matematiky a první lekci z každého modulu. Testy nanečisto, denní procvičování a všechny lekce odemkne předplatné.'}</span>
           <Link className={`btn${plan ? '' : ' pri'}`} href="/cenik">{plan ? 'Změnit balíček' : 'Odemknout vše →'}</Link>
         </Tile>
 

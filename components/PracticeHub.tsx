@@ -6,16 +6,7 @@ import { dayNo, streakLength } from '@/lib/engine/leitner';
 import { dailyPlan8 } from '@/lib/engine/daily';
 import { useProgress } from '@/lib/client/progress';
 import { useAccess } from '@/lib/client/access';
-import { LockBanner } from '@/components/LockBanner';
 import { LESSON_IDS } from '@/components/DailyPractice';
-import { useEffect, useState } from 'react';
-
-type Sdb = { s: [string, string, number, string][]; o: [number, string, number, number, ...number[]][] };
-function useSchoolInfo(keys: string[]) {
-  const [db, setDb] = useState<Sdb | null>(null);
-  useEffect(() => { if (keys.length && !db) import('@/content/data/schools.json').then((m) => setDb((m.default as unknown as { SDB: Sdb }).SDB)); }, [keys.length, db]);
-  return keys.map((k) => { const o = db?.o[+k]; return o && db ? { key: k, name: db.s[o[0]][0], obec: db.s[o[0]][1], obor: o[1], min: o[3] } : { key: k, name: '', obec: '', obor: '', min: 0 }; });
-}
 
 const WHYC: Record<string, [string, string]> = { 'nejde ti': ['var(--badT)', 'var(--bad)'], nové: ['var(--blueT)', 'var(--blueD)'], opakování: ['var(--okT)', 'var(--ok)'] };
 const dnyw = (n: number) => (n === 1 ? 'den' : n >= 2 && n <= 4 ? 'dny' : 'dní');
@@ -33,29 +24,9 @@ export function PracticeHub() {
   const counts: Record<string, number> = {};
   plan.forEach((x) => { counts[x.why] = (counts[x.why] ?? 0) + 1; });
   const st = streakLength(p.streak, today);
-  const g = p.goal, sch = g.schools;
-  const schInfo = useSchoolInfo(sch);
-
-  const T = g.points ?? null;
 
   return (
     <>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><p className="eyebrow" style={{ margin: 0 }}>Procvičování</p><h1 className="h1" style={{ margin: 0, fontSize: 'clamp(34px,5vw,52px)' }}>Denní procvičování</h1>
-        <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 760 }}>Každý den 8 příkladů z matematiky a 8 příkladů z češtiny. Algoritmus nabízí častěji to, co ti nejde, a obtížnost stupňuje od lehkých příkladů po nejtěžší.</p></div>
-
-      <Link className="card gstrip" href="/cil"><span style={{ fontSize: 26 }}>🎯</span>
-        {T || sch.length ? (
-          <div style={{ flex: 1 }}><b>Můj cíl{T ? `: ${T} bodů ze 100` : ''}</b>{sch.length ? <ol className="glist">{schInfo.map((x, i) => <li key={x.key}><span className="gpri gsm">{i + 1}.</span><span style={{ flex: '1 1 200px' }}>{x.name ? `${x.name}, ${x.obec} · ${x.obor}` : 'Načítám školu…'}</span>{x.min ? <span className="small muted">v roce 2026 stačilo {x.min} b</span> : null}</li>)}</ol> : <span className="small muted">Přidej školy, kam se hlásíš.</span>}<span className="small muted">Na které školy by ti to stačilo, uvidíš po každém testu v rozboru.</span></div>
-        ) : <div style={{ flex: 1 }}><b>Nastav si cíl</b><span className="small muted">Zadej školy, kam se hlásíš. Po každém testu uvidíš, jestli bys na ně teď dosáhl.</span></div>}
-        <span className="btn">{T || sch.length ? 'Upravit' : 'Nastavit →'}</span></Link>
-
-      <LockBanner subject="ma" />
-      {(lockedMa || lockedCz) && (
-        <section className="card" style={{ padding: 20, display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', background: 'linear-gradient(135deg,#E7F7EC,#fff 70%)', border: '2px solid #16A34A' }}>
-          <span style={{ fontSize: 34 }}>🎁</span>
-          <div style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: 4 }}><b className="sg" style={{ fontSize: 22 }}>Vyzkoušej zdarma</b><span>V matematice i v češtině máš zdarma prvních 8 příkladů. Po nich ti algoritmus ukáže, co ti nejde, a nabídne ti celé denní procvičování.</span></div>
-        </section>
-      )}
       <section className="card dncard">
         <span className="ticon" style={{ background: '#6D4AFF', width: 44, height: 44, fontSize: 22 }}>🔢</span>
         <div className="dninfo"><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 12px' }}><b style={{ fontSize: 20 }}>Matematika</b><span className="small muted">8 příkladů denně · 🔥 {st} {dnyw(st)} v řadě</span><span className="pill" style={{ ...((doneMa) ? { background: 'var(--okT)', color: 'var(--ok)' } : { background: 'var(--blueT)', color: 'var(--blueD)' }) }}>{(doneMa) ? 'Dnes hotovo ✓' : lockedMa && !p.today ? 'Prvních 8 zdarma' : 'Dnes 8 zadání'}</span></div>
