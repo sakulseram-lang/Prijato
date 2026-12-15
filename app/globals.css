@@ -347,3 +347,4 @@ td{padding:10px 12px;border-bottom:1px solid var(--soft)}
 .zd-links{margin-top:auto}
 .zd-link{display:inline-block;font-weight:800;color:var(--zc);text-decoration:none;padding:10px 0}
 .zd-link:hover{text-decoration:underline}
+.zd-ctas{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.zd-cta2{background:transparent;color:#fff;box-shadow:none;border:2px solid #ffffffb0}.zd-cta2:hover{background:#ffffff1f}
