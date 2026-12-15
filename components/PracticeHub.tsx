@@ -27,6 +27,8 @@ export function PracticeHub() {
 
   return (
     <>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><p className="eyebrow" style={{ margin: 0 }}>Procvičování</p><h1 className="h1" style={{ margin: 0, fontSize: 'clamp(34px,5vw,52px)' }}>Denní procvičování</h1>
+        <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 760 }}>Každý den 8 příkladů z matematiky a 8 z češtiny, vybraných právě pro tebe. Vyber si předmět.</p></div>
       <section className="card dncard">
         <span className="ticon" style={{ background: '#6D4AFF', width: 44, height: 44, fontSize: 22 }}>🔢</span>
         <div className="dninfo"><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 12px' }}><b style={{ fontSize: 20 }}>Matematika</b><span className="small muted">8 příkladů denně · 🔥 {st} {dnyw(st)} v řadě</span><span className="pill" style={{ ...((doneMa) ? { background: 'var(--okT)', color: 'var(--ok)' } : { background: 'var(--blueT)', color: 'var(--blueD)' }) }}>{(doneMa) ? 'Dnes hotovo ✓' : lockedMa && !p.today ? 'Prvních 8 zdarma' : 'Dnes 8 zadání'}</span></div>

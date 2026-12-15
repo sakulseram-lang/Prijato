@@ -28,31 +28,24 @@ export function TestsHub() {
   return (
     <>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><p className="eyebrow" style={{ margin: 0 }}>Testy nanečisto</p><h1 className="h1" style={{ margin: 0, fontSize: 'clamp(34px,5vw,52px)' }}>Testy jako u přijímaček</h1>
-        <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 760 }}>Vstupní test z matematiky, testy nanečisto a souhrnný test. Přesně podle Cermatu, na čas a s podrobným rozborem.{vs.length ? '' : ' Začni vstupním testem z matematiky zdarma.'}</p></div>
+        <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 760 }}>Testy nanečisto z matematiky a češtiny a souhrnný test. Přesně podle Cermatu, na čas a s podrobným rozborem. Výsledky z tvého vstupního testu se zapíšou sem.</p></div>
 
       <GoalStrip />
       <LockBanner subject="ma" />
       {!vs.length && (
-        <>
-          <section className="card vfree"><div className="vfhead"><span className="vfzd">Zdarma</span><h2>Vstupní test z matematiky zdarma s podrobným rozborem</h2><p className="vfcer"><span>✓</span>Přesně na styl Cermatu: stejné typy úloh, stavba, bodování i čas jako u přijímaček</p><p className="muted">Za 70 minut zjistíš, jak jsi na tom a jestli bys teď dosáhl na svou školu. Hned po odevzdání dostaneš:</p></div>
-            <ul className="sjperks"><li><i>🔍</i><span><b>Rozbor každé úlohy</b><small>správné řešení a postup slovy, krok za krokem</small></span></li><li><i>📊</i><span><b>Analýza chyb</b><small>kde přesně ztrácíš body, oblast po oblasti</small></span></li><li><i>⏱️</i><span><b>Časová statistika</b><small>čas u každé úlohy a kde ti utíká víc, než je třeba</small></span></li><li><i>🗓️</i><span><b>Plán na míru</b><small>čím začít, jak pokračovat a co kdy, po týdnech</small></span></li></ul></section>
-          <div className="sjgrid">
-            <section className="card sjcard sjhl" style={sty(MATH)}><Head m />
-              <div className="sjfree"><span className="pill" style={{ alignSelf: 'flex-start', background: '#E7F7EC', color: '#15803D' }}>Zdarma</span><b>Vstupní test z matematiky</b><span className="muted">Úlohy přesně ve stylu Cermatu, ze všech oblastí, které přijdou u přijímaček. Rozbor, časová statistika a plán na míru hned po odevzdání.</span>
-                <Link className="btn pri big" href="/test/vstup">Začít vstupní test z matematiky →</Link></div></section>
-            <section id="vstup-cj" className="card sjcard" style={sty(CZ)}><Head m={false} />
-              <div className="sjfree"><span style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}><span className="pill" style={{ background: '#E7F7EC', color: '#15803D' }}>Zdarma</span><span className="pill" style={{ background: 'var(--card)', color: 'var(--muted)' }}>Připravujeme</span></span><b>Vstupní test z češtiny</b><span className="muted">Pravopis, skladba, porozumění textu i literatura. Úlohy přesně ve stylu Cermatu, stejná kostra jako u přijímaček a stejně podrobný rozbor jako u matiky.</span>
-                <span className="btn big" aria-disabled="true" style={{ alignSelf: 'flex-start', opacity: 0.6, cursor: 'default' }}>Vstupní test z češtiny brzy →</span></div></section>
-          </div>
-        </>
+        <section className="card" style={{ padding: 20, display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', background: 'linear-gradient(135deg,#E7F7EC,#fff 70%)', border: '2px solid #16A34A' }}>
+          <span style={{ fontSize: 30 }}>🎁</span>
+          <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: 2 }}><b className="sg" style={{ fontSize: 20 }}>Začni zdarma vstupním testem</b><span className="muted">Zjistíš, jak jsi na tom, kde ztrácíš body a čas, a dostaneš plán až do přijímaček.</span></div>
+          <Link className="btn pri" href="/#zdarma">Začni zdarma →</Link>
+        </section>
       )}
 
-      <div className="tshead"><h2>Testy nanečisto</h2><span className="muted">Přesně podle Cermatu, na čas a s podrobným rozborem.{vs.length ? ' Tvůj vstupní test najdeš tady.' : ' Po napsání sem přibude i tvůj vstupní test.'}</span></div>
+      <div className="tshead"><h2>Testy nanečisto</h2><span className="muted">Přesně podle Cermatu, na čas a s podrobným rozborem.{vs.length ? ' Tvůj vstupní test najdeš v minulých výsledcích.' : ' Po napsání vstupního testu sem přibude i jeho výsledek.'}</span></div>
       <div className="sjgrid">
         <section className="card sjcard sjwide" style={sty(MATH)}><Head m />
           <div className="paidgrid"><div className="paidstart"><div className="paidtx"><span className="pill" style={{ alignSelf: 'flex-start', background: '#E7F7EC', color: '#15803D' }}>{lockedMa ? '🔒 V balíčku' : '✓ Odemčeno'}</span><b style={{ fontSize: 19 }}>Test nanečisto z matiky</b><span className="muted">Přesně podle Cermatu: stejné typy úloh, obtížnost, bodování i 70 minut. Po odevzdání podrobný rozbor.</span></div>
             <Link className="btn pri big sjstart" href={`/test/${nx[0]}`}><span>Začít test nanečisto →</span><small>na řadě: {nx[1]}</small></Link>
-            {!vs.length && <Link className="btn" href="/test/vstup">Vstupní test z matematiky zdarma</Link>}</div>
+            </div>
             <div className="pastbox">
               {!A.length ? <><div className="pasthead"><b>📊 Minulé výsledky</b></div><p className="muted" style={{ margin: 0 }}>Zatím žádný test. Po prvním testu tu uvidíš body, průměr a každý test si budeš moct kdykoli rozkliknout a projít rozbor úloh.</p></> : (
                 <>
@@ -63,7 +56,7 @@ export function TestsHub() {
                 </>
               )}
             </div></div></section>
-        <section className="card sjcard" style={sty(CZ)}><Head m={false} />
+        <section id="cestina" className="card sjcard" style={sty(CZ)}><Head m={false} />
           <div className="sjlockbox"><b>📖 Testy z češtiny</b><span className="muted">Testy z modulů (20 minut). Celý test nanečisto z češtiny na 60 minut připravujeme.</span>
             <div style={{ display: 'grid', gap: 6, marginTop: 8 }}>{CZ_TEST_KEYS.map((k) => { const r = (p.results[k] ?? [])[0]; return <Link key={k} className="btn" href={`/test/${k}`} style={{ justifyContent: 'space-between' }}><span>{TESTS[k].full}</span><small>{r ? `${pc(r)} %` : 'nepsáno'}</small></Link>; })}</div></div></section>
       </div>

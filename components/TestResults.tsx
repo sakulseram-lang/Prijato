@@ -132,7 +132,7 @@ export function TestResults({ test }: { test: TestMeta }) {
                   <b style={{ whiteSpace: 'nowrap' }}>Pokus {L.length - k}{k === bestI ? ' 🏆' : ''}</b><span className="small muted" style={{ flex: 1, whiteSpace: 'nowrap' }}>{czDate(a.at)}</span><b style={{ color: pcol(pc) }}>{a.got} / {a.max}</b><span className="small muted" style={{ minWidth: 40, textAlign: 'right' }}>{pc} %</span>
                 </button>); })}
           </div>
-          {test.key === 'vstup' && <div className="card" style={{ padding: 20, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', background: 'light-dark(#FDECEC,#3A1616)' }}><span style={{ fontSize: 28 }}>📖</span><div style={{ flex: '1 1 260px', display: 'flex', flexDirection: 'column', gap: 2 }}><b>Matematiku máš za sebou</b><span className="small muted">Zkus i vstupní test z češtiny, ať víš, jak jsi na tom ve všem.</span></div><Link className="btn pri" href="/testy#vstup-cj">Pokračovat vstupním testem z češtiny →</Link></div>}
+          {test.key === 'vstup' && <div className="card" style={{ padding: 20, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', background: 'light-dark(#FDECEC,#3A1616)' }}><span style={{ fontSize: 28 }}>📖</span><div style={{ flex: '1 1 260px', display: 'flex', flexDirection: 'column', gap: 2 }}><b>Matematiku máš za sebou</b><span className="small muted">Zkus i vstupní test z češtiny, ať víš, jak jsi na tom ve všem.</span></div><Link className="btn pri" href="/testy#cestina">Pokračovat vstupním testem z češtiny →</Link></div>}
           <button type="button" className="btn" onClick={() => setAll(true)}>Všechny pokusy a průměr</button>{newBtn}{back}
         </aside>
       </div>
