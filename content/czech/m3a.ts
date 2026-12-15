@@ -35,8 +35,6 @@ export const M3A: CzLesson[] = [
           '<i>Prší.</i> <i>Sněží.</i> <i>Je zima.</i> <i>Bylo mi smutno.</i> <i>Zdá se mi, že…</i>',
           'Sloveso je vždy ve <b>3. osobě jednotného čísla</b>, ale nemáš na koho se zeptat kdo?',
         ]),
-        trap('<b>Zapomnětlivost a roztržitost způsobily velké potíže.</b> Podmět je <b>několikanásobný</b>: <i>zapomnětlivost a roztržitost</i>. Sloveso je v množném čísle. Nehledej podmět jen jako jedno slovo.'),
-        trap('<b>Myslí mu bloudilo slovo.</b> Slovo <b>myslí</b> je 7. pád od <i>mysl</i> a <b>není</b> podmět ani přísudek. Podmět je <b>slovo</b>, přísudek <b>bloudilo</b>.'),
       ], [
         ex('druh podmětu', 'Jaký je podmět ve větě „Zítra odjedeme na hory“?', [['Je ve větě slovo „my“?', 'Ne, poznáme ho z koncovky -me.'], ['Je podmět vyjádřený?', 'Ne.']], 'nevyjádřený (my)'),
         ex('druh podmětu', 'Jaký je podmět ve větě „Anna a Petr přišli včas“?', [['Kolik podmětů?', 'Dva: Anna a Petr.']], 'několikanásobný'),
@@ -59,16 +57,12 @@ export const M3A: CzLesson[] = [
         ex('druh přísudku', 'Najdi přísudek: „Musím ještě napsat úkol.“', [['Sloveso v určitém tvaru: musím.', 'Spolu s infinitivem napsat tvoří složený přísudek.']], 'musím napsat'),
         ex('druh přísudku', 'Najdi přísudek: „Naše město je malé a staré.“', [['Co se říká o městě?', 'je malé a staré']], 'je malé a staré (jmenný se sponou)'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: základní skladební dvojice', [
-        traps('Pozor, chyták (podmět a přísudek)', [
-          ['Podmět není na začátku', '<i>Za oknem zpíval kos.</i> Podmět je <b>kos</b>, ne <i>za oknem</i>. Začni slovesem a zeptej se kdo? co?.'],
-          ['Nevyjádřený podmět', 'Cermat po tobě chce vypsat i podmět, který ve větě <b>není</b>: <i>Šli jsme domů.</i> → podmět <b>my</b>. Piš ho do závorky: (my).'],
-          ['Několikanásobný podmět', 'Piš všechny části: <b>zapomnětlivost a roztržitost</b>. Neopomeň druhý podmět.'],
-          ['Složený přísudek', 'Piš všechna slova: <b>chci jít</b>, <b>začal číst</b>, <b>musí odejít</b>. Ne jen jedno.'],
-          ['Slovesný tvar složený', '<b>byl bych přišel</b>, <b>budu číst</b>, <b>byla postavena</b>: vždy celý tvar.'],
-          ['Jmenný přísudek', '<b>je věrný</b>, <b>stal se lékařem</b>: sloveso <i>být</i> + jméno. Piš obě části.'],
-          ['Podstatné jméno ve 7. pádě', '<i>Myslí mu bloudilo slovo.</i> Myslí není přísudek.'],
-          ['Oslovení', '<i>Petře, pojď sem!</i> Petře není podmět. Podmět je nevyjádřený (ty).'],
+      step('Na co si dát pozor', 'Na co si dát pozor: základní skladební dvojice', [
+        traps('Pozor, tady se často chybuje', [
+          ['podmět není na začátku', '<i>Za oknem zpíval kos.</i> Podmět je <b>kos</b>. Najdi nejdřív sloveso a zeptej se <b>kdo? co?</b>'],
+          ['nevyjádřený podmět', '<i>Šli jsme domů.</i> Slovo „my“ ve větě není, ale poznáš ho podle slovesa <b>jsme</b>.'],
+          ['několikanásobný podmět', '<i>Zapomnětlivost a roztržitost způsobily potíže.</i> Podmět jsou obě slova.'],
+          ['složený přísudek', '<b>Chci jít</b>, <b>budu číst</b>: do přísudku patří všechna slovesa.'],
         ]),
       ], []),
     ],
@@ -125,7 +119,6 @@ export const M3A: CzLesson[] = [
           '<i>Karel IV., <b>český král</b>, založil univerzitu.</i> (podstatné jméno, vymezuje podstatné jméno, ohraničeno čárkami)',
           '<i>Praha, <b>hlavní město</b>, leží na Vltavě.</i>',
         ]),
-        trap('<b>Starý dřevěný dům</b>: přívlastky jsou <b>postupně rozvíjející</b> (starý rozvíjí dřevěný dům), proto <b>bez čárky</b>. <b>Starý, dřevěný, zchátralý dům</b> jsou přívlastky <b>několikanásobné</b>, proto jsou čárky.'),
       ], [
         ex('přívlastek', 'Najdi přívlastek: „Dům na kopci je starý.“', [['Který dům?', '<b>na kopci</b> (neshodný)']], 'na kopci (neshodný přívlastek)'),
       ]),
@@ -144,21 +137,15 @@ export const M3A: CzLesson[] = [
         sub('Doplněk'),
         p('<b>Doplněk</b> se vztahuje zároveň k <b>přísudku</b> i ke jménu (podmětu nebo předmětu): <i>Přišel <b>unavený</b>.</i> (Přišel jak? A jaký byl?) <i>Viděl ji <b>spokojenou</b>.</i> Obvykle má podobu přídavného jména.'),
         trap('<b>Příslovečné určení × předmět:</b> <i>Bojí se <b>tmy</b></i> (koho? čeho? → předmět), ale <i>Zůstal <b>doma</b></i> (kde? → příslovečné určení místa). Zeptej se pádovou otázkou i otázkou kde? kdy? jak?.'),
-        trap('<b>Velmi, hodně, málo, příliš</b> jsou příslovečná určení <b>míry</b>. <b>Dnes, včera, brzy</b> jsou příslovečná určení času. <b>Tady, tam, nahoře</b> místa. Cermat se v testu ptal: <i>vypiš příslovečné určení místa</i> – pozor, ať ho nezaměníš za času.'),
       ], [
         ex('příslovečné určení', 'Urči druh: „Kvůli dešti jsme zůstali doma.“ (kvůli dešti)', [['Proč jsme zůstali?', 'Kvůli dešti = příčina.']], 'příslovečné určení příčiny'),
         ex('doplněk', 'Najdi doplněk: „Přišel domů unavený.“', [['Přišel jaký?', '<b>unavený</b>']], 'unavený'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: rozvíjející větné členy', [
-        traps('Pozor, chyták (větné členy)', [
-          ['Předmět × příslovečné určení', 'Předmět = pádová otázka (koho? čeho? komu?), příslovečné určení = kde? kdy? jak? proč?.'],
-          ['Příslovečné určení místa × času', '<i>Za týden odjedeme.</i> (času), <i>Za domem stojí strom.</i> (místa). Stejná předložka, jiný význam.'],
-          ['Přívlastek × příslovečné určení', '<i>Dům u řeky</i> (přívlastek, jaký dům?) × <i>Bydlí u řeky</i> (příslovečné určení, kde bydlí?).'],
-          ['Shodný × neshodný přívlastek', '<b>Červené</b> auto = shodný. <b>Auto bratra</b> = neshodný (v jiném pádě). <b>Petrova sestra</b> je shodný (Petrova).'],
-          ['Postupně rozvíjející přívlastek', '<i>Starý dřevěný dům</i> (bez čárky) × <i>starý, dřevěný dům</i> (několikanásobný, s čárkou).'],
-          ['Přístavek', 'Podstatné jméno, které se vztahuje k jinému jménu a stojí mezi čárkami: <i>Brno, město pod Špilberkem, má univerzitu.</i>'],
-          ['Doplněk', 'Vztahuje se k přísudku <b>a</b> ke jménu: <i>Přišel unavený.</i> Nezaměň s přívlastkem.'],
-          ['Vypiš příslovečná určení', 'Najdi je ve větě <b>všechna</b> a nezapomeň na krátká slova (<i>dnes, velmi, tam</i>).'],
+      step('Na co si dát pozor', 'Na co si dát pozor: rozvíjející větné členy', [
+        traps('Pozor, tady se často chybuje', [
+          ['předmět × příslovečné určení', 'Předmět má pádovou otázku (koho? čeho? komu?). Příslovečné určení se ptá <b>kde? kdy? jak? proč?</b>'],
+          ['místo × čas', '<i>Za domem stojí strom.</i> (kde?) × <i>Za týden odjedeme.</i> (kdy?). Stejné „za“, jiný význam.'],
+          ['přívlastek × příslovečné určení', '<i>Dům u řeky</i> (jaký dům?) × <i>Bydlí u řeky</i> (kde bydlí?).'],
         ]),
       ], []),
     ],
@@ -216,7 +203,6 @@ export const M3A: CzLesson[] = [
           '<b>vedlejší věta</b> stojí s hlavní větou: že přijdeš.',
           '<i>Vím, že přijdeš.</i> → hlavní věta (Vím) + vedlejší věta (že přijdeš)',
         ]),
-        trap('<b>Jak</b> bývá spojka (<i>Vím, jak to funguje</i>) i příslovce (<i>Jak se máš?</i>). <b>Když</b> bývá časová (<i>Když přišel, šla jsem pryč</i>) i podmínková (<i>Když se učíš, uspěješ</i>). <b>Aby</b> je účelové (<i>Přišel, aby pomohl</i>), ale i podmětové a předmětové (<i>Chci, aby ses vrátil</i>).'),
       ], [
         ex('spojovací výraz', 'Najdi spojku: „Vím, že přijdeš.“', [['Která slova spojují dvě věty?', '<b>že</b>']], 'že'),
       ]),
@@ -227,18 +213,13 @@ export const M3A: CzLesson[] = [
           '<i>Přišel jsem, <b>abych pomohl</b>.</i> = <i>Přišel jsem <b>pomoci</b>.</i> → účelová',
           '<i>Kniha, <b>kterou jsem četl</b>, byla dlouhá.</i> = <i><b>Přečtená</b> kniha byla dlouhá.</i> → přívlastková',
         ]),
-        trap('<b>Vložená věta</b> stojí uvnitř jiné věty a je <b>ohraničena dvěma čárkami</b>: <i>Soused, který bydlí vedle, nám pomohl.</i> Hlavní věta je rozdělena: <i>Soused nám pomohl.</i>'),
       ], []),
-      step('Chytáky z Cermatu', 'Chytáky z testů: věta jednoduchá a souvětí', [
-        traps('Pozor, chyták (souvětí)', [
-          ['Infinitiv', 'Infinitiv není určité sloveso: <i>Musí odejít.</i> = jedna věta.'],
-          ['Složený tvar', '<b>budu číst</b>, <b>byl bych přišel</b>, <b>je napsán</b> jsou vždy jedno sloveso.'],
-          ['Slovo „být“', '<b>Je zima</b> a <b>byl kapitán</b>: sloveso být se počítá jako přísudek.'],
-          ['Počet vět', 'Spočítej přísudky, ne čárky: <i>Přišel jsem domů a ulehl</i> = dvě věty bez čárky.'],
-          ['Vložená věta', 'Najdi obě čárky: <i>Muž, který stál u dveří, odešel.</i>'],
-          ['Souvětí ve vložené větě', 'Vedlejší věta může mít další vedlejší větu: <i>Řekl, že přijde, až skončí práci.</i>'],
-          ['Souvětí × věta jednoduchá s několikanásobným členem', '<i>Anna a Petr přišli.</i> = jedna věta (jeden přísudek).'],
-          ['Spojovací výraz', 'Zkus větu rozdělit na dvě a podívat se, co ji spojovalo: že, když, ale, který…'],
+      step('Na co si dát pozor', 'Na co si dát pozor: věta jednoduchá a souvětí', [
+        traps('Pozor, tady se často chybuje', [
+          ['spočítej přísudky', 'Tolik sloves, tolik vět. <i>Přišel jsem domů a ulehl.</i> jsou dvě věty.'],
+          ['složený tvar je jedno sloveso', '<b>Budu číst</b>, <b>chci jít</b> jsou jeden přísudek, tedy jedna věta.'],
+          ['vložená věta', 'Stojí uvnitř jiné věty mezi dvěma čárkami: <i>Muž, který stál u dveří, odešel.</i>'],
+          ['Anna a Petr přišli', 'Jeden přísudek, tedy věta jednoduchá, i když je podmět dvojitý.'],
         ]),
       ], []),
     ],

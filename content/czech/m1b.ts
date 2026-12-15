@@ -38,7 +38,6 @@ export const M1B: CzLesson[] = [
           '<b>zpestřit</b> × „spestřit“, <b>zpáteční</b> × „spáteční“',
           '<b>zpovídat</b> (od zpověď) × „spovídat“ neexistuje',
         ]),
-        trap('<b>Spovědní tajemství</b> je chyba. Správně je <b>zpovědní tajemství</b>, protože slovo <b>zpověď</b> začíná na z- (stejně jako <b>zpovídat, zpovědnice, zpověď</b>). V testu to stálo mezi větami, které vypadaly správně.'),
         trap('<b>Zhlédl</b> jsem nový film, ale <b>shlédl</b> jsem z věže na město. Film vidíš celý (z-), z věže se díváš dolů (s-). Totéž platí pro <b>zhlédnutí</b> × <b>shlédnutí</b>.'),
       ], [
         ex('s-, nebo z-', 'Vyber: <i>Po _hlédnutí nového filmu zavládlo v sále _klamání.</i>', [['Co děláš s filmem?', 'Vidíš ho celý → <b>zhlédnutí</b>.'], ['Slovo „klamání“ je výsledek, změna stavu.', '<b>zklamání</b> (od zklamat).']], 'zhlédnutí, zklamání'),
@@ -55,18 +54,12 @@ export const M1B: CzLesson[] = [
       ], [
         ex('s-, nebo z-', 'Doplň s/z: <i>Úřad _poplatnil parkování. Autor _filmoval román.</i>', [['Od čeho je slovo odvozené?', L('poplatek → <b>z</b>poplatnil', 'film → <b>z</b>filmoval')]], 'zpoplatnil, zfilmoval'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: s-/z-', [
-        traps('Pozor, chyták (s-/z-)', [
-          ['zpestřit, zpáteční (cesta), zprostit, zproštěn viny', 'Všechna začínají na <b>z-</b>. V testu stála vedle tvarů „spestřit“, „spáteční“, „sproštěn“.'],
-          ['zpovědní tajemství, zpověď, zpovídat', 'Začíná na <b>z-</b>. Tvar „spovědní“ je chyba. Zpovídat viníky, ne „spovídat“.'],
-          ['sjednat schůzku × zjednat nápravu', 'Schůzku se sjednává (dohodnout), náprava se zjednává (způsobit).'],
-          ['splatit dluh', 'Dluh se <b>s</b>platí. „Zplatit“ nepoužíváme.'],
-          ['sbírka × „zbírka“', 'Sbírka je od sbírat, píšeme <b>s-</b>.'],
-          ['shořet (divadlo shořelo)', 'Dokonání děje → <b>s-</b>: shořet, sníst, svařit.'],
-          ['sklidit úrodu × zklidnit se', 'Dvě různá slova: sklidit = sebrat, zklidnit se = stát se klidným.'],
-          ['zklamání, zfilmován, zpřetrhaný', 'Všechna jsou správně s <b>z-</b>. Jsou to slova od zklamat, film, přetrhat.'],
-          ['vzájemně, vzdělaný, vzácný', 'Předpona <b>vz-</b> vždy s vz-. „Vzájemě“ je chyba v dvojím n (viz lekce 1.5).'],
-          ['ztěžovat × stěžovat si', 'Kolegové <b>si stěžují</b> na výplatu (naříkají), práce se <b>ztěžuje</b> (je těžší).'],
+      step('Na co si dát pozor', 'Na co si dát pozor: s-/z-', [
+        traps('Pozor, tady se často chybuje', [
+          ['zpestřit, zpoplatnit, zpovídat', 'Začínají na <b>z-</b>. Slovo „spestřit“ neexistuje.'],
+          ['sjednat schůzku × zjednat nápravu', 'Schůzku <b>s</b>jednáš (dohodneš), nápravu <b>z</b>jednáš (zařídíš).'],
+          ['splatit dluh', 'Dluh se <b>s</b>platí.'],
+          ['vzájemně, vzdělaný, vzácný', 'Tady je vždy předpona <b>vz-</b>.'],
         ]),
       ], []),
     ],
@@ -109,7 +102,6 @@ export const M1B: CzLesson[] = [
         mem(L('1. Dosaď <b>tebe</b> (4. pád): vidí <b>tebe</b> → vidí <b>mě</b>.', '2. Dosaď <b>tobě</b> (3. pád): řekl <b>tobě</b> → řekl <b>mně</b>.', '3. <b>mě</b> = 2./4. pád, <b>mně</b> = 3./6. pád.')),
         sub('Slova s mě/mně'),
         box('Ve slovech', ['<b>mě</b> (bez n): měnit, měsíc, město, směr, směšný, změna, výměna, měkký', '<b>mně</b>: mnoho, mnohý, mnich', '<b>mně</b> v rodině slov „pomnět“: <b>zapomněl, připomněl, vzpomněl, pomněnka, zapomnětlivost</b>']),
-        trap('Po <b>zapomenout, připomenout, vzpomenout</b> je v minulém čase <b>mně</b>: <b>zapomněl, připomněl, vzpomněl</b>. Také <b>pomněnka</b> (květina) a <b>zapomnětlivost</b>. Tvary „zapomněl“ bez mně nebo „poměnka“ jsou chyby.'),
       ], [
         ex('mě, mně', 'Doplň: <i>Soused ____ poprosil o pomoc. ____ se to nelíbí.</i> (mě, mně)', [['Dosaď „tebe“ / „tobě“.', L('Soused poprosil <b>tebe</b> → <b>mě</b>', 'Tobě se to nelíbí → <b>mně</b>')]], 'mě, mně'),
       ]),
@@ -126,7 +118,6 @@ export const M1B: CzLesson[] = [
           '<b>vje:</b> vjet, vjezd, vjem (v + jet, v + jem)',
         ]),
         mem(L('1. Když je <b>předpona (ob-, s-, na-, v-) + slovo začínající na j</b>, píšeme <b>je</b> (ob + jet = <b>objet</b>).', '2. Když je to <b>jedno kořenové slovo</b> (oběd, běžet, pět), píšeme <b>ě</b>.', '3. <b>Napětí</b> × <b>napjatý</b>: podstatné jméno a přídavné jméno se píšou jinak.')),
-        trap('<b>Objetí</b> × <b>obětí</b>. <b>Její láskyplné objetí mě dojalo</b> (objetí = od <i>obejmout</i>, bje, pád: mě). <b>Obětí</b> je 2. pád množného čísla od <b>oběť</b> (mnoho obětí). Chyba bývá v obou slovech najednou: „obětí mně“.'),
       ], [
         ex('bě/bje', 'Doplň: <i>Za rodinu přinesl veliké ob_ti.</i> (oběť)', [['Je to předpona + j, nebo kořen?', 'Je to podstatné jméno <b>oběť</b>, kořen ob-ět → <b>ě</b>.']], 'oběti'),
         ex('pě/pje', 'Doplň: <i>Hrozilo velké nap_tí.</i>', [['Je to podstatné jméno od <b>napnout</b>.', 'Podstatné jméno má <b>ě</b>: napětí. Přídavné jméno má <b>je</b>: napjatý.']], 'napětí'),
@@ -146,8 +137,6 @@ export const M1B: CzLesson[] = [
           '<b>zeleň</b> → <b>zelený</b>, <b>kůže</b> → <b>kožený</b>, <b>měď</b> → <b>měděný</b>',
         ]),
         mem(L('1. Slovo končí na <b>-ěný</b> (dřevěný, hliněný, vlněný) → <b>jedno n</b>.', '2. Kmen končí na <b>n</b> + přípona -ný/-ní → <b>dvě n</b> (kamenný, denní).', '3. U příslovce: <b>-ně</b> (zřejmě = zřejmý, náramně = náramný, nesmírně, tradičně).')),
-        trap('<b>Hliněné</b> domky (jedno n), ne „hliněnné“. <b>Slaměných</b> chýších (jedno n), ne „slaměnných“. <b>Dřevěný</b> dům (jedno n). Ale <b>kamenný</b> most, <b>prkenné</b> stěny, <b>kolenní</b> kloub. Rozdíl je v tom, jestli má slovo <b>ě</b> před koncovkou.'),
-        trap('Další chytáky: <b>zaměstnání</b> (jedno n), <b>zaměstnanec</b>; <b>zřejmě</b> (ne „zřejmně“); <b>vzájemně</b> (ne „vzájemě“); <b>náramně</b> (ne „náramě“); <b>dostatečný</b>; <b>dostačující</b>; <b>poměrně</b>; <b>tradičně</b> (ne „tradičě“).'),
       ], [
         ex('dvojí n', 'Doplň n: <i>Postavili jsme kamen_ý most.</i>', [['Jaký je základ slova?', 'Slovo <b>kámen</b>, kmen končí na n.'], ['Kmen na n + přípona -ný.', 'Píšeme dvě n: <b>kamenný</b>.']], 'kamenný'),
         ex('dvojí n', 'Doplň: <i>Hliněn_é domky stály na okraji vsi.</i>', [['Je před koncovkou ě?', 'Ano, je to <b>-ěný</b> → <b>jedno n</b>: hliněné.']], 'hliněné'),
@@ -165,22 +154,15 @@ export const M1B: CzLesson[] = [
           '<b>dy, ty, ny</b> se čtou tvrdě: dýně, týden, nyní',
         ]),
         trap('<b>Nevím</b> (od vědět) a <b>nevidím</b> (od vidět) se píšou s <b>í</b>. Tvar „nevim“ je chyba.'),
-        trap('Další slova z testů, u kterých je potřeba znát správný tvar: <b>zdraví</b> (podstatné jméno končící na -í), <b>stěží</b>, <b>zapomněl</b>, <b>byly</b> (u ženského nebo střed. rodu), <b>kapli</b> (kaple → v kapli), <b>rakvi</b> (v rakvi), <b>objevitelé</b> (mužský životný, 1. pád množný: -é, ne -i), <b>detailů</b>, <b>zaměstnání</b>.'),
       ], [
         ex('ú, ů', 'Doplň ú nebo ů: <i>Z_častnil se soutěže. V kuchyni stál d_m z betonu.</i>', [['Je to začátek slova, nebo uvnitř?', L('<b>zúčastnil</b>: po předponě z- je <b>ú</b> (od <i>účast</i>)', '<b>dům</b>: uvnitř slova je <b>ů</b>')]], 'zúčastnil, dům'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: skupiny hlásek', [
-        traps('Pozor, chyták (hlásky)', [
-          ['Zapomnětlivost, zapomněl', 'Obojí s <b>mně</b>. „Zapomětlivost“ je chyba.'],
-          ['objetí × obětí', '<b>Objetí</b> je od obejmout. Obětí je od oběť. A pozor na <b>mě/mně</b> za ním.'],
-          ['napětí, vypětí × napjatý, vypjatý, spjatý', 'Podstatná jména mají <b>ě</b>, přídavná jména <b>je</b>. Napjetí je chyba.'],
-          ['kamenný × dřevěný, slaměný, hliněný, vlněný', 'Dvě n jen u kmene na n. S -ěný je jedno n. „Slaměnný“ a „hliněnné“ jsou chyby.'],
-          ['slunný, kolenní, denní', 'Kmen končí na n: slunný (slunce), kolenní (koleno), denní (den).'],
-          ['vzájemně, zřejmě, náramně, poměrně, tradičně', 'Příslovce od přídavných jmen (vzájemný, zřejmý) končí <b>-ně / -mě</b>. Cermat zkouší tvary „vzájemě, zřejmně, náramě“.'],
-          ['zaměstnání, zaměstnanec', 'Jedno n (od zaměstnat).'],
-          ['kapli, rakvi, objevitelé, detailů', '6. pád od <b>kaple</b> je <b>v kapli</b>, od <b>rakev</b> je <b>v rakvi</b>. <b>Objevitelé</b> je mužský životný (1. pád množný), píšeme <b>-é</b>. <b>Detail</b> → detailů.'],
-          ['zúčastnil', 'Po předponě z- je <b>ú</b> (ne ů).'],
-          ['pomněnky', 'Poměnky je chyba. Správně <b>pomněnka, pomněnkově modré</b>.'],
+      step('Na co si dát pozor', 'Na co si dát pozor: skupiny hlásek', [
+        traps('Pozor, tady se často chybuje', [
+          ['zapomněl, vzpomněl, pomněnka', 'Všude je <b>mně</b>.'],
+          ['objetí × obětí', '<b>Objetí</b> je od <i>obejmout</i> (bje). <b>Obětí</b> je od <i>oběť</i> (bě).'],
+          ['dřevěný, hliněný × kamenný', 'Před koncovkou <b>ě</b> je jedno <b>n</b> (dřevěný). Dvě <b>n</b> mají slova jako kamenný nebo denní.'],
+          ['v kapli, v rakvi', '6. pád od <b>kaple</b> je <b>v kapli</b>, od <b>rakev</b> je <b>v rakvi</b>.'],
         ]),
       ], []),
     ],
@@ -203,7 +185,7 @@ export const M1B: CzLesson[] = [
       card('Kamenný, dřevěný: jedno, nebo dvě n?', 'kamenný (dvě n), dřevěný (jedno n)', 'Kmen končí na n = dvě n. Přípona -ěný = jedno n.'),
       card('Slaměný, hliněný, vlněný: kolik n?', 'Jedno n', 'Přípona -ěný. „Slaměnný“ je chyba.'),
       card('Slunný, denní, kolenní: kolik n?', 'Dvě n', 'Kmen končí na n: slunce, den, koleno.'),
-      card('Příslovce od zřejmý, vzájemný, náramný', 'zřejmě, vzájemně, náramně', 'Cermat zkouší chyby „zřejmně, vzájemě, náramě“.'),
+      card('Příslovce od zřejmý, vzájemný, náramný', 'zřejmě, vzájemně, náramně', 'Končí na -ě po m (zřejmě) a na -ně po n (vzájemně).'),
       card('Zúčastnil, nebo zůčastnil?', 'zúčastnil', 'Po předponě je ú.'),
       card('Kaple, rakev: 6. pád', 'v kapli, v rakvi', 'Objevitelé (1. pád mn. č.), detailů.'),
     ],
@@ -229,8 +211,6 @@ export const M1B: CzLesson[] = [
           'obecná slova: občanský průkaz, ulice, hrad, divadlo, náměstí',
           'směry a světové strany: jih, sever, jižní Čechy (oblast na jihu, ne oficiální název)',
         ]),
-        trap('<b>Vánoční</b> trhy, <b>velikonoční</b> pondělí: přídavná jména píšeme malým písmenem. Svátek samotný píšeme velkým: <b>Vánoce</b>, <b>Velikonoce</b>.'),
-        trap('<b>Česká republika</b> píšeme velké jen první slovo a vlastní jméno. Tvary „Česká Republika“ a „České Republiky“ jsou chyby. Podobně <b>Evropská unie</b>, <b>Spojené státy americké</b>, <b>Velká Británie</b>. A také <b>občanský průkaz</b> (malé o).'),
       ], [
         ex('velká písmena', 'Vyber správně: <i>Pojedeme na výlet do (jižních / Jižních) Čech.</i>', [['Je „jižní“ součást úředního názvu, nebo jen směr?', 'Jde o oblast na jihu Čech, tedy o směr. Píšeme <b>malé j</b>.']], 'jižních Čech'),
       ]),
@@ -248,8 +228,6 @@ export const M1B: CzLesson[] = [
           '<b>tak trochu, ani trochu, ve skutečnosti, za účelem</b>',
         ]),
         mem(L('1. <b>nakonec</b> (nakonec to dobře dopadlo) × <b>na konec</b> (jdi až na konec).', '2. <b>včas</b> přijít (ne „v čas“).', '3. <b>přitom</b> (zároveň) × <b>při tom</b> (spojení předložky: při tom jsem byl).')),
-        trap('<b>Nakonec</b> × <b>na konec</b>: Nakonec jsme to stihli. Šel až <b>na konec</b> ulice. <b>Včas</b> × <b>v čas</b>: Přišli jsme včas. Cermat často zkouší, jestli píšeš <b>včas</b> dohromady.'),
-        trap('<b>Před loni</b> neexistuje, píše se <b>předloni</b> (rok před minulým). Také <b>vloni</b> (dohromady).'),
       ], [
         ex('dohromady/zvlášť', 'Vyber správně: <i>(Nakonec / Na konec) jsme to stihli. Šli jsme až (nakonec / na konec) ulice.</i>', [['Co znamená slovo?', L('„Poté, nakonec“ → <b>nakonec</b> (dohromady)', '„Až k místu na konci“ → <b>na konec</b> (zvlášť)')]], 'Nakonec, na konec'),
       ]),
@@ -265,27 +243,16 @@ export const M1B: CzLesson[] = [
           '<b>čtyři tisíce dvě stě</b> (každé slovo zvlášť), <b>dva tisíce</b>, <b>pět tisíc</b>',
           'Pozor: píšeme <b>zvlášť</b> tisíce, stě, sta: „čtyřitisíce“ je chyba.',
         ]),
-        trap('<b>Tečka</b> se píše za <b>pořadovou číslovkou</b> (18. kilometr, 18. minuta, 18. strana), ale ne za základní (<b>v 18 letech</b>, <b>18 lidí</b>). Proto je chyba „V 18. letech jsi podle zákona plnoletý“. Správně: <b>v 18 letech</b>.'),
         trap('Datum: <b>26. 11. 1941</b> (mezery po tečkách), <b>3. února 2022</b>. Čísla s jednotkami oddělujeme mezerou: <b>10 000 Kč</b>, <b>1 000 °C</b>.'),
       ], [
         ex('číslovky', 'Zapiš slovy správně: 24 (dvěma způsoby) a 4 200.', [['Číslo 24 jako dvě slova.', 'dvacet čtyři'], ['Číslo 24 jako jedno slovo (pořadí se obrací).', 'čtyřiadvacet'], ['Číslo 4 200: každé slovo zvlášť.', 'čtyři tisíce dvě stě']], 'dvacet čtyři, čtyřiadvacet; čtyři tisíce dvě stě'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: velká písmena a dohromady/zvlášť', [
-        traps('Pozor, chyták (velká písmena)', [
-          ['Česká republika, občanský průkaz', 'Jen první slovo velké. „České Republiky“ a „Občanský průkaz“ jsou chyby v testu.'],
-          ['Vánoce × vánoční, Velikonoce × velikonoční', 'Svátek velkým, přídavné jméno malým. Cermat zkoušel „Vánoční“ jako chybu.'],
-          ['jižních Čech, víkend', 'Oblast na jihu Čech: <b>jižní Čechy</b> (malé j). A <b>víkend</b> se píše s <b>í</b>, ne „výkend“.'],
-          ['Vysoké Tatry', 'Pohoří, vlastní jméno, obě slova velká. Přídavné jméno <b>vysokotatranský</b> je s malým.'],
-          ['Čech × čeština, český', 'Člověk velkým (Čech, Češka), jazyk a přídavné jméno malým.'],
-          ['Země × země', 'Planeta velké, půda nebo stát malé písmeno: Země obíhá Slunce, země je úrodná.'],
-        ]),
-        traps('Pozor, chyták (dohromady a zvlášť)', [
-          ['nakonec × na konec', 'Nakonec = poté. Na konec = směr.'],
-          ['včas × v čas', 'Včas přijít se píše dohromady.'],
-          ['předloni × před loni', 'Předloni dohromady.'],
-          ['přitom × při tom', 'Přitom (zároveň) dohromady. „A při tom rychle skládá“ je v textu chyba.'],
-          ['dvacet čtyři, čtyřiadvacet; čtyři tisíce dvě stě', 'Číslovky 21–99 buď dvě slova (dvacet čtyři), nebo jedno (čtyřiadvacet). Velké číslovky vždy zvlášť.'],
-          ['v 18 letech × na 18. straně', 'Tečka jen za pořadovou číslovkou.'],
+      step('Na co si dát pozor', 'Na co si dát pozor: velká písmena a dohromady/zvlášť', [
+        traps('Pozor, tady se často chybuje', [
+          ['Česká republika, občanský průkaz', 'Velké je jen <b>první slovo</b>.'],
+          ['Vánoce × vánoční', 'Svátek velkým (<b>Vánoce</b>), přídavné jméno malým (<b>vánoční</b> strom).'],
+          ['včas, předloni, nakonec', 'Píšeme dohromady. Jen <b>na konec</b> ulice (směr) je zvlášť.'],
+          ['v 18 letech × na 18. straně', 'Tečka je jen za pořadovou číslovkou (kolikátý?).'],
         ]),
       ], []),
     ],
@@ -335,24 +302,6 @@ export const M1B: CzLesson[] = [
       ], [
         ex('najdi chyby', 'V textu najdi dvě chyby: <i>„Ulice byli plné lidí a všichni se zůčastnili oslav.“</i>', [['Najdi podmět přísudku „byli“.', 'Podmět je <b>ulice</b>, ženský rod, množné číslo → <b>byly</b>.'], ['Zkontroluj ostatní slova.', '„zůčastnili“ → po předponě z- je <b>ú</b>: <b>zúčastnili</b>.']], 'byly, zúčastnili'),
       ]),
-      step('Chyby z testů', 'Chyby, které se objevily v testech: opravy', [
-        p('Tady jsou správné tvary slov, která se opravovala v pravopisných úlohách (podle klíčů testů 2021–2026). Přečti si je a zkus si u každého <b>vysvětlit, proč je tvar správně</b>:'),
-        box('Správné tvary', [
-          '<b>kamenný</b> most, <b>zprostředkují</b>, <b>včelí</b> medem, <b>náramně</b> se bavit',
-          '<b>nazývané</b> (nazývat → nazývané), <b>zpřístupní</b>, <b>trámy</b> (trám), <b>zmíněná</b>',
-          '<b>nabitý</b>, <b>oceněné</b>, <b>potemnělou</b>, <b>byly</b>',
-          '<b>zapomněl</b>, <b>zdraví</b> (podstatné jméno), <b>stěží</b>, <b>byly</b>',
-          '<b>nejvýznamnějším</b>, <b>spjatý</b>, <b>tradičně</b>, <b>knihomoly</b>',
-          '<b>favoritům</b> (3. pád mn. č.), <b>hlavolamy</b>, <b>střežený</b>, <b>zločinného</b>',
-          '<b>zvolí</b>, <b>poměrně</b>, <b>zkušené</b>, <b>nedotčené</b>',
-          '<b>zpoplatněn</b>, <b>nerušeně</b>, <b>kapli</b>, <b>natáčeli</b>',
-          '<b>rakvi</b>, <b>narušili</b>, <b>činí</b>, <b>objevitelé</b>',
-          '<b>nejsyrovější</b>, <b>shrnout</b>, <b>detailů</b>, <b>zaměstnání</b>',
-          '<b>rytmy</b>, <b>Dvořákovy</b>, <b>objemné</b>, <b>strunným</b>',
-          '<b>republiky</b>, <b>objevili</b>, <b>pytli</b> (pytel), <b>nejznámější</b>',
-        ]),
-        p('Všimni si, že chyba je skoro vždy <b>y/i</b>, <b>s/z</b>, <b>n/nn</b> nebo <b>koncovka</b>. Jiných chyb je v testech málo.'),
-      ], []),
       step('Tréninkové texty', 'Procvič si to na krátkých textech', [
         p('Teď si zkus najít 4 chyby sám. Každý text má přesně čtyři. Řešení je schované pod textem.'),
       ], [
@@ -365,15 +314,11 @@ export const M1B: CzLesson[] = [
           ['Podívej se na ě a mě/mně.', L('„Zřejmně“ → <b>zřejmě</b>', '„nezapoměli“ → <b>nezapomněli</b>')],
         ], 'kapli, podepsaly, zřejmě, nezapomněli'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: celkový přehled', [
-        traps('Na co si dát pozor při hledání chyb', [
-          ['Přísudek v minulém čase', 'Vždycky najdi podmět. Chyba „narušili × narušily“ je v testu nejčastější u shody.'],
-          ['Slova s „z“', 'zprostředkují, zpřístupní, zpoplatněn. Všechna začínají z-, protože jsou od jmen.'],
-          ['Slova s „ě“', 'zapomněl, stěží, spjatý, napětí, zřejmě. Zkus si říct příbuzné slovo.'],
-          ['Slova se dvěma „n“', 'kamenný, slunný × dřevěný, hliněný. Dva tvary v jedné větě.'],
-          ['Koncovky 6. pádu', 'v kapli, v rakvi, o detailech. Ptej se, v jakém jsi pádě.'],
-          ['Mužský životný v množném čísle', 'objevitelé, narušili, zatajili. Pozor na -é a -li.'],
-          ['Podtržená slova', 'Podtržená slova jsou správně a nemusíš je opravovat.'],
+      step('Na co si dát pozor', 'Na co si dát pozor: celkový přehled', [
+        traps('Pozor, tady se často chybuje', [
+          ['Najdi podmět', 'Shodu přísudku zkontroluješ tak, že najdeš podmět a určíš jeho rod.'],
+          ['Zkus příbuzné slovo', 'U <b>ě/je</b>, <b>mě/mně</b> a <b>s-/z-</b> pomůže příbuzné slovo nebo pádová otázka.'],
+          ['Dvě n × jedno n', 'Kamenný, denní, ale dřevěný, hliněný.'],
         ]),
       ], []),
     ],
@@ -389,7 +334,7 @@ export const M1B: CzLesson[] = [
     ],
     cards: [
       card('Kolik chyb najdeš v úloze z Cermatu?', 'Čtyři slova s chybou (4 body)', 'Jen slovo s chybou, správně opravené.'),
-      card('Co se v textu nejčastěji opravuje?', 'y/i, s/z, ě/je, n/nn, shoda, koncovky', 'Jiných chyb je v testech málo.'),
+      card('Co se v textu nejčastěji opravuje?', 'y/i, s/z, ě/je, n/nn, shoda, koncovky', 'Jiných chyb bývá málo.'),
       card('Podtržená slova v úloze', 'Jsou správně, neopravuj je', 'Šetří ti to body.'),
       card('Co zapíšeš do odpovědi?', 'Jen chybné slovo, správně, ve stejném tvaru', 'Nezapisuj celé věty.'),
       card('Obě ženy …, oba muži …', 'ženy → odešly, muži → odešli', 'Shoda přísudku s podmětem.'),

@@ -43,9 +43,6 @@ export const M3B: CzLesson[] = [
           '<b>kde, kam, odkud</b> → místní',
           '<b>který, jenž, jaký</b> → přívlastková',
         ]),
-        trap('<b>Když</b> může být časová (<i>Když přišel, usmála se</i>) i podmínková (<i>Když budeš pilný, uspěješ</i>). Rozhodni podle toho, zda se ptáš <b>kdy?</b> (časová) nebo <b>za jaké podmínky?</b> (podmínková).'),
-        trap('<b>Aby</b> není vždy účelová: <i>Přál si, <b>aby</b> vyhrál</i> = předmětná (přál si co?). Účelová se ptá <b>proč? za jakým účelem?</b>: <i>Šel domů, aby se najedl.</i>'),
-        trap('<b>Že</b> bývá předmětná nebo podmětná; ale v souvětí <i>Pršelo tak silně, <b>že</b> jsme zůstali doma</i> je důsledková (po <i>tak</i>).'),
       ], [
         ex('vedlejší věta', 'Urči druh: „Zůstali jsme doma, protože pršelo.“', [['Proč jsme zůstali?', '<b>protože pršelo</b>']], 'příčinná'),
         ex('vedlejší věta', 'Urči druh: „Až skončí škola, půjdeme na zmrzlinu.“', [['Kdy půjdeme?', 'až skončí škola']], 'časová'),
@@ -61,16 +58,11 @@ export const M3B: CzLesson[] = [
         sub('Hlavní věta se ptá jinak'),
         p('Nezkoušej ptát hlavní věty. Ptej se jen u vedlejší věty a jen ve vztahu k <b>slovesu</b> nebo <b>jménu</b> v hlavní větě.'),
       ], []),
-      step('Chytáky z Cermatu', 'Chytáky z testů: vedlejší věty', [
-        traps('Pozor, chyták (vedlejší věty)', [
-          ['Účelová × předmětná', 'Po <i>aby</i> záleží na významu: <i>Přišel, aby pomohl</i> (účelová) × <i>Chce, aby pomohl</i> (předmětná).'],
-          ['Časová × podmínková', 'Spojka <b>když</b> i <b>až</b> bývá časová, ale <b>když, kdyby</b> bývá podmínková.'],
-          ['Příčinná × důsledková', '<b>Protože</b> uvozuje příčinu, <b>takže, že</b> důsledek: <i>Pršelo, takže jsme zůstali doma.</i>'],
-          ['Přívlastková × předmětná', '<b>Který</b> je přívlastková (<i>kniha, kterou čtu</i>). <b>Že</b> je předmětná. <b>Co</b> může být obojí.'],
-          ['Přípustková', '<b>Ačkoli, přestože, i když</b> = „přes překážku“: <i>Ačkoli pršelo, šli jsme ven.</i>'],
-          ['Způsobová', '<b>Jako by, jak, tak … jako</b>: <i>Mluvil, jako by spěchal.</i>'],
-          ['Místní', '<b>Kde, kam, odkud</b>: <i>Šel tam, kde stál dům.</i>'],
-          ['Vložená věta', 'Vedlejší věta může stát uvnitř jiné věty (dvě čárky).'],
+      step('Na co si dát pozor', 'Na co si dát pozor: vedlejší věty', [
+        traps('Pozor, tady se často chybuje', [
+          ['když: časová × podmínková', '<i>Když přišel, usmála se.</i> (kdy?) × <i>Když budeš pilný, uspěješ.</i> (za jaké podmínky?)'],
+          ['aby: účelová × předmětná', '<i>Přišel, aby pomohl.</i> (proč?) × <i>Chci, aby pomohl.</i> (co chci?)'],
+          ['protože × takže', '<b>Protože</b> uvozuje příčinu, <b>takže</b> důsledek.'],
         ]),
       ], []),
     ],
@@ -114,7 +106,6 @@ export const M3B: CzLesson[] = [
           '<b>důsledkový:</b> druhá věta je důsledek první — proto, a proto, a tak, tedy, takže: <i>Pršelo, proto jsme zůstali doma.</i>',
         ]),
         mem(L('1. <b>Slučovací</b> = a, i, ani.', '2. <b>Odporovací</b> = ale, však, avšak.', '3. <b>Vylučovací</b> = nebo, či, buď.', '4. <b>Důvod</b> = neboť; <b>důsledek</b> = proto, a tak, tedy.')),
-        trap('Spojka <b>a</b> není vždy slučovací: <i>Přišel pozdě a tak zmeškal začátek.</i> (<b>a tak</b> = důsledek). <b>Nebo</b> je vždy vylučovací. <b>Ale</b> je odporovací, ale <b>ale i</b> je součást stupňovacího vztahu.'),
       ], [
         ex('poměr', 'Urči poměr: „Chtěl jít ven, ale pršelo.“', [['Spojka ale znamená rozpor.', 'Rozpor = odporovací poměr.']], 'odporovací'),
         ex('poměr', 'Urči poměr: „Zůstal doma, neboť byl nemocný.“', [['Neboť uvádí důvod.', '']], 'příčinný (důvodový)'),
@@ -126,22 +117,17 @@ export const M3B: CzLesson[] = [
           '<b>3.</b> Zkus spojku vyměnit: <i>a → i, ale → však, proto → a tak</i>. Význam se nesmí změnit.',
           '<b>4.</b> Pojmenuj poměr.',
         ]),
-        trap('Cermat vybírá spojky, které <b>spojují důsledek</b> a vypadají jako slučovací: <i>Přišel pozdě <b>a tak</b> zmeškal začátek.</i> Slovní spojení <b>a proto, a tak, a tedy</b> značí důsledek. Mezi nimi stojí čárka (<i>pozdě, a proto…</i>).'),
         sub('Slova, která pomáhají'),
         p('<b>Totiž, vždyť, neboť</b> uvádějí důvod. <b>Proto, tedy, tudíž</b> uvádějí důsledek. <b>Dokonce, ba i</b> uvádějí stupňování.'),
       ], [
         ex('poměr', 'Urči poměr: „Přišel pozdě, a proto zmeškal začátek.“', [['Zmeškal kvůli tomu, že přišel pozdě.', 'Je to důsledek.']], 'důsledkový'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: významové poměry', [
-        traps('Pozor, chyták (poměry)', [
-          ['a tak, a proto', 'Slučovací by to nebylo. Je to <b>důsledek</b>.'],
-          ['a × i × ani', 'Slučovací. Pozor na <b>ani … ani</b> (slučovací se záporem).'],
-          ['ale × však × avšak', 'Všechno odporovací. Nezaměňuj s <b>ale i</b> (stupňování).'],
-          ['nejen … ale i', 'Stupňovací, ne odporovací.'],
-          ['nebo, či, buď … buď', 'Vylučovací.'],
-          ['neboť, vždyť, totiž', 'Příčinný (důvodový). Pozor: <b>tedy, proto</b> jsou důsledek, ne příčina.'],
-          ['proto, takže, tedy, a tak', 'Důsledkový. Jejich pořadí: příčina první, důsledek druhý.'],
-          ['Souvětí podřadné', 'Poměry se tradičně určují jen u věty hlavní. Ve vedlejších větách určujeme <b>druh vedlejší věty</b>.'],
+      step('Na co si dát pozor', 'Na co si dát pozor: významové poměry', [
+        traps('Pozor, tady se často chybuje', [
+          ['a tak, a proto', 'Význam je <b>důsledek</b>, ne slučování: <i>Přišel pozdě, a proto zmeškal začátek.</i>'],
+          ['nebo, či', 'Vylučovací: buď jedno, nebo druhé.'],
+          ['ale, však, avšak', 'Odporovací: druhá část něco omezuje nebo staví proti první.'],
+          ['neboť, vždyť, totiž', 'Příčinný poměr: vysvětlují důvod.'],
         ]),
       ], []),
     ],
@@ -183,7 +169,6 @@ export const M3B: CzLesson[] = [
           '<b>mezi podmětem a přísudkem</b>: <i>Soused přišel.</i>',
           '<b>za úvodním příslovečným určením</b>: <i>Po ukončení studia nastoupil do firmy.</i>',
         ]),
-        trap('<b>Čárka před „a proto“ ano</b> (<i>pozdě, a proto</i>), <b>čárka před „a“ spojujícím dvě stejné věty ne</b> (<i>Slunce svítilo a ptáci zpívali</i>). Ale: spojuje-li <b>a</b> dvě stejné vedlejší věty, čárka také ne: <i>Řekl, že přijde a že pomůže.</i>'),
       ], [
         ex('interpunkce', 'Doplň čárky: „Vím že přijdeš ale nevím kdy.“', [['Hlavní + vedlejší: čárka před že.', 'Vím<b>,</b> že přijdeš'], ['Odporovací ale: čárka před ale.', '<b>,</b> ale nevím<b>,</b> kdy']], 'Vím, že přijdeš, ale nevím, kdy.'),
       ]),
@@ -196,7 +181,7 @@ export const M3B: CzLesson[] = [
           '<b>vsuvka:</b> <i>Bylo<b>,</b> myslím<b>,</b> deset hodin.</i>',
           '<b>citoslovce:</b> <i>Ach<b>,</b> to je krása!</i>',
         ]),
-        trap('<b>Chybí druhá čárka</b> u vložené věty: <i>Muž, který stál u dveří odešel.</i> Správně: <i>Muž<b>,</b> který stál u dveří<b>,</b> odešel.</i> To je nejčastější chyba v testech.'),
+        trap('Zapomeneš-li druhou čárku u vložené věty, uděláš chybu: <i>Muž<b>,</b> který stál u dveří<b>,</b> odešel.</i> Vložená věta vždy potřebuje <b>dvě</b> čárky.'),
         trap('Za <b>úvodním příslovečným určením</b> čárka není: <i>Po ukončení studia<b>,</b> nastoupil do firmy.</i> je špatně. A <i>Po ukončení studia nastoupil do firmy.</i> je správně.'),
       ], [
         ex('interpunkce', 'Doplň čárky: „Karel který bydlí vedle chodí do školy.“', [['Vložená věta: dvě čárky.', 'Karel<b>,</b> který bydlí vedle<b>,</b> chodí do školy.']], 'Karel, který bydlí vedle, chodí do školy.'),
@@ -215,23 +200,16 @@ export const M3B: CzLesson[] = [
           '<b>jako by</b>: <i>Chová se<b>,</b> jako by mu to patřilo.</i>',
           '<b>jako</b> bez věty: <i>Je silný jako lev.</i> (bez čárky)',
         ]),
-        trap('Před <b>než</b> a <b>jako</b> je čárka jen tehdy, když následuje <b>celá věta</b> (s přísudkem). <i>Je starší než já.</i> (čárka není) × <i>Je starší<b>,</b> než jsem myslel.</i> (čárka je)'),
         sub('Přímá řeč'),
         p('V přímé řeči se uvozovací věta od řeči odděluje: <i>Petr řekl<b>:</b> „Přijdu zítra.“</i> a <i>„Přijdu zítra<b>,</b>“ řekl Petr.</i> (čárka se dává uvnitř uvozovek při předcházející přímé řeči).'),
       ], [
         ex('interpunkce', 'Která věta má čárky správně: „Je starší než já.“ nebo „Je starší, než já.“?', [['Za než následuje jen osobní zájmeno, žádná věta.', 'Čárka tu není.']], 'Je starší než já.'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: interpunkce a stavba věty', [
-        traps('Pozor, chyták (interpunkce)', [
-          ['Chybějící druhá čárka', 'U vložené věty, přístavku a oslovení dávej vždy <b>dvě</b> čárky (nebo žádnou, pokud je to na začátku či na konci věty).'],
-          ['A proto, a tak', 'Čárka před <b>a proto</b>, <b>a tak</b> ano. Před obyčejným <b>a</b> mezi stejnými větami ne.'],
-          ['Úvodní příslovečné určení', '<i>Po ukončení studia nastoupil</i> – čárka není. Cermat to zkouší: vidíš čárku a myslíš, že je tam správně.'],
-          ['Než s větou × než bez věty', '<i>Je lepší, než jsem čekal.</i> × <i>Je lepší než včera.</i>'],
-          ['Jednak … jednak', 'Čárka před druhým <b>jednak</b>.'],
-          ['Ne-li', 'Čárka před <b>ne-li</b>: <i>pět, ne-li šest hodin</i>.'],
-          ['Přívlastek postupně rozvíjející', '<i>Starý dřevěný dům</i> – bez čárky. Zeptej se: rozvíjí první přívlastek druhý?'],
-          ['Čárka před že, aby, protože', 'Vždy čárka před podřadicí spojkou, i na začátku vedlejší věty (<i>Když přišel, usmála se.</i>).'],
-          ['Čárka před „a“ u dvou vedlejších vět', '<i>Řekl, že přijde a že pomůže.</i> – před druhým že čárka není.'],
+      step('Na co si dát pozor', 'Na co si dát pozor: interpunkce a stavba věty', [
+        traps('Pozor, tady se často chybuje', [
+          ['čárka před „a proto“, „a tak“', 'Ano: <i>Přišel pozdě, a proto zmeškal začátek.</i>'],
+          ['než, jako', 'Čárka je jen před celou větou: <i>Je starší než já.</i> × <i>Je starší, než jsem myslel.</i>'],
+          ['a mezi dvěma stejnými větami', 'Čárka není: <i>Slunce svítilo a ptáci zpívali.</i>'],
         ]),
       ], []),
     ],

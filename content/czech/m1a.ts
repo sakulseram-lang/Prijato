@@ -37,7 +37,7 @@ export const M1A: CzLesson[] = [
         ex('odvozená slova', 'Doplň i/y: <i>pyt_lík, hm_zí, m_nář.</i>', [['Najdi vyjmenované slovo, od kterého je odvozeno.', L('pytlík ← pytel (po p) → <b>y</b>', 'hmyzí ← hmyz (po m) → <b>y</b>', 'mlynář ← mlýn (po l) → <b>y</b>')]], 'pytlík, hmyzí, mlynář'),
       ]),
       step('Slova, která se pletou', 'Podobná slova: jeden význam, dvě pravopisné podoby', [
-        p('Cermat rád zkouší dvojice slov, která se <b>čtou stejně</b>, ale <b>píšou jinak</b>. Odlišíš je jen významem. Nauč se je jako dvojice:'),
+        p('Některá slova se <b>čtou stejně</b>, ale <b>píšou jinak</b>. Odlišíš je jen významem. Nauč se je jako dvojice:'),
         box('Dvojice, které se čtou stejně', [
           '<b>být</b> = existovat × <b>bít</b> = mlátit, <b>bitva</b>',
           '<b>bystrý</b> (chytrý) × <b>bistro</b> (malá restaurace, cizí slovo, píše se s <b>i</b>)',
@@ -64,21 +64,13 @@ export const M1A: CzLesson[] = [
         ex('předpona', 'Doplň slovo: <i>Na stěně v_sel starý obraz.</i>', [['Od jakého slovesa je „visel“?', 'Od <b>viset</b>. To není vyjmenované slovo.'], ['Po v je tedy …', '<b>i</b> → visel']], 'visel'),
         ex('předpona', 'Doplň: <i>Přešli jsme v_sutý most přes údolí.</i>', [['Jde o předponu vy-?', 'Ne. Je to přídavné jméno od slovesa <b>viset</b>.'], ['Píšeme …', '<b>visutý</b> most']], 'visutý most'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky, které se v testech opakují', [
-        p('Tohle jsou slova, na kterých se v testech Cermatu nejčastěji chybuje. Projdi si je pomalu a zkus si je říct nahlas.'),
-        traps('Pozor, chyták (kořeny)', [
-          ['sýrový × sírový', 'Sýrový je od <b>sýr</b> (y), sírový od <b>síra</b> (i). Obě slova v testech stála vedle sebe.'],
-          ['visel, visutý most, visací zámek', 'Od <b>viset</b>, vždy s <b>i</b>. Tvar „vysel“ neexistuje.'],
-          ['lýkožrout, lýtko', 'Od <b>lýko</b> a <b>lýtko</b>, po l je <b>ý</b>. Ne „líkožrout“.'],
-          ['klopýtat, doklopýtat', 'Po p je <b>ý</b> (klopýtat patří mezi vyjmenovaná). Správně: <b>doklopýtal</b> zraněný kůň.'],
-          ['netopýr, slepýš, kopyto, třpytit se', 'Čtyři vyjmenovaná slova po p, která děti zapomínají. Správně <b>třpytivý</b>, ne „třpitivý“.'],
-          ['bystrý × bistro', '<b>Bystrý</b> (y) je od vyjmenovaného <b>bystrý</b>. <b>Bistro</b> je cizí slovo bez vztahu k němu, píše se s <b>i</b>.'],
-          ['mlýn × mlít', 'Budova je <b>mlýn</b> (ý). Sloveso je <b>mlít</b> (mlel, umlít maso), píše se s <b>í</b>.'],
-          ['viník', 'Od slova <b>vina</b>, tedy s <b>i</b>: viník, vinný. Ne „vyník“.'],
-          ['obyčejný, zvyk', 'Obojí je odvozeno od vyjmenovaných (<b>obyčej, zvykat</b>), píšeme <b>y</b>.'],
-          ['zbytek, zbytečný', 'Od <b>zbýt</b> (příbuzné s být), píšeme <b>y</b>. Ne „zbitek“, ten patří k bít.'],
-          ['nábytek, dobytek, příbytek', 'Všechny tři jsou od <b>být</b> (y).'],
-          ['mistryně, rytmus, krystal × primární', 'Po <b>r</b> je v prvních třech <b>y</b>, ale <b>primární</b> (od latinského primus) má <b>i</b>. Cizí slova se musí naučit jednotlivě. Správně: <b>primární</b>, ne „prymární“.'],
+      step('Na co si dát pozor', 'Na co si dát pozor: kořeny slov', [
+        p('Tady jsou čtyři věci, na kterých se chybuje nejčastěji. Projdi si je pomalu.'),
+        traps('Pozor, tady se často chybuje', [
+          ['sýrový × sírový', 'Sýrový je ze <b>sýra</b> (ý). Sírový je ze <b>síry</b> (í). Vždycky si ověř význam slova.'],
+          ['bystrý × bistro', '<b>Bystrý</b> patří mezi vyjmenovaná slova (y). <b>Bistro</b> je cizí slovo a píše se s <b>i</b>.'],
+          ['mlýn × mlít', 'Budova je <b>mlýn</b> (ý). Sloveso je <b>mlít</b>: maso se umele, píšeme <b>í</b>.'],
+          ['viník', 'Je od slova <b>vina</b>, proto s <b>i</b>.'],
         ]),
         p('Trik na všechna tahle slova: u každého si řekni <b>příbuzné slovo</b> (ke slovu <i>visel</i> řekni <i>viset</i>, ke slovu <i>sýrový</i> řekni <i>sýr</i>) a podívej se, jestli je v seznamu vyjmenovaných.'),
       ], []),
@@ -107,7 +99,7 @@ export const M1A: CzLesson[] = [
       card('Visutý most, visací zámek. Jak se píší a proč?', 'Visutý, visací: s i', 'Je to od slovesa viset (visí, visel). Slovo „vysutý“ neexistuje.'),
       card('Bystrý, nebo bistro? Kdy y a kdy i?', 'bystrý (y) × bistro (i)', 'Bystrý je vyjmenované. Bistro je cizí slovo, které k němu nepatří.'),
       card('Mlýn, nebo mlít? Jak se píšou?', 'mlýn (ý) × mlít (í)', 'Vyjmenovaný je jen mlýn. Sloveso mlít (mele, mlel): umlít maso.'),
-      card('Sýrový, nebo sírový?', 'sýrový od sýr (y), sírový od síra (i)', 'Obě slova stála v testu Cermatu vedle sebe.'),
+      card('Sýrový, nebo sírový?', 'sýrový od sýr (y), sírový od síra (i)', 'Sýr jíš, síra voní po zápalkách.'),
       card('Jak se píše předpona vy-/vý-?', 'Vždy s y', 'vylézt, výlet. Slova na vi-/ ví- (vítr, víra) předpona vy- nejsou.'),
     ],
   },
@@ -136,7 +128,6 @@ export const M1A: CzLesson[] = [
         ]),
         box('Ženský rod', ['<b>žena:</b> ženy (1. pád mn.), o ženě (6. pád jedn.)', '<b>růže:</b> růže (1. pád), v růži (6. pád jedn.)', '<b>píseň:</b> písně (1. pád mn.), o písni (6. pád jedn.)', '<b>kost:</b> kosti (1. pád mn.), kostmi']),
         box('Střední rod', ['<b>město:</b> města, ve městě', '<b>moře:</b> moře, v moři', '<b>kuře:</b> kuřata, v kuřeti']),
-        trap('<b>Zrádné jsou tvary 7. pádu množného čísla.</b> U mužského a středního rodu je koncovka <b>-y</b> (<b>s pány, s hrady, s městy</b>), u ženského rodu <b>-ami</b> (se ženami). Správně je tedy <b>před zrádnými jezy</b>, ne „jezi“. Slovo <i>jez</i> je mužského rodu neživotné.'),
       ], [
         ex('koncovka', 'Doplň koncovku: <i>Šel jsem s kamarád_ a s kolegy.</i>', [['Urči pád a číslo.', 'S kým? → 7. pád množného čísla, mužský rod.'], ['Souhláska před koncovkou je <b>d</b>, tvrdá.', 'U mužského rodu je v 7. pádě množného čísla koncovka <b>-y</b> → kamarády.']], 'kamarády'),
       ]),
@@ -149,7 +140,6 @@ export const M1A: CzLesson[] = [
           '<b>jarní:</b> jarní, jarních, jarním, jarních, jarními (pl.)',
         ]),
         mem(L('1. V <b>1. pádě množného čísla mužského rodu životného</b> je koncovka <b>-í</b>: dobrý kluk → <b>dobří</b> kluci, mladý muž → <b>mladí</b> muži.', '2. Ostatní tvary tvrdých přídavných jmen: <b>-é</b> (ženský rod, neživotné): dobré ženy, dobré hrady.', '3. Měkká přídavná jména mají vždy <b>-í</b>: jarní muži, jarní ženy.')),
-        trap('<b>Starostlivým rodičům</b> × „starostlivými rodičům“. Přídavné jméno se shoduje se jménem v pádě, ve 3. pádě množném je <b>-ým</b> (komu? starostlivým rodičům). Ve 7. pádě je <b>-ými</b> (s kým? se starostlivými rodiči). Také platí: před vychytralými zloději (7. pád, tvrdé přídavné jméno, ne „vychytralími“).'),
       ], [
         ex('shoda', 'Doplň: <i>Pozdravil jsem manželovy bývalé kolegy, oni byli moc mil_.</i>', [['Čeho se slovo týká?', 'Kolegů, tedy <b>mužského rodu životného v množném čísle</b>.'], ['V 1. pádě množného čísla mužského rodu životného je koncovka <b>-í</b>.', 'milí']], 'milí'),
       ]),
@@ -157,22 +147,16 @@ export const M1A: CzLesson[] = [
         p('Říkají, <b>čí</b> něco je. Tvoří se od jmen osob a zvířat. Rozlišují se podle rodu: <b>-ův, -ova, -ovo</b> (od mužského jména) a <b>-in, -ina, -ino</b> (od ženského).'),
         box('Tvoření', ['otec → <b>otcův</b> klíč, <b>otcova</b> kniha, <b>otcovo</b> kolo', 'matka → <b>matčin</b> klíč, <b>matčina</b> kniha, <b>matčino</b> kolo', 'sestra → <b>sestřin</b>, bratr → <b>bratrův</b>, Eva → <b>Evin</b>, Tomáš → <b>Tomášův</b>']),
         box('Množné číslo (chytáky)', ['<b>Petrovi</b> kamarádi (1. pád, mužský rod životný)', '<b>Petrovy</b> kamarády (4. pád: vidím koho? Petrovy kamarády)', '<b>Petrovy</b> sestry, <b>Petrovy</b> domy (1. a 4. pád, ženský rod a mužský rod neživotný)', '<b>Petrova</b> okna (střední rod množné číslo)']),
-        trap('<b>Petrovi spolužáci</b> přišli (kdo? 1. pád), ale <b>porazil Petrovy spolužáky</b> (koho? 4. pád). Název ulice je <b>Smetanova ulice</b>, takže „v ulici“ je <b>ve Smetanově ulici</b> (6. pád). Tvar „ve Smetanovi ulici“ je chyba.'),
         trap('Koncovka <b>-ův</b> se píše s <b>ů</b>: <b>otcův, bratrův</b>, ne „otcuv“.'),
       ], [
         ex('přivlastňovací', 'Vyber správně: <i>Porazil všechny (Petrovi / Petrovy) spolužáky.</i>', [['Urči pád.', 'Kdo? koho? → <b>koho</b> porazil, tedy 4. pád.'], ['V 4. pádě množného čísla je u mužského rodu životného koncovka <b>-y</b>.', 'Petrovy']], 'Petrovy'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: koncovky', [
-        traps('Pozor, chyták (koncovky)', [
-          ['před zrádnými jezy', 'Slovo <b>jez</b> je mužského rodu neživotné, 7. pád množného čísla má <b>-y</b>.'],
-          ['svým starostlivým rodičům', '3. pád množného čísla: <b>-ým</b> (starostlivým). Nepleť si s -ími.'],
-          ['před vychytralými zloději', 'Tvrdé přídavné jméno <b>vychytralý</b> má v 7. pádě množného čísla <b>-ými</b>. Tvar „vychytralími“ je chyba.'],
-          ['Smetanovi ulice × Smetanově ulici', 'Správně: <b>ve Smetanově ulici</b> (od Smetanova ulice).'],
-          ['Petrovi spolužáci × Petrovy spolužáky', 'Mužský rod životný: 1. pád -i, 4. pád -y.'],
-          ['Tomášovi rodiče', '1. pád množného čísla od <b>Tomášův</b>: Tomášovi rodiče (mužský rod životný).'],
-          ['tatínkovi vzdálení příbuzní', '1. pád množného čísla, mužský rod životný: <b>-i</b> a <b>-í</b>.'],
-          ['demonstranti, kteří požadovali', 'Životné podstatné jméno <b>demonstranti</b> má shodu <b>-i</b>: <b>kteří požadovali</b>.'],
-          ['dobří kluci, dobré holky, dobré domy', 'Přídavné jméno má <b>-í</b> jen u mužského rodu životného (kluci, muži, lidé).'],
+      step('Na co si dát pozor', 'Na co si dát pozor: koncovky', [
+        traps('Pozor, tady se často chybuje', [
+          ['s pány, s hrady, před jezy', 'V 7. pádě množného čísla mají mužská a střední jména <b>-y</b>. Ženská mají <b>-ami</b>.'],
+          ['starostlivým rodičům × se starostlivými rodiči', 'Ve 3. pádě je <b>-ým</b>, v 7. pádě <b>-ými</b>.'],
+          ['ve Smetanově ulici', 'Ulice je ženského rodu, proto <b>Smetanově</b>, ne „Smetanovi“.'],
+          ['Petrovi spolužáci × Petrovy spolužáky', 'Kdo? <b>Petrovi</b> (-i). Koho? <b>Petrovy</b> (-y).'],
         ]),
       ], []),
     ],
@@ -227,14 +211,12 @@ export const M1A: CzLesson[] = [
           '<b>Všechny podměty jsou neživotné</b> (i různého rodu) → <b>-ly</b>: Kniha a sešit ležely na stole.',
           '<b>Střední + střední</b> → <b>-a</b>: Auto a kolo stála před domem.',
         ]),
-        trap('<b>Zapomnětlivost a roztržitost našeho dědy způsobily nejedno překvapení.</b> Obě podstatná jména jsou ženského rodu, proto <b>způsobily</b>. Slovo <i>děd</i> je jen přívlastek, který podmět nemění. Pozor také na pravopis: <b>zapomnětlivost</b> se píše s <b>mně</b>.'),
-        trap('<b>Obě</b> hlavní role ztvárnily známé herečky: <b>obě</b> je ženský rod, proto <b>ztvárnily</b>. A <b>oba předsedové</b> stvrdili (mužský životný). V 2. a 6. pádě mají oba/obě stejný tvar <b>obou</b>: po obou stranách ulice (ženský rod, ale <i>obou</i>).'),
       ], [
         ex('víc podmětů', 'Doplň: <i>Máma a táta už odešl_.</i>', [['Kolik je podmětů a jakého jsou rodu?', 'Dva: máma (ženský) a táta (<b>mužský životný</b>).'], ['Jeden z nich je mužský životný → <b>-li</b>.', 'odešli']], 'odešli'),
         ex('víc podmětů', 'Doplň: <i>Kniha a sešit ležel_ na stole.</i>', [['Oba podměty jsou neživotné.', 'Kniha (ženský rod), sešit (mužský neživotný).'], ['Neživotné → <b>-ly</b>.', 'ležely']], 'ležely'),
       ]),
       step('Zvláštní podměty', 'Podměty, na kterých se chybuje', [
-        p('Některé podměty vypadají jinak, než jsou. Tady jsou ty, které se v testech objevují:'),
+        p('Některé podměty vypadají jinak, než jsou. Tady jsou ty nejčastější:'),
         box('Zvláštní podměty', [
           '<b>děti, lidé, přátelé:</b> děti přišly (ženský rod) × lidé přišli, přátelé přišli (mužský životný)',
           '<b>děvčata, kuřata, auta:</b> střední rod množné → děvčata přišla',
@@ -245,7 +227,6 @@ export const M1A: CzLesson[] = [
           '<b>Dveře, housle, nůžky:</b> ženský rod množné: Dveře se zavřely.',
         ]),
         trap('<b>Několik lidí přišlo</b>, ne „přišli“. Po číslovkách 5 a výš a po slovech několik, mnoho, málo má přísudek <b>-lo</b> (střední rod jednotné číslo). Jen u číslovek 2, 3, 4 se přísudek shoduje se jménem: <b>dva muži přišli, tři ženy přišly</b>.'),
-        trap('<b>Obě ženy zavřely okno</b>, ale <b>obou rukou</b>. Slovo <i>oba</i> je mužské a střední, <i>obě</i> ženské. V 2., 3., 6. a 7. pádě jsou ale tvary <b>obou, oběma</b> pro všechny rody.'),
       ], [
         ex('zvláštní podmět', 'Doplň: <i>Několik lidí přišl_ včas.</i>', [['Podmět je „několik“ (střední rod jednotné číslo).', 'Přísudek má koncovku -lo.'], ['', 'přišlo']], 'přišlo'),
       ]),
@@ -261,18 +242,11 @@ export const M1A: CzLesson[] = [
       ], [
         ex('trpný rod', 'Doplň: <i>Stoupenci diktátora byl_ zatčen_.</i>', [['Podmět je „stoupenci“.', 'Mužský rod životný, množné číslo.'], ['Dvakrát <b>-i</b>.', 'byli zatčeni']], 'byli zatčeni'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: shoda', [
-        traps('Pozor, chyták (shoda)', [
-          ['Zapomnětlivost a roztržitost nám způsobily', 'Dva ženské podměty → <b>-ly</b>. Slovo <i>děd</i> ve větě je jen přívlastek.'],
-          ['obě herečky ztvárnily, oba předsedové stvrdili', '<b>Obě</b> = ženský rod → -ly. <b>Oba</b> = mužský rod → -li.'],
-          ['po obou stranách ulice', 'Po <i>obou</i> je v 2. a 6. pádě stejný tvar pro všechny rody. Ženský rod nemá „oboch“.'],
-          ['Podplacení vyšetřovatelé záměrně zatajili', 'Mužský životný → <b>-li</b> (zatajili) a <b>podplacení</b>.'],
-          ['demonstranti, kteří požadovali', 'Mužský životný → <b>kteří</b> a <b>-li</b>.'],
-          ['Rozzuření sloni porazili kůly', 'Sloni jsou mužský životný → rozzuření, porazili.'],
-          ['Ulice byly plné lidí', 'Ulice je ženský rod → <b>-ly</b>. Slovo „lidí“ je jen doplněk.'],
-          ['Několik lidí přišlo', 'Po „několik“ je přísudek ve střední rod jednotného čísla.'],
-          ['Děti přišly × lidé přišli', '<b>Děti</b> je ženský rod, <b>lidé</b> mužský životný.'],
-          ['Policisté našli, matky našly', 'Mužský životný -li, ženský -ly.'],
+      step('Na co si dát pozor', 'Na co si dát pozor: shoda', [
+        traps('Pozor, tady se často chybuje', [
+          ['Zapomnětlivost a roztržitost způsobily', 'Podmět tvoří dvě slova ženského rodu, proto <b>způsobily</b> (-ly).'],
+          ['obě herečky ztvárnily × oba herci ztvárnili', '<b>Obě</b> je ženský rod (-ly). <b>Oba</b> je mužský rod (-li).'],
+          ['děti přišly × lidé přišli', '<b>Děti</b> je ženský rod, <b>lidé</b> je mužský životný.'],
         ]),
       ], []),
     ],

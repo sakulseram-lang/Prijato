@@ -63,21 +63,15 @@ export const M2B: CzLesson[] = [
           '<b>čtyři:</b> čtyř, čtyřem, čtyři, o čtyřech, se čtyřmi',
           '<b>pět a víc:</b> pěti, pěti, pět, o pěti, s pěti',
         ]),
-        trap('<b>Několik</b> je neurčitá číslovka a po ní následuje <b>2. pád množného čísla</b>: několik <b>lidí</b>, několik <b>měsíců</b>. Podmět ve větě má pak <b>sloveso ve středním rodu</b>: <i>Několik lidí <b>přišlo</b>.</i> Totéž u <b>kolik, tolik, mnoho, málo, pět…</b>.'),
       ], [
         ex('skloňování', 'Doplň tvar: „Mluvila jsem s ___ (oba) bratry.“', [['7. pád, mužský rod, množné číslo.', '<b>oběma</b>']], 'oběma'),
         ex('druh číslovky', 'Urči druh číslovky „několik“ ve větě „Několik žáků přišlo pozdě.“', [['Říká přesný počet?', 'Ne.']], 'neurčitá číslovka'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: zájmena a číslovky', [
-        traps('Pozor, chyták (zájmena a číslovky)', [
-          ['se', 'Zvratné zájmeno (<i>myje se</i>), předložka (<i>se sestrou</i>) nebo součást slovesa (<i>bojí se</i>). Zkus, jestli jde dosadit „s“.'],
-          ['ně × je × jí × ji', '<b>Ně</b> je tvar po předložce (<i>pro ně</i>). <b>Je</b> bez předložky (<i>vidím je</i>). <b>Jí</b> je 3. pád (<i>dám jí</i>) a také sloveso (<i>jí maso</i>). <b>Ji</b> je 4. pád (<i>vidím ji</i>).'],
-          ['jejichž × jehož × jíž', 'To jsou tvary vztažného zájmena <b>jenž</b>. Ptej se: co to uvozuje? Vedlejší větu s odkazem na předchozí slovo.'],
-          ['čí × který × jaký', 'Mohou být tázací (otázka) i vztažná (vedlejší věta). Podívej se, jestli je za nimi vedlejší věta.'],
-          ['kolik, mnoho, několik', 'Neurčité číslovky. Po nich je podstatné jméno ve 2. pádě. <i>Přišlo několik lidí.</i> (střední rod!)'],
-          ['oba × obě × obou × oběma', '<b>Oba</b> = mužský (a střední) rod, <b>obě</b> = ženský a střední. <b>Obou</b> = 2. a 6. pád, <b>oběma</b> = 3. a 7. pád.'],
-          ['dvě × dva × dvou × dvěma', '<b>Dva</b> pro mužský, <b>dvě</b> pro ženský a střední. 2. a 6. pád <b>dvou</b>, 3. a 7. pád <b>dvěma</b>.'],
-          ['jeden, jedna, jedno', 'Tvary čísla <b>1</b> se skloňují jako zájmeno <b>ten</b>: jednoho, jednomu, jedním.'],
+      step('Na co si dát pozor', 'Na co si dát pozor: zájmena a číslovky', [
+        traps('Pozor, tady se často chybuje', [
+          ['oba × obě', '<b>Oba</b> je mužský rod, <b>obě</b> ženský. Ve 2. a 6. pádě je <b>obou</b>, ve 3. a 7. <b>oběma</b>.'],
+          ['dva × dvě', '<b>Dva</b> je mužský rod, <b>dvě</b> ženský a střední. Ve 2. a 6. pádě <b>dvou</b>, ve 3. a 7. <b>dvěma</b>.'],
+          ['několik, mnoho, málo', 'Za nimi je 2. pád: <i>několik lidí</i>.'],
         ]),
       ], []),
     ],
@@ -148,7 +142,6 @@ export const M2B: CzLesson[] = [
           '<b>trpí</b> (-í): trpí, trpím, trpí',
           '<b>dělá</b> (-á): dělá, dělám, dělají',
         ]),
-        trap('<b>Oni</b> se časuje u různých vzorů jinak: <b>nesou, tisknou, kryjí, trpí, dělají</b>. Cermat se v testech ptal na správný tvar: „<i>Co tyto učitelky ___ (dělat) v pátek?</i>“ → <b>dělají</b>. Podle koncovky vzoru (-í, -ou, -ejí, -í).'),
         sub('Příčestí a shoda'),
         p('V minulém čase se používá <b>příčestí</b> a pomocné sloveso <b>být</b>: <i>přišel jsem</i>, <i>přišli jste</i>. U <b>3. osoby</b> pomocné sloveso nestojí: <i>přišel, přišla, přišlo, přišli, přišly, přišla</i>.'),
         box('Shoda příčestí s podmětem', [
@@ -158,7 +151,6 @@ export const M2B: CzLesson[] = [
           '<b>města byla</b> (střední → -a)',
           '<b>děti přišly</b> (děti jsou ženský rod, množné číslo → -y)',
         ]),
-        trap('<b>Několik lidí přišlo</b> (ne přišli!), <b>pět žáků napsalo</b>. Po číslovkách pět a víc se přísudek dává do <b>středního rodu</b>. Ale u <b>dva, tři, čtyři</b> stojí přísudek v množném čísle: <i>Dva žáci přišli.</i>'),
       ], [
         ex('časování', 'Napiš 3. osobu množného čísla od slova „trpět“.', [['Vzor: trpí.', '<b>trpí</b> (jedn. i množné: on trpí, oni trpí)']], 'trpí'),
         ex('shoda', 'Doplň: „Kolik žáků ___ (přijít)?“', [['Po kolik používáme střední rod.', '<b>přišlo</b>']], 'přišlo'),
@@ -171,20 +163,16 @@ export const M2B: CzLesson[] = [
           '<b>podmiňovací:</b> psal bych, psal bys, psal by, psali bychom, psali byste, psali by',
           '<b>trpný rod:</b> je psán, byl napsán, bude napsán',
         ]),
-        trap('<b>Bych, bys, by, bychom, byste</b> jsou tvary pomocného slovesa <b>být</b> v podmiňovacím způsobu. <b>Aby</b> je spojka + by: <i>Přišel, aby pomohl.</i> A pozor na <b>by</b> a <b>bi</b>: ne „bi“, ne „bysme“, ale <b>bychom</b>.'),
-        trap('Slovo <b>se</b> je u sloves <b>zvratné</b>: <i>bojí se, směje se</i> je součást slovesa. U trpného rodu je „se“ ve stylu <i>Dům se staví</i> (zvratné trpné).'),
+        trap('<b>Bych, bys, by, bychom, byste</b> jsou tvary slovesa <b>být</b> v podmiňovacím způsobu. <b>Aby</b> je spojka <b>a</b> + <b>by</b>. Správně je <b>bychom</b>, ne „bysme“.'),
       ], [
         ex('slovesný tvar', 'Kolik slov má složený tvar „byl bych čekal“?', [['Pomocné sloveso: byl, bych.', 'Plus významové sloveso čekal.'], ['Počet slov: 3.', '']], 'tři slova'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: slovesa', [
-        traps('Pozor, chyták (slovesa)', [
-          ['Jsou × se × byl', '<b>Jsem, jsi, jsme, jste</b> jsou tvary slovesa <b>být</b>. <b>Se</b> je zvratné zájmeno. Nezaměňuj je.'],
-          ['Vid', '<b>Dokonavé</b> sloveso odpovídá na otázku <i>co udělat?</i> (napsat), <b>nedokonavé</b> na <i>co dělat?</i> (psát). Např. <b>kopat × kopnout</b>.'],
-          ['Rozkazovací způsob', '<b>Čti, jdi, pojď, buď</b>. Pozor na tvary od <b>jít</b> (jdi, pojď) a <b>být</b> (buď).'],
-          ['Oznamovací × rozkazovací', 'Rozkazovací jsou např. <b>běž, pojď, buď</b>. Tvary <b>běží, přijde, je</b> jsou oznamovací.'],
-          ['Slovesný rod', 'Trpný rod: <b>je postaven, byl napsán</b>. Zvratné <b>se</b> není trpný rod, např. <i>Dům se staví</i> bývá zvratné trpné.'],
-          ['Shoda přísudku', 'Zapomnětlivost a roztržitost (podmět ženského rodu) → <b>způsobily</b>. Několik lidí → <b>přišlo</b>. Pět žáků → <b>napsalo</b>. Děti → <b>přišly</b>.'],
-          ['3. osoba množného čísla', 'Koncovka podle vzoru: <b>nesou, tisknou, kryjí, trpí, dělají</b>. Nezaměň s -ej (hovorové).'],
+      step('Na co si dát pozor', 'Na co si dát pozor: slovesa', [
+        traps('Pozor, tady se často chybuje', [
+          ['vid', '<b>Dokonavé</b> sloveso odpovídá na otázku <i>co udělat?</i> (napsat). <b>Nedokonavé</b> na <i>co dělat?</i> (psát).'],
+          ['rozkazovací způsob', '<b>Čti, jdi, pojď, buď</b>. Tvary <b>čte, jde, bude</b> jsou oznamovací.'],
+          ['trpný rod', 'Poznáš ho podle <b>být</b> + tvar na <b>-n/-t</b>: <i>je postaven, byl napsán</i>.'],
+          ['3. osoba množného čísla', 'Tvar závisí na vzoru: <b>nesou, tisknou, kryjí, trpí, dělají</b>.'],
         ]),
       ], []),
     ],
@@ -243,22 +231,16 @@ export const M2B: CzLesson[] = [
           '<b>podezřelý</b> → <i>Šel k podezřelému</i> muži. (3. pád)',
           '<b>pořádaný</b> → <i>O pořádaném</i> festivalu se mluví. (6. pád)',
         ]),
-        trap('Tvar <b>kolega</b> se skloňuje <b>jako předseda</b>, ale 6. pád množného čísla je <b>o kolezích</b> (ne o kolegách). Kolega je mužský rod životný: kolegové, kolegů, kolegům.'),
-        trap('Přídavná jména <b>pracující, představující</b> a podobná se skloňují <b>jako jarní</b>: pracujícího, pracujícímu, pracujícím. Pozor na <b>-ího</b> (ne „-ýho“). V ženském rodě: <b>pracující, pracující, pracující</b> (stejný tvar).'),
       ], [
         ex('spisovný tvar', 'Doplň slovo „zvyklý“: „Dal jsem to ___ hostu.“ (3. pád)', [['3. pád, mužský rod: koncovka -ému.', '<b>zvyklému</b>']], 'zvyklému'),
         ex('spisovný tvar', 'Doplň slovo „nabízený“: „Koupili jsme ___ knihu.“', [['4. pád, ženský rod: koncovka -ou.', '<b>nabízenou</b>']], 'nabízenou'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: spisovnost a správný tvar', [
-        traps('Pozor, chyták (spisovnost)', [
-          ['oba → obou', '2. a 6. pád = <b>obou</b>, 3. a 7. pád = <b>oběma</b>. Nikdy ne „oběmi“, „obouch“.'],
-          ['kolega → kolezích', 'Ne „kolegách“.'],
-          ['nabízený, zaměřený, pořádaný', 'Přídavná jména typu mladý. Koncovky: -ého, -ému, -ém, -ým (m.); -ou (ž., 4. a 7. pád); -é (ž., 2. pád).'],
-          ['pracující, představující', 'Skloňují se jako jarní: -ího, -ímu, -ím. Ženský rod se nemění.'],
-          ['Dvouch? Dvěma?', 'Spisovně <b>dvou</b> (2., 6. pád), <b>dvěma</b> (3., 7. pád). „Dvouch“ neexistuje.'],
-          ['-ejch, -ej, -ma', 'Nespisovné koncovky; v testu je poznáš jako chybu.'],
-          ['sme, bysme, chcem', 'Spisovně: <b>jsme, bychom, chceme</b>.'],
-          ['mlíko, vokno', 'Spisovně: <b>mléko, okno</b>.'],
+      step('Na co si dát pozor', 'Na co si dát pozor: spisovnost a správný tvar', [
+        traps('Pozor, tady se často chybuje', [
+          ['nespisovné → spisovné', 'Spisovně: <b>jsme</b> (ne sme), <b>bychom</b> (ne bysme), <b>chceme</b> (ne chcem), <b>mléko</b> (ne mlíko), <b>okno</b> (ne vokno).'],
+          ['dobrého, dobrému', 'Spisovně <b>-ého, -ému</b>, ne „dobrýho, dobrýmu“.'],
+          ['dvou, dvěma', 'Spisovně <b>dvou</b> (2., 6. pád) a <b>dvěma</b> (3., 7. pád). Tvar „dvouch“ neexistuje.'],
+          ['pracující, představující', 'Skloňují se jako <b>jarní</b>: pracujícího, pracujícímu.'],
         ]),
       ], []),
     ],

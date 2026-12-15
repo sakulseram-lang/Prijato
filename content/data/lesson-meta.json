@@ -289,7 +289,7 @@
     "Vyjmenovaná slova",
     "Slova, která se pletou",
     "Předpona vy-/vý-",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 6
   },
@@ -301,7 +301,7 @@
     "Podstatná jména",
     "Přídavná jména",
     "Přivlastňovací jména",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 5
   },
@@ -313,7 +313,7 @@
     "Víc podmětů",
     "Zvláštní podměty",
     "Trpný rod",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 6
   },
@@ -324,7 +324,7 @@
     "Co s- a z- znamenají",
     "Dvojice slov",
     "Jak to poznat",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 3
   },
@@ -336,7 +336,7 @@
     "bě/bje, pě/pje, vě/vje",
     "Dvojí n",
     "ú / ů a další",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 6
   },
@@ -347,18 +347,17 @@
     "Velká písmena",
     "Dohromady × zvlášť",
     "Čísla slovy",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 3
   },
   "1.7": {
    "name": "Oprav 4 chyby",
-   "n": 4,
+   "n": 3,
    "titles": [
     "Jak se úloha řeší",
-    "Chyby z testů",
     "Tréninkové texty",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 3
   },
@@ -369,7 +368,7 @@
     "Deset slovních druhů",
     "Slovo se dvěma tvářemi",
     "Neohebná slova",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 5
   },
@@ -381,7 +380,7 @@
     "Číslo a rod",
     "Vzory",
     "Tabulka pádů",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 4
   },
@@ -392,7 +391,7 @@
     "Obecná a vlastní",
     "Hromadná, látková, pomnožná",
     "Nesklonná jména",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 3
   },
@@ -404,7 +403,7 @@
     "Zpodstatnělá a krátké tvary",
     "Stupňování",
     "Příslovce",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 4
   },
@@ -415,7 +414,7 @@
     "Druhy zájmen",
     "Tvary zájmen",
     "Číslovky",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 5
   },
@@ -426,7 +425,7 @@
     "Slovesné kategorie",
     "Časování",
     "Slovesný tvar složený",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 5
   },
@@ -436,7 +435,7 @@
    "titles": [
     "Spisovné a nespisovné",
     "Spisovný tvar slova",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 3
   },
@@ -447,7 +446,7 @@
     "Podmět a přísudek",
     "Druhy podmětu",
     "Druhy přísudku",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 6
   },
@@ -458,7 +457,7 @@
     "Předmět",
     "Přívlastek",
     "Příslovečné určení a doplněk",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 4
   },
@@ -469,7 +468,7 @@
     "Věta jednoduchá × souvětí",
     "Spojovací výrazy",
     "Větné členy a věty",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 3
   },
@@ -480,7 +479,7 @@
     "Co je vedlejší věta",
     "Spojky",
     "Postup",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 4
   },
@@ -490,7 +489,7 @@
    "titles": [
     "Poměry mezi větami",
     "Poměr v souvětí",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 3
   },
@@ -501,7 +500,7 @@
     "Čárka mezi větami",
     "Vložená věta a vsuvky",
     "Další pravidla",
-    "Chytáky z Cermatu"
+    "Na co si dát pozor"
    ],
    "ex": 3
   }

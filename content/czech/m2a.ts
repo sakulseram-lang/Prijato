@@ -40,7 +40,6 @@ export const M2A: CzLesson[] = [
           '<b>to</b> = zájmeno (<i>To je pravda</i>) × částice',
         ]),
         mem(L('1. Podívej se na <b>větu</b>, ne jen na slovo.', '2. Zkus nahradit slovo jiným slovem stejného druhu. Za <b>jí</b> zkus „oběd“: <i>Jí oběd</i> → je to sloveso (dosadím „jí“ → „snídá“).', '3. Zkus slovo ohnout. Když jde <b>myslí</b> změnit na <b>myslím</b>, je to sloveso. Když jde změnit na <b>mysl, mysli, myslí, myslích</b>, je to podstatné jméno.')),
-        trap('<b>Myslí</b> se v testu Cermatu objevilo ve větě, kde nešlo o sloveso: „<i>Myslí mu bloudilo slovo buldozer.</i>“ Bloudilo co? Slovo. Myslí tedy není podmět ani sloveso, je to <b>podstatné jméno ve 7. pádě</b> (čím? myslí). Obdobně <b>mysl</b>, <b>láska</b>, <b>ztráta</b>.'),
       ], [
         ex('slovní druh', 'Jaký slovní druh je slovo „se“ ve větě „Šli jsme se sestrou na procházku“?', [['Dá se nahradit „s“ a stojí před jménem?', 'Ano: <i>s sestrou</i> → „se“ je tu proto, že následují dvě souhlásky.'], ['Je to předložka.', '<b>předložka</b>']], 'předložka'),
         ex('slovní druh', 'Jaký slovní druh je slovo „jí“ ve větě „Babička jí polévku“?', [['Co babička dělá?', 'Jí = požívá jídlo, ptáme se: co dělá?'], ['Odpověď na „co dělá“ je sloveso.', '<b>sloveso</b> (jíst)']], 'sloveso'),
@@ -61,19 +60,15 @@ export const M2A: CzLesson[] = [
         sub('Jak počítat slabiky'),
         p('Slabik je tolik, kolik je v slově <b>samohlásek</b> (a, e, i, o, u, y a jejich dlouhé tvary), přičemž <b>dvojhlásky ou, au, eu</b> se počítají jako <b>jedna slabika</b>. Dále počítej <b>slabikotvorné r a l</b> (vlk, krk, smrk, prst): to je jedna slabika bez samohlásky.'),
         box('Příklady', ['<b>jednoslabičné:</b> před, přes, bez, ze, vlk, krk', '<b>dvouslabičné:</b> mezi (me-zi), vedle (ved-le), kolem, během, kromě, dnes, pouze (pou-ze)', '<b>tříslabičné:</b> uprostřed (u-pro-střed), pomocí, protože, dokonce']),
-        trap('Slovo <b>ouvej</b> je citoslovce a v testu stálo na místě podmětu: <i>Ozvalo se hlasité ouvej.</i> Je neohebné, <b>dvouslabičné</b> (ou-vej), ale <b>není předložka ani spojka</b>, a přesto je v textu podmětem.'),
       ], [
         ex('slabiky', 'Vypiš z věty <i>„Přes řeku vede most a hned za ním stojí hrad.“</i> všechny jednoslabičné předložky.', [['Najdi předložky: přes řeku, za ním.', ''], ['Spočítej slabiky.', '<b>přes</b> (1), <b>za</b> (1)']], 'přes, za'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: slovní druhy', [
-        traps('Pozor, chyták (slovní druhy)', [
-          ['se', 'Může být zájmeno (<i>myje se</i>), předložka (<i>jdu se sestrou</i> = s sestrou), nebo součást slovesa (<i>bojí se</i>). Cermat se ptal: <i>kolikrát je „se“ předložkou?</i> Zkus místo „se“ dosadit „s“, a jde-li to, je to předložka.'],
-          ['jí', 'Dvě slova: sloveso (<i>Jí oběd</i>) a zájmeno (<i>Dám jí knihu</i>). Zkus: dej <b>jí/ní</b> (zájmeno), <b>jí = jedl by</b> (sloveso).'],
-          ['myslí', 'Sloveso (<i>on myslí</i>) i podstatné jméno <b>mysl</b> (<i>myslí mu bloudilo</i>).'],
-          ['jednotce, ticho, tu', 'Slovo <b>jednotce</b> není číslovka, je to podstatné jméno (jednotka). <b>Ticho</b> je podstatné jméno, ne příslovce. Cermat to zkouší.'],
-          ['ouvej', 'Citoslovce, i když stojí jako podmět.'],
-          ['nesklonná slova (apartmá, kupé)', 'Jsou to podstatná jména, i když se nemění. Viz lekce 2.3.'],
-          ['dvouslabičné neohebné slovo', 'Najdi všechna neohebná slova a spočítej slabiky. Nezapomeň na předložky, spojky a příslovce.'],
+      step('Na co si dát pozor', 'Na co si dát pozor: slovní druhy', [
+        traps('Pozor, tady se často chybuje', [
+          ['se', 'Je to <b>předložka</b>, když ho jde nahradit „s“: <i>jdu se sestrou</i> (s sestrou). Jinak je to zájmeno nebo část slovesa: <i>myje se, bojí se</i>.'],
+          ['jí', 'Sloveso: <i>Pes jí maso.</i> Zájmeno: <i>Dám jí knihu.</i>'],
+          ['myslí', 'Sloveso: <i>on myslí</i>. Podstatné jméno <b>mysl</b> v 7. pádě: <i>Myslí mu bloudilo slovo.</i>'],
+          ['apartmá, kupé', 'Jsou to podstatná jména, i když se nemění.'],
         ]),
       ], []),
     ],
@@ -134,7 +129,6 @@ export const M2A: CzLesson[] = [
         box('Poznání rodu', ['<b>ten</b> dům, ten pes, ten muž → mužský rod', '<b>ta</b> kniha, ta růže, ta píseň, ta kost → ženský rod', '<b>to</b> město, to moře, to kuře, to stavení → střední rod']),
         box('Mužský rod: životný × neživotný', ['<b>životný</b> (osoby a zvířata): ten pán, ten pes, ten muž, ten kluk', '<b>neživotný</b> (věci, rostliny): ten hrad, ten strom, ten stroj, ten stůl']),
         mem(L('1. Rod poznáš dosazením <b>ten / ta / to</b>.', '2. U mužského rodu rozlišuj <b>životný</b> a <b>neživotný</b>: životný mají osoby a zvířata.', '3. Čísla jsou jednotné a množné. Některá slova mají jen množné číslo (dveře, kalhoty).')),
-        trap('<b>Děti</b> je ženský rod množného čísla (ty děti jsou, ne ti). <b>Lidé</b> je mužský životný. <b>Kuře</b> je střední rod. Podstatná jména typu <b>průvodčí, choť</b> (typ A) mají v 1. pádě jednotného čísla stejný tvar pro muže i ženu. Rod poznáš až při skloňování nebo z kontextu: <i>s průvodčím × s průvodčí</i>. U slov typu <b>číšník, vědkyně</b> (typ B) rod poznáš hned z tvaru.'),
       ], [
         ex('rod', 'Urči rod: <i>stroj, kost, moře, hrdina, popleta.</i>', [['Dosaď ten/ta/to.', L('ten stroj → <b>mužský rod neživotný</b>', 'ta kost → <b>ženský rod</b>', 'to moře → <b>střední rod</b>', 'ten hrdina → <b>mužský rod životný</b>', 'ten / ta popleta → <b>mužský i ženský rod</b> (podle toho, o koho jde)')]], 'stroj m. neživ., kost ž., moře stř., hrdina m. živ., popleta m. i ž.'),
       ]),
@@ -145,7 +139,6 @@ export const M2A: CzLesson[] = [
         box('Ženský rod', ['<b>žena</b> (-a): žena, kniha, voda, hora', '<b>růže</b> (-e, -ě): růže, židle, ulice, země', '<b>píseň</b> (měkká souhláska): píseň, koupel, nádrž, stráň, hůl', '<b>kost</b> (souhláska, 2. pád -i): kost, noc, věc, ves, mysl']),
         box('Střední rod', ['<b>město</b> (-o): město, okno, slovo, jablko', '<b>moře</b> (-e): moře, pole, srdce', '<b>kuře</b> (-ě, množné -ata): kuře, děvče, zvíře', '<b>stavení</b> (-í): stavení, nádraží, náměstí']),
         mem(L('1. Nejdřív rod, pak koncovka 1. pádu.', '2. U <b>píseň × kost</b> pomůže 2. pád jednotného čísla: <b>písně</b> (-e) × <b>kosti</b> (-i).', '3. U <b>kuře × moře</b> pomůže množné číslo: <b>kuřata</b> × <b>moře</b>.')),
-        trap('Množné číslo od <b>kuře</b> je <b>kuřata</b>, ne „kuřeta“ (a ne „kuře“ jako u slova moře). A <b>kolega</b> se skloňuje jako <b>předseda</b>, ale 6. pád množného čísla je <b>o kolezích</b>.'),
       ], [
         ex('vzor', 'Urči vzor slov: <i>zloději, nádrže, koupelí, příznivců</i>.', [['Najdi základní tvar v 1. pádě jednotného čísla.', L('zloději ← zloděj (muž)', 'nádrže ← nádrž (píseň)', 'koupelí ← koupel (píseň)', 'příznivců ← příznivec (muž)')]], 'muž, píseň, píseň, muž'),
       ]),
@@ -167,17 +160,13 @@ export const M2A: CzLesson[] = [
           '<b>moře:</b> moře, moře, moři, moře, moře!, o moři, s mořem | moře, moří, mořím, moře, moře!, o mořích, s moři',
         ]),
       ], []),
-      step('Chytáky z Cermatu', 'Chytáky z testů: podstatná jména', [
+      step('Na co si dát pozor', 'Na co si dát pozor: podstatná jména', [
         p('V testech Cermatu se po tobě nežádá jen určit pád. Často máš <b>vypsat tři podstatná jména, která splňují víc podmínek najednou</b> (pád + slabiky + rod + vzor). Postup:'),
         mem(L('1. Najdi <b>všechna</b> podstatná jména v dané části textu.', '2. U každého zapiš: základní tvar, rod, vzor, pád, číslo, počet slabik.', '3. Škrtej, dokud nezůstanou jen ta, která splňují <b>všechno</b>. Za špatně napsané slovo se body ztrácejí.')),
-        traps('Pozor, chyták (podstatná jména)', [
-          ['Vypiš podstatná jména vzoru muž', 'Hledej slova jako <b>zloději, příznivců, zvonaře</b> (základní tvary zloděj, příznivec, zvonař). Podstatná jména na -ec, -ař, -ěj patří k <b>muži</b>.'],
-          ['Vypiš podstatná jména vzoru píseň (ve všech pádech)', 'Hledej slova jako <b>nádrž, koupel, stráň</b>. Ve větě mohou stát v jiném pádě (nádrže, koupelí, stráních). Vždycky si je převeď do 1. pádu a podívej se na vzor.'],
-          ['Podstatná jména středního rodu tříslabičná v 1. pádě jednotného čísla', 'Hledej 1. pád jednotného čísla, ne všechna střední jména. Např. <b>sluníčko, nádraží, stavení, pozorování</b>. Slabiky počítej v 1. pádě jednotného čísla.'],
-          ['Podstatná jména ve 4. pádě: dvouslabičná', 'Zeptej se: <b>koho? co?</b> + sloveso. Např. <i>koupil auto, vidí dům, drží míč</i>. Pozor na 1. a 4. pád množného čísla: <i>Děti čtou knihy</i> (děti = 1. pád, knihy = 4. pád).'],
-          ['3., 6., 7. pád', '3. pád: komu? čemu? (k lesu, díky pomoci). 6. pád: vždy s předložkou (o, na, v, po, při). 7. pád: s kým? s čím? (s dobrou chutí).'],
-          ['Kuře, kuřata', 'Množné číslo středního rodu <b>kuře</b> je <b>kuřata</b>.'],
-          ['Kolega, o kolezích', 'Mužský rod životný, vzor předseda, ale množné číslo: kolegové, o kolezích, kolegům.'],
+        traps('Pozor, tady se často chybuje', [
+          ['kuře → kuřata', 'Množné číslo je <b>kuřata</b>, ne „kuřeta“.'],
+          ['děti, lidé', '<b>Děti</b> je ženský rod, <b>lidé</b> je mužský životný.'],
+          ['Vypiš podstatná jména vzoru…', 'Každé slovo nejdřív převeď do 1. pádu: <b>zloději</b> → zloděj → vzor <b>muž</b>. Až potom určuj vzor.'],
         ]),
       ], []),
     ],
@@ -224,27 +213,21 @@ export const M2A: CzLesson[] = [
         box('Hromadná jména', ['<b>listí</b> (listy), <b>kamení</b> (kameny), <b>dříví</b> (polena), <b>ptactvo</b>, <b>mládež</b>, <b>lidstvo</b>']),
         box('Látková jména', ['<b>voda, mléko, zlato, písek, sůl, cukr, mouka</b>', 'Nejde je spočítat: „dva písky“ je divné.']),
         box('Pomnožná jména (jen množné číslo)', ['<b>kalhoty, nůžky, brýle, hodiny (stroj), dveře, housle, šaty</b>', '<b>Vánoce, Velikonoce, narozeniny, prázdniny, Čechy, Tatry</b>', 'Některá mají význam jen v množném čísle: dveře, kalhoty. Když řekneš „dvoje dveře“, počítáš jako dvojice.']),
-        trap('<b>Toxiny</b> není pomnožné jméno: existuje i jednotné číslo <b>toxin</b>. Naopak <b>dveře</b> jsou pomnožné (neexistuje „dveř“). <b>Silo</b> je jednotné číslo. Pomnožné jméno má <b>pouze</b> množné číslo, ne jen tvar v množném čísle.'),
-        trap('<b>Děti</b> nejsou pomnožné (existuje <b>dítě</b>). <b>Lidé</b> nejsou pomnožné (existuje <b>člověk</b>), tvar množného čísla jiný. A <b>hodiny</b> mají význam „stroj na měření času“ (pomnožné) i význam „vyučovací hodiny“ (jednotné číslo: hodina).'),
       ], [
         ex('pomnožná', 'Který z následujících tvarů je pomnožné jméno: <i>dveře, toxiny, domy, kola</i>?', [['U každého zkus jednotné číslo.', L('dveře → „dveř“ neexistuje', 'toxiny → toxin existuje', 'domy → dům', 'kola → kolo')]], 'dveře'),
       ]),
       step('Nesklonná jména', 'Nesklonná podstatná jména', [
         p('<b>Nesklonná</b> podstatná jména nemění tvar ve všech pádech. Nejčastěji jsou to slova <b>cizího původu</b>: <b>kupé, taxi, apartmá, menu, hobby, tabu, klišé, interview, alibi</b>.'),
         box('Příklady nesklonných jmen', ['to <b>kupé</b>, v <b>kupé</b>, s <b>kupé</b>', 'to <b>taxi</b>, jedu <b>taxi</b>, o <b>taxi</b>', 'v našem <b>apartmá</b>, bez <b>apartmá</b>, o <b>apartmá</b>']),
-        trap('Cermat dal vedle sebe sklonná a nesklonná jména: <i>praxe</i> (praxi, praxí), <i>mínění</i> (o mínění, s míněním), <i>bankovka</i> (bankovku) se skloňují. Jen <b>apartmá</b> (v apartmá, s apartmá) zůstává stejné.'),
         mem(L('1. Nesklonné jméno má <b>stejný tvar ve všech pádech</b>.', '2. Poznáš ho tak, že zkusíš změnit pád: <b>apartmá, apartmá, apartmá …</b>', '3. Slova typu <i>nádraží, mínění</i> se mění v jiných pádech (nádraží → nádražím), proto jsou sklonná.')),
       ], [
         ex('nesklonné', 'Které z těchto jmen je nesklonné: <i>taxi, kuře, praxe, nádraží</i>?', [['Zkus měnit pády: o taxi, s taxi.', 'Tvar zůstává stejný.'], ['Ostatní se mění: kuřete, praxi, nádražím.', '']], 'taxi'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: druhy podstatných jmen', [
-        traps('Pozor, chyták (druhy jmen)', [
-          ['Pomnožné × množné číslo', '<b>Dveře</b> jsou pomnožné (neexistuje „dveř“). <b>Toxiny, domy, koně</b> nejsou: mají jednotné číslo.'],
-          ['Nesklonné jméno', 'Nejčastěji slova cizího původu: <b>apartmá, kupé, taxi, menu, hobby</b>. Tvar se ve větě nemění.'],
-          ['Hromadná × látková', '<b>listí, ptactvo</b> = hromadná (skupina), <b>voda, písek</b> = látková.'],
-          ['Zpodstatnělé přídavné jméno', 'Vypadá jako přídavné jméno, ale funguje jako podstatné: <b>nemocný, vedoucí, dotyčný</b>. Viz lekce 2.4.'],
-          ['Typ A × typ B', '<b>Průvodčí, choť</b> (typ A): rod z kontextu. <b>Číšník, vědkyně</b> (typ B): rod z tvaru.'],
-          ['Vlastní jména', 'Velké písmeno, ale pozor: <b>Země</b> (planeta) × <b>země</b> (obecné).'],
+      step('Na co si dát pozor', 'Na co si dát pozor: druhy podstatných jmen', [
+        traps('Pozor, tady se často chybuje', [
+          ['dveře × toxiny', '<b>Dveře</b> mají jen množné číslo (pomnožné). <b>Toxiny</b> ne, existuje i <i>toxin</i>. <b>Děti</b> také ne, existuje <i>dítě</i>.'],
+          ['apartmá × praxe', '<b>Apartmá</b> se nemění (<i>v apartmá</i>). <b>Praxe</b> se skloňuje (<i>v praxi</i>).'],
+          ['listí × voda', '<b>Listí</b> je hromadné jméno (skupina), <b>voda</b> je látkové.'],
         ]),
       ], []),
     ],
@@ -282,8 +265,6 @@ export const M2A: CzLesson[] = [
           '<b>přivlastňovací:</b> otcův, matčin, sestřin, Petrův',
         ]),
         mem(L('1. <b>Tvrdá</b> mají v 1. pádě mužského rodu koncovku <b>-ý</b> (mladý).', '2. <b>Měkká</b> mají vždy <b>-í</b> (jarní, cizí).', '3. <b>Přivlastňovací</b> mají koncovky -ův/-in a při skloňování se mění: otcova, otcovo.')),
-        trap('Slova jako <b>poslední, další, cizí, domácí, ranní</b> jsou <b>měkká</b>, i když se na první pohled zdají být „obyčejná“. Cermat v testu požadoval: <i>vypiš tři přídavná jména, která se skloňují podle vzoru jarní</i>. Hledej slova s koncovkou <b>-í</b> (a ne -í ve sloves).'),
-        trap('V množném čísle se ptej: <b>které</b> je pád? <b>Pomalá ztráta × pomalou ztrátu</b>. Koncovky se mění podle pádu a rodu.'),
       ], [
         ex('vzor', 'Urči vzor: <i>poslední, malý, matčin, domácí.</i>', [['Podívej se na koncovku v 1. pádě.', L('poslední → <b>jarní</b> (měkké)', 'malý → <b>mladý</b> (tvrdé)', 'matčin → <b>přivlastňovací</b>', 'domácí → <b>jarní</b> (měkké)')]], 'jarní, mladý, přivlastňovací, jarní'),
       ]),
@@ -291,7 +272,6 @@ export const M2A: CzLesson[] = [
         p('<b>Zpodstatnělé přídavné jméno</b> vypadá a skloňuje se jako přídavné jméno, ale ve větě má <b>funkci podstatného jména</b> (nemá žádné podstatné jméno, ke kterému by se vztahovalo).'),
         box('Zpodstatnělá přídavná jména', ['<b>nemocný</b> (Nemocný odpočívá.), <b>vedoucí</b> (Vedoucí zavolal.), <b>dotyčný</b>, <b>přítomný</b>, <b>cestující</b>, <b>zaměstnaný</b>', '<b>mladí</b>, <b>staří</b>, <b>moudří</b>, <b>chudí</b> (Chudí potřebují pomoc.)']),
         box('Krátké tvary přídavných jmen', ['<b>starý → stár</b> (Je stár.), <b>rád</b>, <b>hoden</b>, <b>povinen</b>, <b>vinen</b>, <b>schopen</b>, <b>ochoten</b>, <b>zdráv</b>, <b>spokojen</b>, <b>nemocen</b>', 'Krátký tvar se používá jen v 1. pádě jednotného i množného čísla.']),
-        trap('Přídavné jméno <b>tichou</b> ve větě <i>„Šel tichou ulicí.“</i> není krátký tvar. Je to dlouhý tvar ženského rodu v 7. pádě. Cermat v testu požadoval, aby žák rozhodl, které z přídavných jmen je v krátkém tvaru (<i>stár, rád, hoden</i>).'),
       ], [
         ex('zpodstatnělé', 'Ve větě <i>„Nemocný potřebuje klid.“</i> je slovo „nemocný“:', [['Má věta další podstatné jméno?', 'Ne.'], ['Slovo skloňuji jako přídavné jméno.', '<b>zpodstatnělé přídavné jméno</b>']], 'zpodstatnělé přídavné jméno'),
       ]),
@@ -317,15 +297,12 @@ export const M2A: CzLesson[] = [
       ], [
         ex('příslovce', 'Utvoř příslovce od přídavného jména: <i>tichý, jízlivý, zřejmý.</i>', [['Přidej -e/-ě nebo -y.', L('tichý → <b>tiše</b> (změkčení ch → š)', 'jízlivý → <b>jízlivě</b>', 'zřejmý → <b>zřejmě</b>')]], 'tiše, jízlivě, zřejmě'),
       ]),
-      step('Chytáky z Cermatu', 'Chytáky z testů: přídavná jména a příslovce', [
-        traps('Pozor, chyták (přídavná jména)', [
-          ['Zpodstatnělé přídavné jméno', 'Vypadá jako přídavné jméno, ale stojí místo podstatného: <b>dotyčný</b>, <b>přítomný</b>. Cermat se ptal, kolik zpodstatnělých přídavných jmen je v odstavci. Zkus: <i>Jaké podstatné jméno si k slovu domyslím?</i> Žádné? Pak je zpodstatnělé.'],
-          ['Krátké tvary', '<b>stár</b>, <b>rád</b>, <b>hoden</b> jsou krátké tvary. Slovo <b>tichou</b> ne (dlouhý tvar ženského rodu).'],
-          ['Vzor jarní', 'Měkká přídavná jména: <b>poslední, další, jarní, cizí, domácí</b>. Hledej koncovku -í.'],
-          ['Přivlastňovací × tvrdá', '<b>Otcův, matčin, Petrův</b> jsou přivlastňovací. Slovo <b>otcovský</b> už přivlastňovací není, je to tvrdé přídavné jméno (jako mladý).'],
-          ['Přídavná jména v 7. pádě množného čísla', 'Ptej se: <i>s jakými?</i> Např. <b>s vychytralými, s novými, s jarními</b>.'],
-          ['Stupňování', '<b>nejsyrovější</b>, <b>nejznámější</b> (ne „nejznámnější“), <b>nejvýznamnější</b>.'],
-          ['Příslovce × předložka', '<b>kolem</b> domu (předložka) × <b>jít kolem</b> (příslovce).'],
+      step('Na co si dát pozor', 'Na co si dát pozor: přídavná jména a příslovce', [
+        traps('Pozor, tady se často chybuje', [
+          ['poslední, další, jarní', 'Jsou to měkká přídavná jména (vzor <b>jarní</b>) a mají <b>-í</b>.'],
+          ['stár, rád, hoden', 'Jsou to krátké tvary. <b>Tichou</b> krátký tvar není, je dlouhý.'],
+          ['dotyčný, nemocný', 'Zpodstatnělé přídavné jméno stojí místo podstatného: <i>Nemocný spí.</i>'],
+          ['otcův × otcovský', '<b>Otcův</b> je přivlastňovací (čí?). <b>Otcovský</b> je obyčejné přídavné jméno (jaký?).'],
         ]),
       ], []),
     ],
