@@ -283,192 +283,225 @@
  "cz": {
   "1.1": {
    "name": "i/y v kořenech",
-   "n": 3,
+   "n": 5,
    "titles": [
+    "Jak se rozhoduje",
     "Vyjmenovaná slova",
-    "Dvojice slov",
-    "Předpona vy-"
+    "Slova, která se pletou",
+    "Předpona vy-/vý-",
+    "Chytáky z Cermatu"
    ],
-   "ex": 4
+   "ex": 6
   },
   "1.2": {
    "name": "i/y v koncovkách",
-   "n": 3,
+   "n": 5,
    "titles": [
-    "Tvrdá a měkká souhláska",
+    "Tvrdá a měkká",
+    "Podstatná jména",
     "Přídavná jména",
-    "Přivlastňovací přídavná jména"
+    "Přivlastňovací jména",
+    "Chytáky z Cermatu"
    ],
    "ex": 5
   },
   "1.3": {
    "name": "Shoda přísudku s podmětem",
-   "n": 3,
+   "n": 5,
    "titles": [
-    "Ženský a střední rod",
-    "Mužský rod",
-    "Několik podmětů a číslovka"
+    "Jak shoda funguje",
+    "Víc podmětů",
+    "Zvláštní podměty",
+    "Trpný rod",
+    "Chytáky z Cermatu"
    ],
-   "ex": 3
+   "ex": 6
   },
   "1.4": {
    "name": "s-/z-/vz-",
-   "n": 3,
+   "n": 4,
    "titles": [
-    "Předpony s-, z-, vz-",
-    "Předložky s a z",
-    "Dvojice slov"
+    "Co s- a z- znamenají",
+    "Dvojice slov",
+    "Jak to poznat",
+    "Chytáky z Cermatu"
    ],
    "ex": 3
   },
   "1.5": {
    "name": "Skupiny hlásek",
-   "n": 3,
+   "n": 5,
    "titles": [
-    "mě a mně",
-    "ú a ů",
-    "Dvojí n a objetí"
+    "mě / mně",
+    "bě/bje, pě/pje, vě/vje",
+    "Dvojí n",
+    "ú / ů a další",
+    "Chytáky z Cermatu"
    ],
-   "ex": 3
+   "ex": 6
   },
   "1.6": {
    "name": "Velká písmena, dohromady a zvlášť",
-   "n": 3,
+   "n": 4,
    "titles": [
     "Velká písmena",
-    "Dohromady, nebo zvlášť",
-    "Číslovky a přejatá slova"
+    "Dohromady × zvlášť",
+    "Čísla slovy",
+    "Chytáky z Cermatu"
    ],
    "ex": 3
   },
   "1.7": {
    "name": "Oprav 4 chyby",
-   "n": 2,
+   "n": 4,
    "titles": [
-    "Postup",
-    "Kontrola věty"
+    "Jak se úloha řeší",
+    "Chyby z testů",
+    "Tréninkové texty",
+    "Chytáky z Cermatu"
    ],
-   "ex": 1
+   "ex": 3
   },
   "2.1": {
    "name": "Slovní druhy",
-   "n": 2,
+   "n": 4,
    "titles": [
     "Deset slovních druhů",
-    "Homonyma"
+    "Slovo se dvěma tvářemi",
+    "Neohebná slova",
+    "Chytáky z Cermatu"
    ],
-   "ex": 2
+   "ex": 5
   },
   "2.2": {
    "name": "Podstatná jména: pád, číslo, rod, vzor",
-   "n": 3,
+   "n": 5,
    "titles": [
-    "Pád a číslo",
-    "Rod a vzor",
-    "4., 6. a 7. pád"
+    "Pády",
+    "Číslo a rod",
+    "Vzory",
+    "Tabulka pádů",
+    "Chytáky z Cermatu"
    ],
-   "ex": 3
+   "ex": 4
   },
   "2.3": {
    "name": "Druhy podstatných jmen",
-   "n": 2,
+   "n": 4,
    "titles": [
-    "Podle významu",
-    "Zpodstatnělá, nesklonná, činitelská"
+    "Obecná a vlastní",
+    "Hromadná, látková, pomnožná",
+    "Nesklonná jména",
+    "Chytáky z Cermatu"
    ],
-   "ex": 2
+   "ex": 3
   },
   "2.4": {
    "name": "Přídavná jména a příslovce",
-   "n": 3,
+   "n": 5,
    "titles": [
+    "Druhy přídavných jmen",
+    "Zpodstatnělá a krátké tvary",
     "Stupňování",
     "Příslovce",
-    "Předložkové vazby"
+    "Chytáky z Cermatu"
    ],
-   "ex": 3
+   "ex": 4
   },
   "2.5": {
    "name": "Zájmena a číslovky",
-   "n": 3,
+   "n": 4,
    "titles": [
     "Druhy zájmen",
-    "Vztažná zájmena a svůj",
-    "Oba, dva, druhy číslovek"
+    "Tvary zájmen",
+    "Číslovky",
+    "Chytáky z Cermatu"
    ],
-   "ex": 3
+   "ex": 5
   },
   "2.6": {
    "name": "Slovesa",
-   "n": 3,
+   "n": 4,
    "titles": [
-    "Osoba, čas, způsob",
-    "Rod a vid",
-    "Přechodníky a rozkaz"
+    "Slovesné kategorie",
+    "Časování",
+    "Slovesný tvar složený",
+    "Chytáky z Cermatu"
    ],
-   "ex": 3
+   "ex": 5
   },
   "2.7": {
    "name": "Spisovné tvary",
-   "n": 2,
+   "n": 3,
    "titles": [
-    "Nespisovné tvary",
-    "Příčestí"
+    "Spisovné a nespisovné",
+    "Spisovný tvar slova",
+    "Chytáky z Cermatu"
    ],
-   "ex": 2
+   "ex": 3
   },
   "3.1": {
    "name": "Základní skladební dvojice",
-   "n": 2,
+   "n": 4,
    "titles": [
     "Podmět a přísudek",
-    "Dvojčlenná a jednočlenná věta"
+    "Druhy podmětu",
+    "Druhy přísudku",
+    "Chytáky z Cermatu"
    ],
-   "ex": 2
+   "ex": 6
   },
   "3.2": {
    "name": "Rozvíjející větné členy",
-   "n": 2,
+   "n": 4,
    "titles": [
-    "Předmět a příslovečné určení",
-    "Přívlastek a přístavek"
+    "Předmět",
+    "Přívlastek",
+    "Příslovečné určení a doplněk",
+    "Chytáky z Cermatu"
    ],
-   "ex": 2
+   "ex": 4
   },
   "3.3": {
    "name": "Věta jednoduchá a souvětí",
-   "n": 2,
+   "n": 4,
    "titles": [
-    "Jednoduchá věta a souvětí",
-    "Souřadné a podřadné souvětí"
+    "Věta jednoduchá × souvětí",
+    "Spojovací výrazy",
+    "Větné členy a věty",
+    "Chytáky z Cermatu"
    ],
-   "ex": 2
+   "ex": 3
   },
   "3.4": {
    "name": "Druhy vedlejších vět",
-   "n": 2,
+   "n": 4,
    "titles": [
-    "Podmětná, předmětná, přívlastková",
-    "Příslovečné věty"
+    "Co je vedlejší věta",
+    "Spojky",
+    "Postup",
+    "Chytáky z Cermatu"
    ],
-   "ex": 2
+   "ex": 4
   },
   "3.5": {
    "name": "Významové poměry",
-   "n": 2,
+   "n": 3,
    "titles": [
-    "Poměry podle spojky",
-    "Doplň spojku"
+    "Poměry mezi větami",
+    "Poměr v souvětí",
+    "Chytáky z Cermatu"
    ],
-   "ex": 2
+   "ex": 3
   },
   "3.6": {
    "name": "Interpunkce a stavba věty",
-   "n": 3,
+   "n": 4,
    "titles": [
-    "Čárky",
-    "Přímá a nepřímá řeč",
-    "Gramatická správnost"
+    "Čárka mezi větami",
+    "Vložená věta a vsuvky",
+    "Další pravidla",
+    "Chytáky z Cermatu"
    ],
    "ex": 3
   }

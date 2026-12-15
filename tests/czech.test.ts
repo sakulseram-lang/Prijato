@@ -14,11 +14,13 @@ describe('české lekce 1.1–3.6', () => {
     expect(ids).toHaveLength(20);
     expect(Object.keys(CZ_LESSONS).sort()).toEqual([...ids].sort());
   });
-  it.each(lessons.map((l) => [l.id, l] as const))('lekce %s má kroky, příklad s řešením a mini-test o 6 úlohách', (_id, l) => {
+  it.each(lessons.map((l) => [l.id, l] as const))('lekce %s má kroky, příklad s řešením a kartičky a banku mini-testu', (_id, l) => {
     expect(l.steps.length).toBeGreaterThanOrEqual(1);
     expect(l.steps.some((s) => s.examples.length > 0)).toBe(true);
     for (const s of l.steps) for (const e of s.examples) { expect(e.s.length).toBeGreaterThan(0); expect(e.r).toBeTruthy(); }
-    expect(l.bank).toHaveLength(6);
+    expect(l.bank.length).toBeGreaterThanOrEqual(6);
+    expect(l.cards.length).toBeGreaterThanOrEqual(6);
+    for (const c of l.cards) { expect(c[0].length).toBeGreaterThan(2); expect(c[1].length).toBeGreaterThan(1); }
     for (const q of l.bank) {
       expect(q.o.length).toBeGreaterThanOrEqual(2);
       expect(new Set(q.o).size).toBe(q.o.length);
@@ -29,7 +31,7 @@ describe('české lekce 1.1–3.6', () => {
   it('obsah používá jen povolené značky (žádné <br2> apod.) a neobsahuje zbytky šablon', () => {
     const bad: string[] = [];
     for (const l of lessons) {
-      const html = [l.name, ...l.steps.flatMap((s) => [s.title, s.heading, s.html, ...s.examples.flatMap((e) => [e.typ, e.q, e.z, e.r, ...e.s.flat()])]), ...l.bank.flatMap((q) => [q.q, q.why, ...q.o])].join('\n');
+      const html = [l.name, ...l.steps.flatMap((s) => [s.title, s.heading, s.html, ...s.examples.flatMap((e) => [e.typ, e.q, e.z, e.r, ...e.s.flat()])]), ...l.bank.flatMap((q) => [q.q, q.why, ...q.o]), ...l.cards.flat()].join('\n');
       for (const t of tagsOf(html)) if (!ALLOWED.has(t)) bad.push(`${l.id}: <${t}>`);
       if (/undefined|\[OVĚŘIT\]|\bnull\b|\$\{/.test(html)) bad.push(`${l.id}: zbytek šablony`);
     }
@@ -40,7 +42,7 @@ describe('české lekce 1.1–3.6', () => {
 describe('modulové testy češtiny', () => {
   it('jsou v registru testů a mají očekávaný počet bodů', () => {
     const sum = (k: string) => CZ_TESTS[k].tasks.reduce((a, t) => a + t.pts, 0);
-    expect(sum('cj1')).toBe(11); expect(sum('cj2')).toBe(12); expect(sum('cj3')).toBe(11);
+    expect(sum("cj1")).toBe(15); expect(sum("cj2")).toBe(14); expect(sum("cj3")).toBe(14);
     for (const k of Object.keys(CZ_TESTS)) expect(TESTS[k].tasks.map((t) => t.id)).toEqual(CZ_TESTS[k].tasks.map((t) => t.id));
   });
   it('úlohy odkazují na existující lekce a mají rozbor; id jsou jedinečná', () => {
@@ -58,9 +60,11 @@ describe('modulové testy češtiny', () => {
     }
   });
   it('textové odpovědi: mezery a tečka nevadí, velikost písmen jen tam, kde se hlídá', () => {
-    const a3 = CZ_TESTS.cj1.tasks.find((x) => x.id === 'A3')!, a1 = CZ_TESTS.cj1.tasks.find((x) => x.id === 'A1')!;
+    const a1 = CZ_TESTS.cj1.tasks.find((x) => x.id === 'A1')!;
+    const a3 = { ...CZ_TESTS.cj3.tasks.find((x) => x.id === 'A3')!, id: 'X', cap: true, acc: ['Vysokých Tater'] };
     expect(gradeTask(a1, { A1: '  Byly. ' }).got).toBe(1);
-    expect(gradeTask(a3, { A3: 'Vysokých  Tater' }).got).toBe(1);
-    expect(gradeTask(a3, { A3: 'vysokých Tater' }).got).toBe(0);
+    expect(gradeTask(a1, { A1: 'BYLY' }).got).toBe(1);
+    expect(gradeTask(a3, { X: 'Vysokých  Tater' }).got).toBe(1);
+    expect(gradeTask(a3, { X: 'vysokých Tater' }).got).toBe(0);
   });
 });

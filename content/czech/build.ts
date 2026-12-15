@@ -1,9 +1,11 @@
 // Pomocné funkce na stavbu českých lekcí a testů. Obsah je náš (ne od uživatele), proto smí obsahovat HTML (br, b, i, span).
-import type { CzQ, CzStep } from './types';
+import type { CzCard, CzQ, CzStep } from './types';
 import type { TestTask } from '@/lib/engine/grade';
 
 export const step = (title: string, heading: string, html: string[], examples: CzStep['examples'] = []): CzStep => ({ title, heading, html: html.join(''), examples });
 export const ex = (typ: string, q: string, s: [string, string][], r: string): CzStep['examples'][number] => ({ typ, q, z: '', s, r });
+/** Kartička: otázka, odpověď, vysvětlení. */
+export const card = (q: string, a: string, why = ''): CzCard => [q, a, why];
 /** Řádky pod sebou. */
 export const L = (...lines: string[]) => lines.join('<br>');
 
