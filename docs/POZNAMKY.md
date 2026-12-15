@@ -6,7 +6,7 @@
 
 ## Zámky na obsah (fáze 6)
 - **Hotovo (matematika, lekce):** texty lekcí jsou jen na serveru (`lib/lessons-server.ts`, `import 'server-only'`, build selže při importu z klienta). Klient má jen názvy a počty kroků (`content/data/lesson-meta.json`, generuje `npx vite-node scripts/gen-lesson-meta.ts`).
-- Stránky `/lekce/[id]`, `/mini/[id]`, `/karticky/[id]` jsou `force-dynamic` a před vykreslením volají `canViewLesson` (`lib/access.ts`): zdarma X.1, jinak funkce `entitled()` v databázi. Zámek se zapíná `PAYWALL=1`, výchozí je vypnuto, dokud nejsou hotové platby.
+- Stránky `/lekce/[id]`, `/mini/[id]`, `/karticky/[id]` jsou `force-dynamic` a před vykreslením volají `canViewLesson` (`lib/access.ts`): zdarma X.1, jinak funkce `entitled()` v databázi. Zámek řídí `PAYWALL` (1/0), bez ní platí `PAYWALL_DEFAULT` v `lib/access-rules.ts`. **Dočasně je výchozí zapnuto** kvůli náhledu na Vercelu; před spuštěním přepnout podle toho, jestli jsou hotové platby.
 - Ověřeno: žádný úryvek lekce (104 z 104) není v klientském JS ani v HTML zamčené stránky.
 - **Zbývá (fáze 2 zámků):** čeština (`CZ_LESSONS` je v klientském balíčku kvůli denní banky úloh), testy nanečisto a modulové testy (`TESTS` s odpověďmi), banky denního procvičování a generátory mini-testů. Řešení: poslat je ze serveru po kontrole balíčku (API nebo server komponenta), ne importovat do klienta.
 - Dokud tohle není hotové, `PAYWALL=1` zamyká jen matematické lekce, kartičky a mini-test stránky, ne obsah, který je v balíčku stránky.

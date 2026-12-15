@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isFreeLesson, paywallOn } from '../lib/access-rules';
+import { isFreeLesson, paywallOn, PAYWALL_DEFAULT } from '../lib/access-rules';
 import meta from '../content/data/lesson-meta.json';
 import lessons from '../content/data/lessons.json';
 
@@ -8,8 +8,8 @@ describe('zámky na lekce', () => {
     expect(['1.1', '2.1', '3.1', '4.1'].every(isFreeLesson)).toBe(true);
     expect(['1.2', '2.3', '4.8', '1.11'].some(isFreeLesson)).toBe(false);
   });
-  it('zámek je ve výchozím stavu vypnutý a zapíná se jen PAYWALL=1', () => {
-    expect(paywallOn({})).toBe(false);
+  it('proměnná PAYWALL má přednost před výchozím stavem', () => {
+    expect(paywallOn({})).toBe(PAYWALL_DEFAULT);
     expect(paywallOn({ PAYWALL: '0' })).toBe(false);
     expect(paywallOn({ PAYWALL: '1' })).toBe(true);
   });
