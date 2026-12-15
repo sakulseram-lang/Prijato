@@ -32,7 +32,7 @@ export function TestsHub() {
 
       <GoalStrip />
       <LockBanner subject="ma" />
-      {!vs.length && (
+      {!vs.length && !(ac.ready && ac.ma && ac.cz && ac.loggedIn) && (
         <section className="card" style={{ padding: 20, display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', background: 'linear-gradient(135deg,#E7F7EC,#fff 70%)', border: '2px solid #16A34A' }}>
           <span style={{ fontSize: 30 }}>🎁</span>
           <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: 2 }}><b className="sg" style={{ fontSize: 20 }}>Začni zdarma vstupním testem</b><span className="muted">Zjistíš, jak jsi na tom, kde ztrácíš body a čas, a dostaneš plán až do přijímaček.</span></div>

@@ -358,3 +358,6 @@ td{padding:10px 12px;border-bottom:1px solid var(--soft)}
 @media (prefers-reduced-motion:reduce){.spin{animation-duration:2s}}
 .pwchk{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px}
 .pwchk li{color:var(--muted,#6b7280)}.pwchk li.y{color:var(--ok,#16A34A);font-weight:600}
+
+/* Majitel balíčku Komplet: bez reklamy na věci zdarma (úvodní stránka a bannery) */
+html[data-komplet] .home #zdarma,html[data-komplet] .home .band,html[data-komplet] .home .h-top .note,html[data-komplet] .home a[href="#zdarma"],html[data-komplet] .promo-free{display:none!important}
