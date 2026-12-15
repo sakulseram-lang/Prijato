@@ -23,10 +23,10 @@ Pořadí je důležité. Dělej jeden úkol naráz. Před každým úkolem napi�
 - [x] 6. Přihlášení a role žák / rodič (Supabase Auth).
   Hotovo když: lze se zaregistrovat, přihlásit a odhlásit a role se uloží.
 
-- [ ] 7. Data na serveru a oprávnění rodič–dítě. Propojení kódem `ABCD-1234` nebo e-mailem.
+- [x] 7. Data na serveru a oprávnění rodič–dítě. Propojení kódem `ABCD-1234` nebo e-mailem.
   Hotovo když: rodič vidí jen své propojené dítě a dítě nevidí data ostatních.
 
-- [ ] 8. Pokrok na serveru (místo `localStorage`), Leitnerovy krabičky a denní plán.
+- [x] 8. Pokrok na serveru (místo `localStorage`), Leitnerovy krabičky a denní plán.
   Hotovo když: pokrok zůstane po přihlášení na jiném zařízení.
 
 ## Testy a předplatné
@@ -36,7 +36,7 @@ Pořadí je důležité. Dělej jeden úkol naráz. Před každým úkolem napi�
 - [ ] 10. Balíčky a zámky: zdarma / Matematika / Čeština / Komplet. Platby přes Stripe nebo GoPay.
   Hotovo když: bez předplatného je vidět jen zdarma obsah a po zaplacení se odemknou další lekce.
 
-- [ ] 11. Přehled dítěte pro rodiče (bez přístupu k nastavení účtu žáka).
+- [x] 11. Přehled dítěte pro rodiče (bez přístupu k nastavení účtu žáka).
   Hotovo když: rodič vidí pokrok dítěte a nic víc.
 
 ## Ostatní

@@ -50,7 +50,7 @@ export function ProgressView({ parent = false }: { parent?: boolean }) {
 
   return (
     <>
-      {parent && <div className="rbanner">👨‍👩‍👧 Přehled dítěte. Zatím vidíte data z tohoto zařízení; po propojení účtů se budou načítat ze serveru. <Link href="/ucet">Propojení rodič–dítě</Link></div>}
+      {parent && <div className="rbanner">👨‍👩‍👧 Přehled dítěte. Vidíte jen pokrok, nic z nastavení účtu. <Link href="/ucet">Propojení rodič–dítě</Link></div>}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><p className="eyebrow" style={{ margin: 0 }}>{parent ? 'Přehled dítěte' : 'Můj pokrok'}</p>
         <h1 className="h1" style={{ margin: 0, fontSize: 'clamp(34px,5vw,52px)' }}>{parent ? 'Jak se dítěti daří' : 'Jak se zlepšuješ'}</h1>
         <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 760 }}>Všechny tvoje statistiky na jednom místě: jak ti rostou body v testech nanečisto, kde se zlepšuješ a kde body padají, jak stíháš čas, kolik chybí do cílové školy, kolik procvičuješ a co už umíš.</p></div>

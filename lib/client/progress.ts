@@ -1,6 +1,6 @@
 'use client';
 // Dočasný pokrok v prohlížeči (localStorage). Ve fázi 4 ho nahradí server; rozhraní zůstane stejné.
-import { useSyncExternalStore } from 'react';
+import { createContext, useContext, useSyncExternalStore } from 'react';
 import { dayNo, touchStreak, updateSkill, newSkill, type SkillState, type Streak } from '@/lib/engine/leitner';
 import { updateLevel } from '@/lib/engine/level';
 import type { Level } from '@/lib/daily/types';
@@ -14,6 +14,8 @@ export type TodayBatch = { day: number; items: unknown[]; hist: { val: string; o
 export type Combined = { at: number; mathKey: string; mathAt: number; cjKey: string; cjAt: number };
 export type Subject = 'ma' | 'cj';
 export type Progress = {
+  _at?: number; // čas poslední změny (ms), podle něj se při přihlášení vybere novější verze
+  _uid?: string; // účet, kterému místní pokrok patří (jiný účet v tomtéž prohlížeči ho nezdědí)
   today?: TodayBatch; // denní dávka z matiky
   todayCj?: TodayBatch; // denní dávka z češtiny
   logCj?: Record<string, { n: number; ok: number }>; // denní procvičování z češtiny po dnech
@@ -42,11 +44,21 @@ function read(): Progress {
   }
   return cache!;
 }
-function write(p: Progress) {
+const writeHooks = new Set<(p: Progress) => void>();
+function store(p: Progress) {
   cache = p;
   try { localStorage.setItem(KEY, JSON.stringify(p)); } catch {}
   subs.forEach((f) => f());
 }
+function write(p: Progress) {
+  const next = { ...p, _at: Date.now() };
+  store(next);
+  writeHooks.forEach((f) => f(next));
+}
+/** Pro synchronizaci se serverem: čtení, přijetí cizí verze (bez nové časové značky) a odběr změn. */
+export const getProgress = (): Progress => read();
+export const hydrateProgress = (p: Progress) => store({ ...EMPTY, ...p });
+export const onProgressWrite = (f: (p: Progress) => void) => { writeHooks.add(f); return () => { writeHooks.delete(f); }; };
 
 export const markStep = (id: string, doneSteps: number) => write({ ...read(), steps: { ...read().steps, [id]: Math.max(read().steps[id] ?? 0, doneSteps) } });
 export const setSteps = (id: string, n: number) => write({ ...read(), steps: { ...read().steps, [id]: n } });
@@ -102,10 +114,16 @@ export const finishDaily = () => write({ ...read(), streak: touchStreak(read().s
 export const setGoal = (goal: Goal) => write({ ...read(), goal });
 export const resetProgress = () => write(EMPTY);
 
+/** Přehled dítěte pro rodiče: uvnitř poskytovatele vrací useProgress data dítěte (jen ke čtení) místo místních. */
+export const ProgressOverride = createContext<Progress | null>(null);
+export const withDefaults = (p: Partial<Progress> | null | undefined): Progress => ({ ...EMPTY, ...(p ?? {}) });
+
 export function useProgress(): Progress {
-  return useSyncExternalStore(
+  const override = useContext(ProgressOverride);
+  const own = useSyncExternalStore(
     (f) => { subs.add(f); return () => subs.delete(f); },
     read,
     () => EMPTY,
   );
+  return override ?? own;
 }
