@@ -503,6 +503,166 @@
     "Na co si dát pozor"
    ],
    "ex": 3
+  },
+  "4.1": {
+   "name": "Význam slova v kontextu",
+   "n": 3,
+   "titles": [
+    "Jedno slovo, víc významů",
+    "Přenesený význam",
+    "Jednoznačná a mnohoznačná"
+   ],
+   "ex": 3
+  },
+  "4.2": {
+   "name": "Synonyma a antonyma",
+   "n": 2,
+   "titles": [
+    "Synonyma",
+    "Antonyma"
+   ],
+   "ex": 2
+  },
+  "4.3": {
+   "name": "Vztahy mezi slovy",
+   "n": 2,
+   "titles": [
+    "Nadřazená, podřazená, souřadná",
+    "Co do řady nepatří"
+   ],
+   "ex": 2
+  },
+  "4.4": {
+   "name": "Citové zabarvení",
+   "n": 2,
+   "titles": [
+    "Neutrální a citově zabarvená slova",
+    "Zdrobněliny"
+   ],
+   "ex": 2
+  },
+  "4.5": {
+   "name": "Frazémy, přísloví, pranostiky",
+   "n": 3,
+   "titles": [
+    "Frazémy",
+    "Přísloví",
+    "Pranostiky"
+   ],
+   "ex": 3
+  },
+  "4.6": {
+   "name": "Stavba a tvoření slov",
+   "n": 3,
+   "titles": [
+    "Z čeho se slovo skládá",
+    "Slova příbuzná",
+    "Hlásky a slabiky"
+   ],
+   "ex": 3
+  },
+  "5.1": {
+   "name": "Verš, sloka, rým",
+   "n": 2,
+   "titles": [
+    "Co je verš, sloka a rým",
+    "Rýmové schéma"
+   ],
+   "ex": 2
+  },
+  "5.2": {
+   "name": "Básnické figury a tropy",
+   "n": 2,
+   "titles": [
+    "Pět básnických prostředků",
+    "Metafora a přirovnání"
+   ],
+   "ex": 2
+  },
+  "5.3": {
+   "name": "Literární druhy a žánry",
+   "n": 3,
+   "titles": [
+    "Tři literární druhy",
+    "Nejčastější žánry",
+    "Umělecký a neumělecký text"
+   ],
+   "ex": 2
+  },
+  "5.4": {
+   "name": "Porozumění básni, vypravěč a postavy",
+   "n": 3,
+   "titles": [
+    "O čem báseň je",
+    "Kdo mluví a kdo vypráví",
+    "Postavy"
+   ],
+   "ex": 3
+  },
+  "6.1": {
+   "name": "Co z textu vyplývá",
+   "n": 2,
+   "titles": [
+    "Co text říká",
+    "Jak na to"
+   ],
+   "ex": 2
+  },
+  "6.2": {
+   "name": "Fakt, domněnka, míra jistoty",
+   "n": 2,
+   "titles": [
+    "Fakt a domněnka",
+    "Signální slova"
+   ],
+   "ex": 2
+  },
+  "6.3": {
+   "name": "Téma, účel a postoj autora",
+   "n": 3,
+   "titles": [
+    "Hlavní myšlenka a nadpis",
+    "Účel textu",
+    "Postoj autora"
+   ],
+   "ex": 3
+  },
+  "6.4": {
+   "name": "Řazení částí textu",
+   "n": 2,
+   "titles": [
+    "Jak se to dělá",
+    "Pomocná slova"
+   ],
+   "ex": 2
+  },
+  "6.5": {
+   "name": "Odkazy a postavy",
+   "n": 2,
+   "titles": [
+    "Kam ukazuje slovo",
+    "Kdo je kdo"
+   ],
+   "ex": 2
+  },
+  "6.6": {
+   "name": "Slohové útvary a funkční styly",
+   "n": 3,
+   "titles": [
+    "Slohové útvary",
+    "Funkční styly",
+    "Co věta dělá"
+   ],
+   "ex": 2
+  },
+  "6.7": {
+   "name": "Praktické a nesouvislé texty",
+   "n": 2,
+   "titles": [
+    "Tabulka",
+    "Jízdní řád a plakát"
+   ],
+   "ex": 2
   }
  }
 }

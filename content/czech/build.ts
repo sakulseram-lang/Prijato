@@ -28,3 +28,8 @@ export const tMc = (b: Base, opts: string[], right: string, keep = false): TestT
 };
 export const tYn = (b: Base, a: 'A' | 'N'): TestTask => ({ id: b.id, pts: b.pts ?? 0.5, type: 'yn', topic: b.topic, les: b.les, q: b.q, exp: b.exp, a });
 export const tTxt = (b: Base, acc: string[], cap = false): TestTask => ({ id: b.id, pts: b.pts ?? 1, type: 'txt', topic: b.topic, les: b.les, q: b.q, exp: b.exp, acc, cz: true, cap, disp: acc[0] });
+
+/** Ukázkový text v rámečku (výchozí text úlohy). */
+export const bq = (t: string) => `<blockquote style="margin:0 0 8px;padding:10px 14px;border-left:4px solid #DC2626;background:var(--soft)">${t}</blockquote>`;
+/** Jednoduchá tabulka z divů: první řádek je hlavička. */
+export const tbl = (rows: string[][]) => `<div style="display:grid;grid-template-columns:repeat(${rows[0].length},auto);gap:0;margin:0 0 8px;border:1px solid var(--line,#E6E8F0);border-radius:10px;overflow:hidden;font-size:16px">${rows.map((r, i) => r.map((c) => `<div style="padding:6px 12px;border-top:${i ? 1 : 0}px solid var(--line,#E6E8F0);${i === 0 ? 'font-weight:800;background:var(--soft)' : ''}">${c}</div>`).join('')).join('')}</div>`;

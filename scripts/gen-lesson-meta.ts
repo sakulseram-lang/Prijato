@@ -5,8 +5,11 @@ import lessons from '../content/data/lessons.json';
 import { MODUL1 } from '../content/czech/modul1';
 import { MODUL2 } from '../content/czech/modul2';
 import { MODUL3 } from '../content/czech/modul3';
+import { MODUL4 } from '../content/czech/modul4';
+import { MODUL5 } from '../content/czech/modul5';
+import { MODUL6 } from '../content/czech/modul6';
 
-const CZ_LESSONS = Object.fromEntries([...MODUL1, ...MODUL2, ...MODUL3].map((l) => [l.id, l]));
+const CZ_LESSONS = Object.fromEntries([...MODUL1, ...MODUL2, ...MODUL3, ...MODUL4, ...MODUL5, ...MODUL6].map((l) => [l.id, l]));
 
 const sorted = (o: Record<string, unknown>) => Object.keys(o).sort((a, b) => a.localeCompare(b, 'cs', { numeric: true }));
 const math = Object.fromEntries(sorted(lessons).map((id) => { const l = (lessons as unknown as Record<string, { name: string; steps: { title: string; examples: unknown[] }[] }>)[id]; return [id, { name: l.name, n: l.steps.length, titles: l.steps.map((x) => x.title), ex: l.steps.reduce((a, x) => a + x.examples.length, 0) }]; }));

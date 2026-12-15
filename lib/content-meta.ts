@@ -27,4 +27,4 @@ export type TestMeta = { key: string; num: string | null; name: string; full: st
 export const TEST_META = testMeta as unknown as Record<string, TestMeta>;
 export const NANECISTO_KEYS = Object.keys(TEST_META).filter((k) => k.startsWith('nanecisto-'));
 /** Modul češtiny → klíč jeho testu. */
-export const CZ_MODULE_TEST: Record<string, string> = { '1': 'cj1', '2': 'cj2', '3': 'cj3' };
+export const CZ_MODULE_TEST: Record<string, string> = { '1': 'cj1', '2': 'cj2', '3': 'cj3', '4': 'cj4', '5': 'cj5', '6': 'cj6' };

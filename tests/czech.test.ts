@@ -8,10 +8,10 @@ const ALLOWED = new Set(['p', 'b', 'i', 'u', 'br', 'span', 'div', 'blockquote'])
 const tagsOf = (html: string) => [...html.matchAll(/<\/?([a-z0-9]+)[^>]*>/gi)].map((m) => m[1].toLowerCase());
 const lessons = Object.values(CZ_LESSONS);
 
-describe('české lekce 1.1–3.6', () => {
-  it('jsou všechny lekce z osnovy modulů 1 až 3', () => {
-    const ids = CZECH_MODULES.filter((m) => ['1', '2', '3'].includes(m.num)).flatMap((m) => m.les.map(([id]) => id));
-    expect(ids).toHaveLength(20);
+describe('české lekce 1.1–6.7', () => {
+  it('jsou všechny lekce z osnovy modulů 1 až 6', () => {
+    const ids = CZECH_MODULES.flatMap((m) => m.les.map(([id]) => id));
+    expect(ids).toHaveLength(37);
     expect(Object.keys(CZ_LESSONS).sort()).toEqual([...ids].sort());
   });
   it.each(lessons.map((l) => [l.id, l] as const))('lekce %s má kroky, příklad s řešením a kartičky a banku mini-testu', (_id, l) => {
@@ -43,6 +43,7 @@ describe('modulové testy češtiny', () => {
   it('jsou v registru testů a mají očekávaný počet bodů', () => {
     const sum = (k: string) => CZ_TESTS[k].tasks.reduce((a, t) => a + t.pts, 0);
     expect(sum("cj1")).toBe(15); expect(sum("cj2")).toBe(14); expect(sum("cj3")).toBe(14);
+    expect(sum("cj4")).toBe(15); expect(sum("cj5")).toBe(15); expect(sum("cj6")).toBe(30);
     for (const k of Object.keys(CZ_TESTS)) expect(TESTS[k].tasks.map((t) => t.id)).toEqual(CZ_TESTS[k].tasks.map((t) => t.id));
   });
   it('úlohy odkazují na existující lekce a mají rozbor; id jsou jedinečná', () => {

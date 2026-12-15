@@ -1,6 +1,7 @@
 // Modulové testy z češtiny (14–15 bodů, typy úloh a chytáky podle Cermatu). Úlohy a věty jsou naše, ne z testů Cermatu.
 import type { TestDef } from '@/lib/engine/grade';
 import { tMc, tTxt, tYn } from './build';
+import { CZ_TESTS_456 } from './tests456';
 
 const YN = { A: 'ANO', N: 'NE' } as const;
 const note = (n: number) => `Test z modulu, ${n} bodů. Výběr, ANO/NE a doplnění. Doporučení: pod polovinou bodů si zopakuj lekce, ve kterých jsi chyboval.`;
@@ -84,5 +85,5 @@ const cj3: TestDef = {
   ],
 };
 
-export const CZ_TESTS: Record<string, TestDef> = { cj1, cj2, cj3 };
-export const CZ_MODULE_TEST: Record<string, string> = { '1': 'cj1', '2': 'cj2', '3': 'cj3' };
+export const CZ_TESTS: Record<string, TestDef> = { cj1, cj2, cj3, ...CZ_TESTS_456 };
+export const CZ_MODULE_TEST: Record<string, string> = { '1': 'cj1', '2': 'cj2', '3': 'cj3', '4': 'cj4', '5': 'cj5', '6': 'cj6' };
