@@ -7,7 +7,8 @@ export type Module = { num: string; name: string; desc: string; c: string; t: st
 export type Example = { typ: string; q: string; z: string; s: [string, string][]; r: string };
 export type Step = { title: string; heading: string; html: string; examples: Example[] };
 export type Lesson = { name: string; steps: Step[] };
-export type LessonMeta = { name: string; n: number };
+/** Jen název, počet kroků, názvy kroků (bez textu) a počet vyřešených příkladů: dost na ukázku zamčené lekce, ne na výklad. */
+export type LessonMeta = { name: string; n: number; titles: string[]; ex: number };
 
 export const MATH_MODULES = modules.math as Module[];
 export const CZECH_MODULES = modules.czech as Module[];

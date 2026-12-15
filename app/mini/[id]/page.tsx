@@ -12,6 +12,6 @@ export default async function MiniPage({ params }: { params: Promise<{ id: strin
   const meta = LESSON_META[id];
   if (!meta) notFound();
   const access = await canViewLesson(id, 'ma');
-  if (!access.ok) return <LockedLesson id={id} name={meta.name} subject="ma" loggedIn={access.loggedIn} />;
+  if (!access.ok) return <LockedLesson id={id} name={meta.name} subject="ma" loggedIn={access.loggedIn} kind="mini" />;
   return <MiniTest id={id} name={meta.name} />;
 }

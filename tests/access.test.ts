@@ -17,9 +17,14 @@ describe('zámky na lekce', () => {
 
 describe('veřejná metadata lekcí', () => {
   it('odpovídají skutečným lekcím a neobsahují texty', () => {
-    const L = lessons as Record<string, { name: string; steps: unknown[] }>;
+    const L = lessons as unknown as Record<string, { name: string; steps: unknown[] }>;
     expect(Object.keys(meta.math)).toEqual(Object.keys(L).sort((a, b) => a.localeCompare(b, 'cs', { numeric: true })));
-    for (const [id, m] of Object.entries(meta.math)) expect(m).toEqual({ name: L[id].name, n: L[id].steps.length });
-    expect(JSON.stringify(meta).length).toBeLessThan(8000);
+    for (const [id, m] of Object.entries(meta.math)) {
+      expect(m.name).toBe(L[id].name);
+      expect(m.n).toBe(L[id].steps.length);
+      expect(m.titles).toHaveLength(m.n);
+      expect(Object.keys(m).sort()).toEqual(['ex', 'n', 'name', 'titles']); // žádný text výkladu
+    }
+    expect(JSON.stringify(meta).length).toBeLessThan(20000);
   });
 });

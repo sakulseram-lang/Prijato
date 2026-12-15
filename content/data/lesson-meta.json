@@ -2,185 +2,475 @@
  "math": {
   "1.1": {
    "name": "Zlomky",
-   "n": 6
+   "n": 6,
+   "titles": [
+    "Co je zlomek",
+    "Krácení a rozšiřování",
+    "Sčítání a odčítání",
+    "Násobení",
+    "Dělení",
+    "Složený zlomek"
+   ],
+   "ex": 9
   },
   "1.2": {
    "name": "Desetinná čísla a dělitelnost",
-   "n": 5
+   "n": 5,
+   "titles": [
+    "Sčítání a odčítání",
+    "Násobení",
+    "Dělení",
+    "Dělitelnost",
+    "Násobek a dělitel"
+   ],
+   "ex": 8
   },
   "1.3": {
    "name": "Mocniny a odmocniny",
-   "n": 4
+   "n": 4,
+   "titles": [
+    "Mocnina",
+    "Odmocnina",
+    "Mocniny a minus",
+    "Pořadí operací"
+   ],
+   "ex": 5
   },
   "1.4": {
    "name": "Algebraické výrazy",
-   "n": 6
+   "n": 6,
+   "titles": [
+    "Sčítání a odčítání",
+    "Násobení a závorka",
+    "Dvě závorky",
+    "Vytýkání",
+    "Vzorce",
+    "Zjednodušte, nebo rozložte"
+   ],
+   "ex": 7
   },
   "1.5": {
    "name": "Rovnice",
-   "n": 5
+   "n": 5,
+   "titles": [
+    "Co je rovnice",
+    "x na obou stranách",
+    "Závorky",
+    "Zlomky",
+    "Desetinná čísla a chytáky"
+   ],
+   "ex": 5
   },
   "1.6": {
    "name": "Soustavy rovnic",
-   "n": 4
+   "n": 4,
+   "titles": [
+    "Co je soustava",
+    "Dosazovací metoda",
+    "Sčítací metoda",
+    "Zlomky a závorky"
+   ],
+   "ex": 4
   },
   "2.1": {
    "name": "Rovinné útvary",
-   "n": 4
+   "n": 4,
+   "titles": [
+    "Obvod a obsah",
+    "Trojúhelník",
+    "Lichoběžník a rovnoběžník",
+    "Složené útvary"
+   ],
+   "ex": 4
   },
   "2.2": {
    "name": "Kruh a kružnice",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Kružnice a obvod",
+    "Obsah kruhu",
+    "Části kruhu"
+   ],
+   "ex": 3
   },
   "2.3": {
    "name": "Pythagorova věta",
-   "n": 4
+   "n": 4,
+   "titles": [
+    "Přepona",
+    "Odvěsna",
+    "Pythagorejské trojice",
+    "Pythagoras v útvarech"
+   ],
+   "ex": 4
   },
   "2.4": {
    "name": "Úhly",
-   "n": 4
+   "n": 4,
+   "titles": [
+    "Součet úhlů",
+    "Vedlejší a vrcholové",
+    "Rovnoběžky",
+    "Rovnoramenný trojúhelník"
+   ],
+   "ex": 4
   },
   "2.5": {
    "name": "Tělesa",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Objem krychle a kvádru",
+    "Povrch",
+    "Hranol a válec"
+   ],
+   "ex": 4
   },
   "2.6": {
    "name": "Konstrukční úlohy",
-   "n": 4
+   "n": 4,
+   "titles": [
+    "Postup",
+    "Kde může bod ležet",
+    "Thaletova kružnice",
+    "Kdy trojúhelník jde"
+   ],
+   "ex": 4
   },
   "3.1": {
    "name": "Procenta",
-   "n": 5
+   "n": 5,
+   "titles": [
+    "Co je procento",
+    "x % z celku",
+    "O x % víc nebo míň",
+    "Kolik bylo původně",
+    "O kolik procent víc"
+   ],
+   "ex": 9
   },
   "3.2": {
    "name": "Poměry a měřítko",
-   "n": 5
+   "n": 5,
+   "titles": [
+    "Co je poměr",
+    "Rozdělení v poměru",
+    "Rozdíl v poměru",
+    "Zvětšení a recept",
+    "Měřítko mapy"
+   ],
+   "ex": 7
   },
   "3.3": {
    "name": "Převody jednotek",
-   "n": 6
+   "n": 6,
+   "titles": [
+    "Co je převod",
+    "Délka",
+    "Plocha",
+    "Objem a litry",
+    "Hmotnost",
+    "Čas a úhly"
+   ],
+   "ex": 8
   },
   "3.4": {
    "name": "Trojčlenka",
-   "n": 5
+   "n": 5,
+   "titles": [
+    "Co je trojčlenka",
+    "Přímá úměrnost",
+    "Nepřímá úměrnost",
+    "Zásoby",
+    "Rychlost a čas"
+   ],
+   "ex": 5
   },
   "3.5": {
    "name": "Průměr a grafy",
-   "n": 4
+   "n": 4,
+   "titles": [
+    "Aritmetický průměr",
+    "Chybějící hodnota",
+    "Průměr z tabulky",
+    "Čtení grafu"
+   ],
+   "ex": 5
   },
   "4.1": {
    "name": "Úloha na 1 rovnici",
-   "n": 4
+   "n": 4,
+   "titles": [
+    "Jak na slovní úlohu",
+    "Dvakrát víc, polovina",
+    "Úlohy o věku",
+    "Zkouška a odpověď"
+   ],
+   "ex": 4
   },
   "4.2": {
    "name": "Úloha na soustavu",
-   "n": 4
+   "n": 4,
+   "titles": [
+    "Kdy soustava",
+    "Chatky",
+    "Hlavy a nohy",
+    "Na co se ptají"
+   ],
+   "ex": 3
   },
   "4.3": {
    "name": "Směsi",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Co je směs",
+    "Kolik přidat",
+    "Známe celkové množství"
+   ],
+   "ex": 3
   },
   "4.4": {
    "name": "Pohybové úlohy",
-   "n": 4
+   "n": 4,
+   "titles": [
+    "Rychlost, dráha, čas",
+    "Proti sobě",
+    "Za sebou",
+    "Průměrná rychlost"
+   ],
+   "ex": 4
   },
   "4.5": {
    "name": "Společná práce",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Co je společná práce",
+    "Rovnice",
+    "Trojčlenka, nebo rovnice"
+   ],
+   "ex": 2
   },
   "4.6": {
    "name": "Procentové úlohy",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Procenta v příběhu",
+    "Dvě změny za sebou",
+    "Úloha 15"
+   ],
+   "ex": 3
   },
   "4.7": {
    "name": "Logické úlohy",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Co jsou logické úlohy",
+    "Kolik je možností",
+    "Co se opakuje"
+   ],
+   "ex": 2
   },
   "4.8": {
    "name": "Úloha 16",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Co je úloha 16",
+    "Najdi pravidlo",
+    "Obráceně"
+   ],
+   "ex": 3
   }
  },
  "cz": {
   "1.1": {
    "name": "i/y v kořenech",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Vyjmenovaná slova",
+    "Dvojice slov",
+    "Předpona vy-"
+   ],
+   "ex": 4
   },
   "1.2": {
    "name": "i/y v koncovkách",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Tvrdá a měkká souhláska",
+    "Přídavná jména",
+    "Přivlastňovací přídavná jména"
+   ],
+   "ex": 5
   },
   "1.3": {
    "name": "Shoda přísudku s podmětem",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Ženský a střední rod",
+    "Mužský rod",
+    "Několik podmětů a číslovka"
+   ],
+   "ex": 3
   },
   "1.4": {
    "name": "s-/z-/vz-",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Předpony s-, z-, vz-",
+    "Předložky s a z",
+    "Dvojice slov"
+   ],
+   "ex": 3
   },
   "1.5": {
    "name": "Skupiny hlásek",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "mě a mně",
+    "ú a ů",
+    "Dvojí n a objetí"
+   ],
+   "ex": 3
   },
   "1.6": {
    "name": "Velká písmena, dohromady a zvlášť",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Velká písmena",
+    "Dohromady, nebo zvlášť",
+    "Číslovky a přejatá slova"
+   ],
+   "ex": 3
   },
   "1.7": {
    "name": "Oprav 4 chyby",
-   "n": 2
+   "n": 2,
+   "titles": [
+    "Postup",
+    "Kontrola věty"
+   ],
+   "ex": 1
   },
   "2.1": {
    "name": "Slovní druhy",
-   "n": 2
+   "n": 2,
+   "titles": [
+    "Deset slovních druhů",
+    "Homonyma"
+   ],
+   "ex": 2
   },
   "2.2": {
    "name": "Podstatná jména: pád, číslo, rod, vzor",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Pád a číslo",
+    "Rod a vzor",
+    "4., 6. a 7. pád"
+   ],
+   "ex": 3
   },
   "2.3": {
    "name": "Druhy podstatných jmen",
-   "n": 2
+   "n": 2,
+   "titles": [
+    "Podle významu",
+    "Zpodstatnělá, nesklonná, činitelská"
+   ],
+   "ex": 2
   },
   "2.4": {
    "name": "Přídavná jména a příslovce",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Stupňování",
+    "Příslovce",
+    "Předložkové vazby"
+   ],
+   "ex": 3
   },
   "2.5": {
    "name": "Zájmena a číslovky",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Druhy zájmen",
+    "Vztažná zájmena a svůj",
+    "Oba, dva, druhy číslovek"
+   ],
+   "ex": 3
   },
   "2.6": {
    "name": "Slovesa",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Osoba, čas, způsob",
+    "Rod a vid",
+    "Přechodníky a rozkaz"
+   ],
+   "ex": 3
   },
   "2.7": {
    "name": "Spisovné tvary",
-   "n": 2
+   "n": 2,
+   "titles": [
+    "Nespisovné tvary",
+    "Příčestí"
+   ],
+   "ex": 2
   },
   "3.1": {
    "name": "Základní skladební dvojice",
-   "n": 2
+   "n": 2,
+   "titles": [
+    "Podmět a přísudek",
+    "Dvojčlenná a jednočlenná věta"
+   ],
+   "ex": 2
   },
   "3.2": {
    "name": "Rozvíjející větné členy",
-   "n": 2
+   "n": 2,
+   "titles": [
+    "Předmět a příslovečné určení",
+    "Přívlastek a přístavek"
+   ],
+   "ex": 2
   },
   "3.3": {
    "name": "Věta jednoduchá a souvětí",
-   "n": 2
+   "n": 2,
+   "titles": [
+    "Jednoduchá věta a souvětí",
+    "Souřadné a podřadné souvětí"
+   ],
+   "ex": 2
   },
   "3.4": {
    "name": "Druhy vedlejších vět",
-   "n": 2
+   "n": 2,
+   "titles": [
+    "Podmětná, předmětná, přívlastková",
+    "Příslovečné věty"
+   ],
+   "ex": 2
   },
   "3.5": {
    "name": "Významové poměry",
-   "n": 2
+   "n": 2,
+   "titles": [
+    "Poměry podle spojky",
+    "Doplň spojku"
+   ],
+   "ex": 2
   },
   "3.6": {
    "name": "Interpunkce a stavba věty",
-   "n": 3
+   "n": 3,
+   "titles": [
+    "Čárky",
+    "Přímá a nepřímá řeč",
+    "Gramatická správnost"
+   ],
+   "ex": 3
   }
  }
 }

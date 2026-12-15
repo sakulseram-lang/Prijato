@@ -16,6 +16,6 @@ export default async function KartyPage({ params }: { params: Promise<{ id: stri
   const meta = LESSON_META[id];
   if (!CARDS[id] || !meta) notFound();
   const access = await canViewLesson(id, 'ma');
-  if (!access.ok) return <LockedLesson id={id} name={meta.name} subject="ma" loggedIn={access.loggedIn} />;
+  if (!access.ok) return <LockedLesson id={id} name={meta.name} subject="ma" loggedIn={access.loggedIn} kind="karticky" />;
   return <CardsDeck items={buildItems(CARDS, id)} lessonId={id} lessonName={meta.name} />;
 }

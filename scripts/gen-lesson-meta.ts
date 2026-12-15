@@ -9,7 +9,7 @@ import { MODUL3 } from '../content/czech/modul3';
 const CZ_LESSONS = Object.fromEntries([...MODUL1, ...MODUL2, ...MODUL3].map((l) => [l.id, l]));
 
 const sorted = (o: Record<string, unknown>) => Object.keys(o).sort((a, b) => a.localeCompare(b, 'cs', { numeric: true }));
-const math = Object.fromEntries(sorted(lessons).map((id) => { const l = (lessons as Record<string, { name: string; steps: unknown[] }>)[id]; return [id, { name: l.name, n: l.steps.length }]; }));
-const cz = Object.fromEntries(sorted(CZ_LESSONS).map((id) => [id, { name: CZ_LESSONS[id].name, n: CZ_LESSONS[id].steps.length }]));
+const math = Object.fromEntries(sorted(lessons).map((id) => { const l = (lessons as unknown as Record<string, { name: string; steps: { title: string; examples: unknown[] }[] }>)[id]; return [id, { name: l.name, n: l.steps.length, titles: l.steps.map((x) => x.title), ex: l.steps.reduce((a, x) => a + x.examples.length, 0) }]; }));
+const cz = Object.fromEntries(sorted(CZ_LESSONS).map((id) => [id, { name: CZ_LESSONS[id].name, n: CZ_LESSONS[id].steps.length, titles: CZ_LESSONS[id].steps.map((x) => x.title), ex: CZ_LESSONS[id].steps.reduce((a, x) => a + x.examples.length, 0) }]));
 fs.writeFileSync(new URL('../content/data/lesson-meta.json', import.meta.url), JSON.stringify({ math, cz }, null, 1) + '\n');
 console.log('lekce matematika:', Object.keys(math).length, 'čeština:', Object.keys(cz).length);
