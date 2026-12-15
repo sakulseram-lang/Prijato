@@ -1,5 +1,6 @@
 import { DailyPractice } from '@/components/DailyPractice';
 import { canNeed } from '@/lib/access';
+import { EmailGate } from '@/components/EmailGate';
 import { LockedArea } from '@/components/LockedArea';
 
 export const metadata = { title: 'Denní procvičování – Přijato' };
@@ -7,6 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function Page() {
   const access = await canNeed('ma');
+  if (access.needsLogin) return <EmailGate title="Zadej e-mail a vyzkoušej 8 příkladů zdarma" lead="Algoritmus ti vybere 8 příkladů z matematiky a ukáže, co ti nejde. Bez hesla a bez karty." next="/denni" />;
   const locked = (
     <LockedArea eyebrow="Denní procvičování z matematiky" title="Každý den 8 příkladů přesně na tebe"
       lead="Algoritmus ví, co ti jde a co ne. Dá ti to, co potřebuješ procvičit, a co už umíš, nechá odpočinout. Stačí 15 minut denně."

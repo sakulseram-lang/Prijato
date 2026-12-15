@@ -46,7 +46,7 @@ export function TestFunnel({ test }: { test: TestDef }) {
         <span style={{ fontSize: 24 }}>🔐</span>
         <div>
           <b>Než spustíš vstupní test</b>
-          <span>Vstupní test je zdarma. Stačí si vytvořit účet, ať ti uložíme výsledky a sestavíme plán na míru. Zabere to 30 vteřin.</span>
+          <span>Vstupní test je zdarma. Stačí zadat e-mail (bez hesla a bez karty), ať ti uložíme výsledky a sestavíme plán na míru. Zabere to 10 vteřin.</span>
         </div>
       </div>
       <div className="authwhy" style={{ background: 'var(--okT)' }}>

@@ -3,7 +3,7 @@ import { authConfigured, supabaseServer } from '@/lib/supabase/server';
 import { isFreeLesson, meets, paywallOn, testNeed, type Need } from '@/lib/access-rules';
 
 export type Subject = 'ma' | 'cz';
-export type Access = { ok: boolean; loggedIn: boolean };
+export type Access = { ok: boolean; loggedIn: boolean; needsLogin?: boolean };
 export type Has = { paywall: boolean; loggedIn: boolean; ma: boolean; cz: boolean };
 
 /** Co má přihlášený uživatel odemčeno? Rozhoduje databáze (funkce entitled), ne prohlížeč. Bez zámků je odemčeno vše. */
@@ -23,7 +23,11 @@ export async function hasPackage(subject: Subject): Promise<Access> {
 }
 
 export async function canViewLesson(id: string, subject: Subject): Promise<Access> {
-  if (!paywallOn() || isFreeLesson(id)) return { ok: true, loggedIn: false };
+  if (!paywallOn()) return { ok: true, loggedIn: false };
+  if (isFreeLesson(id)) { // zdarma, ale jen po zadání e-mailu
+    const h = await getAccess();
+    return h.loggedIn || !authConfigured() ? { ok: true, loggedIn: h.loggedIn } : { ok: false, loggedIn: false, needsLogin: true };
+  }
   return hasPackage(subject);
 }
 
@@ -34,5 +38,6 @@ export async function canTakeTest(key: string): Promise<Access> {
 export async function canNeed(need: Need): Promise<Access> {
   if (need === null || !paywallOn()) return { ok: true, loggedIn: false };
   const h = await getAccess();
-  return { ok: meets(need, h), loggedIn: h.loggedIn };
+  const ok = meets(need, h);
+  return { ok, loggedIn: h.loggedIn, needsLogin: !ok && !h.loggedIn && authConfigured() };
 }

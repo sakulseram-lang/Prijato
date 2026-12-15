@@ -1,5 +1,6 @@
 import { DailyPractice } from '@/components/DailyPractice';
 import { canNeed } from '@/lib/access';
+import { EmailGate } from '@/components/EmailGate';
 import { LockedArea } from '@/components/LockedArea';
 
 export const metadata = { title: 'Denní procvičování z češtiny – Přijato' };
@@ -7,6 +8,7 @@ export const dynamic = 'force-dynamic';
 
 export default async function Page() {
   const access = await canNeed('cz');
+  if (access.needsLogin) return <EmailGate title="Zadej e-mail a vyzkoušej 8 příkladů z češtiny zdarma" lead="Algoritmus ti vybere 8 příkladů z češtiny a ukáže, co ti nejde. Bez hesla a bez karty." next="/denni-cj" />;
   const locked = (
     <LockedArea eyebrow="Denní procvičování z češtiny" title="Každý den 8 příkladů z češtiny"
       lead="Pravopis, větné členy, slovní druhy a další. Algoritmus hlídá, co ti dělá potíže, a vrací ti to, dokud to nebudeš umět."

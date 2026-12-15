@@ -5,7 +5,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 export async function GET(req: NextRequest) {
   const code = req.nextUrl.searchParams.get('code');
   const raw = req.cookies.get('pr_next')?.value;
-  const next = raw && /^\/(?!\/)[\w\-/]*$/.test(decodeURIComponent(raw)) ? decodeURIComponent(raw) : '/ucet'; // jen cesty na našem webu
+  const next = raw && /^\/(?!\/)[\w\-./]*$/.test(decodeURIComponent(raw)) && !decodeURIComponent(raw).includes('..') ? decodeURIComponent(raw) : '/ucet'; // jen cesty na našem webu
   if (code) {
     const supabase = await supabaseServer();
     const { error } = await supabase.auth.exchangeCodeForSession(code);

@@ -61,3 +61,8 @@
 - Test se odevzdává na `POST /api/test/vyhodnotit` (kontrola přístupu + hodnocení na serveru). Rozbor úloh je `GET /api/test/rozbor?key=…` (jen kdo test smí). Česká denní dávka je `POST /api/denni-cj`.
 - Po úpravě obsahu: `npm run build && npm run check:leaks` (hlídá, že se placený obsah nedostal do `.next/static`). Výjimka záměrně: generátory mini-testů a denního cvičení (`lib/generators`, `lib/daily`) jsou algoritmy v prohlížeči.
 - `server-only` nejde načíst ve vitestu, testy proto čtou data přímo (viz `tests/strip-answers.test.ts`).
+
+## Přihlášení jen e-mailem (zdarma obsah)
+- `components/EmailGate.tsx`: `EmailForm` posílá odkaz do schránky (`signInWithOtp`, bez hesla; funguje i pro existující účet). `RegisterForm` je jen obálka kolem něj.
+- Zdarma lekce X.1, mini-test, kartičky, denní procvičování (prvních 8) i vstupní test chtějí přihlášení e-mailem. Server vrací `needsLogin` (`lib/access.ts`) a stránka ukáže `EmailGate`. Bez nastaveného Supabase se přihlášení nevyžaduje.
+- V Supabase (Authentication → Email) musí být zapnutý Magic Link a v URL Configuration povolená adresa `…/auth/callback`. Pro ostrý provoz nastavit vlastní SMTP (výchozí má malý limit e-mailů za hodinu).
