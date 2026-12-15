@@ -50,6 +50,12 @@ export function PracticeHub() {
         <span className="btn">{T || sch.length ? 'Upravit' : 'Nastavit →'}</span></Link>
 
       <LockBanner subject="ma" />
+      {(lockedMa || lockedCz) && (
+        <section className="card" style={{ padding: 20, display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', background: 'linear-gradient(135deg,#E7F7EC,#fff 70%)', border: '2px solid #16A34A' }}>
+          <span style={{ fontSize: 34 }}>🎁</span>
+          <div style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: 4 }}><b className="sg" style={{ fontSize: 22 }}>Vyzkoušej zdarma</b><span>V matematice i v češtině máš zdarma prvních 8 příkladů. Po nich ti algoritmus ukáže, co ti nejde, a nabídne ti celé denní procvičování.</span></div>
+        </section>
+      )}
       <section className="card dncard">
         <span className="ticon" style={{ background: '#6D4AFF', width: 44, height: 44, fontSize: 22 }}>🔢</span>
         <div className="dninfo"><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 12px' }}><b style={{ fontSize: 20 }}>Matematika</b><span className="small muted">8 příkladů denně · 🔥 {st} {dnyw(st)} v řadě</span><span className="pill" style={{ ...((doneMa) ? { background: 'var(--okT)', color: 'var(--ok)' } : { background: 'var(--blueT)', color: 'var(--blueD)' }) }}>{(doneMa) ? 'Dnes hotovo ✓' : lockedMa && !p.today ? 'Prvních 8 zdarma' : 'Dnes 8 zadání'}</span></div>
