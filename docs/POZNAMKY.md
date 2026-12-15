@@ -68,3 +68,6 @@
 - `components/EmailGate.tsx`: `EmailForm` posílá odkaz do schránky (`signInWithOtp`, bez hesla; funguje i pro existující účet). `RegisterForm` je jen obálka kolem něj.
 - Zdarma lekce X.1, mini-test, kartičky, denní procvičování (prvních 8) i vstupní test chtějí přihlášení e-mailem. Server vrací `needsLogin` (`lib/access.ts`) a stránka ukáže `EmailGate`. Bez nastaveného Supabase se přihlášení nevyžaduje.
 - V Supabase (Authentication → Email) musí být zapnutý Magic Link a v URL Configuration povolená adresa `…/auth/callback`. Pro ostrý provoz nastavit vlastní SMTP (výchozí má malý limit e-mailů za hodinu).
+
+## Čeština 2026/27
+Moduly 1–6 hotové (37 lekcí, testy cj1–cj6). Chytáky zkráceny na 3–4 jasné položky; nadstavbové termíny (přístavek, doplněk, neshodný přívlastek, doplňková věta) odstraněny podle specifikace Cermat JPZ ČJL 2026/27.

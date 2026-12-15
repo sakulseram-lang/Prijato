@@ -80,7 +80,7 @@ const cj3: TestDef = {
     tYn({ id: 'E1', les: 'c3.3', topic: 'Věta jednoduchá', q: stmt('Věta <i>Chci jít domů.</i> je věta jednoduchá.'), exp: 'Ano, „chci jít“ je jeden složený přísudek.' }, 'A'),
     tYn({ id: 'E2', les: 'c3.3', topic: 'Souvětí', q: stmt('Souvětí <i>Řekl, že přijde, ale nepřišel.</i> má dvě věty.'), exp: 'Ne, má <b>tři</b> věty (řekl, přijde, nepřišel).' }, 'N'),
     tYn({ id: 'E3', les: 'c3.3', topic: 'Věta jednoduchá', q: stmt('Věta <i>Anna a Petr přišli.</i> je souvětí.'), exp: 'Ne, je to věta jednoduchá s několikanásobným podmětem.' }, 'N'),
-    tYn({ id: 'E4', les: 'c3.2', topic: 'Přístavek', q: stmt('Ve větě <i>Karel IV., český král, založil univerzitu.</i> je „český král“ přístavek.'), exp: 'Ano, vysvětluje podmět.' }, 'A'),
+    tYn({ id: 'E4', les: 'c3.2', topic: 'Příslovečné určení', q: stmt('Ve větě <i>Zítra odjedeme na hory.</i> je slovo „zítra“ příslovečné určení času.'), exp: 'Ano, zítra odpovídá na otázku kdy?.' }, 'A'),
     tTxt({ id: 'G', les: 'c3.1', topic: 'Přísudek', q: 'Ve větě <i>„Chci ještě napsat úkol.“</i> vypiš přísudek.', exp: 'Složený přísudek: <b>chci napsat</b>.' }, ['chci napsat', 'chci ještě napsat']),
   ],
 };

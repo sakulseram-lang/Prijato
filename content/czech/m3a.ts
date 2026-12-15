@@ -107,39 +107,30 @@ export const M3A: CzLesson[] = [
       ], [
         ex('předmět', 'Najdi předmět: „Babička pomáhá sestře s úkolem.“', [['Komu pomáhá?', '<b>sestře</b>'], ['S čím pomáhá?', '<b>s úkolem</b> (7. pád)']], 'sestře, s úkolem'),
       ]),
-      step('Přívlastek', 'Přívlastek', [
-        p('<b>Přívlastek</b> rozvíjí <b>podstatné jméno</b> a odpovídá na otázky <b>jaký? který? čí? kolikátý?</b>.'),
-        box('Druhy přívlastku', [
-          '<b>shodný:</b> shoduje se s jménem v pádě, čísle a rodě: <i><b>červené</b> auto, <b>starý</b> hrad, <b>nová</b> kniha</i>',
-          '<b>neshodný:</b> je v jiném tvaru než jméno: <i>dům <b>na kopci</b>, kniha <b>o lese</b>, pohár <b>vína</b></i>. Pozor: <i>Petrova sestra</i> má shodný přívlastek (Petrova).',
-          '<b>postupně rozvíjející:</b> přívlastek rozvíjí další přívlastek: <i>starý dřevěný dům</i> (bez čárky)',
-          '<b>několikanásobný:</b> přívlastky stejné úrovně spojené čárkou: <i>starý, dřevěný, zchátralý dům</i>',
+      step('Přívlastek', 'Přívlastek: jaký? který? čí?', [
+        p('<b>Přívlastek</b> řekne víc o <b>podstatném jménu</b>. Odpovídá na otázky <b>jaký? který? čí?</b>'),
+        box('Přívlastek', [
+          '<i><b>červené</b> auto</i> (jaké auto?)',
+          '<i>dům <b>na kopci</b></i> (jaký dům?)',
+          '<i><b>Petrova</b> sestra</i> (čí sestra?)',
+          '<i>pohár <b>vína</b></i> (jaký pohár?)',
         ]),
-        box('Přístavek (volný přívlastek)', [
-          '<i>Karel IV., <b>český král</b>, založil univerzitu.</i> (podstatné jméno, vymezuje podstatné jméno, ohraničeno čárkami)',
-          '<i>Praha, <b>hlavní město</b>, leží na Vltavě.</i>',
-        ]),
+        mem(L('Přívlastek patří vždycky k <b>podstatnému jménu</b>. Příslovečné určení patří ke <b>slovesu</b>.')),
       ], [
-        ex('přívlastek', 'Najdi přívlastek: „Dům na kopci je starý.“', [['Který dům?', '<b>na kopci</b> (neshodný)']], 'na kopci (neshodný přívlastek)'),
+        ex('přívlastek', 'Najdi přívlastek: „Dům na kopci je starý.“', [['Který dům?', '<b>na kopci</b>']], 'na kopci'),
       ]),
-      step('Příslovečné určení a doplněk', 'Příslovečné určení a doplněk', [
-        p('<b>Příslovečné určení</b> rozvíjí <b>sloveso</b> (nebo přídavné jméno či příslovce). Říká, <b>kde, kdy, jak, proč</b> se něco děje.'),
-        box('Druhy příslovečného určení', [
+      step('Příslovečné určení', 'Příslovečné určení: kde? kdy? jak? proč?', [
+        p('<b>Příslovečné určení</b> řekne víc o <b>slovesu</b>. Říká, <b>kde, kdy, jak nebo proč</b> se něco děje.'),
+        box('Čtyři nejčastější druhy', [
           '<b>místa:</b> kde? kam? odkud? — <i>Dům stojí <b>na kopci</b>. Šel <b>domů</b>.</i>',
           '<b>času:</b> kdy? jak dlouho? — <i><b>Včera</b> pršelo. Čekal <b>hodinu</b>.</i>',
           '<b>způsobu:</b> jak? — <i>Mluví <b>potichu</b>. Jedeme <b>autobusem</b>.</i>',
           '<b>příčiny:</b> proč? — <i><b>Kvůli dešti</b> jsme zůstali doma.</i>',
-          '<b>účelu:</b> za jakým účelem? — <i>Jede <b>na výlet</b>. Přišel <b>pomoci</b>.</i>',
-          '<b>podmínky:</b> za jaké podmínky? — <i><b>Při dobrém počasí</b> půjdeme ven.</i>',
-          '<b>přípustky:</b> přes jakou překážku? — <i><b>Přes déšť</b> šli ven.</i>',
-          '<b>míry:</b> kolik? nakolik? — <i><b>Velmi</b> se bál.</i>',
         ]),
-        sub('Doplněk'),
-        p('<b>Doplněk</b> se vztahuje zároveň k <b>přísudku</b> i ke jménu (podmětu nebo předmětu): <i>Přišel <b>unavený</b>.</i> (Přišel jak? A jaký byl?) <i>Viděl ji <b>spokojenou</b>.</i> Obvykle má podobu přídavného jména.'),
-        trap('<b>Příslovečné určení × předmět:</b> <i>Bojí se <b>tmy</b></i> (koho? čeho? → předmět), ale <i>Zůstal <b>doma</b></i> (kde? → příslovečné určení místa). Zeptej se pádovou otázkou i otázkou kde? kdy? jak?.'),
+        p('Méně časté jsou určení <b>účelu</b> (<i>Jede <b>na výlet</b>.</i>) a <b>podmínky</b> (<i><b>Při dobrém počasí</b> půjdeme ven.</i>).'),
+        trap('<b>Předmět × příslovečné určení:</b> <i>Bojí se <b>tmy</b></i> (koho? čeho? → předmět), ale <i>Zůstal <b>doma</b></i> (kde? → příslovečné určení místa). Zeptej se pádovou otázkou i otázkou kde? kdy? jak?'),
       ], [
         ex('příslovečné určení', 'Urči druh: „Kvůli dešti jsme zůstali doma.“ (kvůli dešti)', [['Proč jsme zůstali?', 'Kvůli dešti = příčina.']], 'příslovečné určení příčiny'),
-        ex('doplněk', 'Najdi doplněk: „Přišel domů unavený.“', [['Přišel jaký?', '<b>unavený</b>']], 'unavený'),
       ]),
       step('Na co si dát pozor', 'Na co si dát pozor: rozvíjející větné členy', [
         traps('Pozor, tady se často chybuje', [
@@ -152,23 +143,20 @@ export const M3A: CzLesson[] = [
     bank: [
       mc('Slovo „koláč“ ve větě „Babička upekla koláč.“ je:', ['předmět', 'podmět', 'přívlastek', 'příslovečné určení'], 'předmět', L('Upekla koho? co? → koláč.', 'Je to předmět.')),
       mc('Slovo „dnes“ ve větě „Dnes jsme se vrátili z hor.“ je příslovečné určení:', ['času', 'místa', 'způsobu', 'příčiny'], 'času', L('Odpovídá na otázku kdy?', 'Je to čas.')),
-      mc('Najdi přívlastek: „Červené auto stojí před domem.“', ['červené', 'auto', 'stojí', 'před domem'], 'červené', L('Jaké auto? červené.', 'Je to shodný přívlastek.')),
-      mc('Slovo „na kopci“ ve větě „Dům na kopci je starý.“ je:', ['neshodný přívlastek', 'shodný přívlastek', 'předmět', 'doplněk'], 'neshodný přívlastek', L('Jaký dům? na kopci.', 'Není shodný, protože je v jiném tvaru než jméno.')),
+      mc('Najdi přívlastek: „Červené auto stojí před domem.“', ['červené', 'auto', 'stojí', 'před domem'], 'červené', L('Jaké auto? červené.', 'Je to přívlastek.')),
+      mc('Slovo „na kopci“ ve větě „Dům na kopci je starý.“ je:', ['přívlastek', 'předmět', 'příslovečné určení místa', 'podmět'], 'přívlastek', L('Jaký dům? na kopci.', 'Rozvíjí podstatné jméno dům.')),
       mc('Slovo „tmy“ ve větě „Dítě se bojí tmy.“ je:', ['předmět', 'podmět', 'přívlastek', 'příslovečné určení místa'], 'předmět', L('Bojí se koho? čeho? → tmy.', 'Je to předmět ve 2. pádě.')),
       mc('„Kvůli dešti jsme zůstali doma.“ Spojení „kvůli dešti“ je příslovečné určení:', ['příčiny', 'místa', 'času', 'způsobu'], 'příčiny', L('Proč jsme zůstali? Kvůli dešti.', 'Je to příčina.')),
-      mc('Najdi doplněk: „Přišel domů unavený.“', ['unavený', 'domů', 'přišel'], 'unavený', L('Přišel jaký?', 'Doplněk se vztahuje k přísudku i k podmětu.')),
-      mc('Najdi přístavek: „Karel IV., český král, založil univerzitu.“', ['český král', 'Karel IV.', 'univerzitu', 'založil'], 'český král', L('Je to podstatné jméno mezi čárkami.', 'Vysvětluje podmět Karel IV.')),
+      mc('Ve které větě je „u řeky“ příslovečné určení místa?', ['Bydlí u řeky.', 'Dům u řeky je nový.', 'Most u řeky spadl.', 'Cesta u řeky je dlouhá.'], 'Bydlí u řeky.', L('Kde bydlí? u řeky.', 'V ostatních větách „u řeky“ říká, jaký je dům, most nebo cesta.')),
+      mc('Najdi předmět: „Babička pomáhá sestře.“', ['sestře', 'babička', 'pomáhá'], 'sestře', L('Pomáhá komu? sestře.', 'Je to předmět ve 3. pádě.')),
     ],
     cards: [
       card('Předmět', 'Pádová otázka (koho? čeho? komu? …); závisí na slovese', 'Bojí se tmy. Pomáhá sestře. Čte knihu.'),
       card('Přívlastek', 'Rozvíjí podstatné jméno: jaký? který? čí?', 'červené auto, dům na kopci.'),
-      card('Shodný × neshodný přívlastek', 'shodný se shoduje v pádě, čísle a rodě; neshodný ne', 'nové auto × auto bratra.'),
-      card('Přístavek', 'Podstatné jméno mezi čárkami vysvětlující jiné jméno', 'Karel IV., český král, …'),
-      card('Příslovečné určení', 'Rozvíjí sloveso: kde? kdy? jak? proč?', 'místa, času, způsobu, příčiny, účelu, podmínky, přípustky, míry.'),
-      card('Doplněk', 'Vztahuje se k přísudku i ke jménu', 'Přišel unavený.'),
+      card('Příslovečné určení', 'Rozvíjí sloveso: kde? kdy? jak? proč?', 'místa, času, způsobu, příčiny.'),
       card('Předmět × příslovečné určení', 'Předmět: pádová otázka. Příslovečné určení: kde, kdy, jak, proč', 'Bojí se tmy (předmět), zůstal doma (př. určení).'),
-      card('Postupně rozvíjející přívlastek', 'starý dřevěný dům (bez čárky)', 'Přívlastek rozvíjí přívlastek.'),
-      card('Několikanásobný přívlastek', 'starý, dřevěný, zchátralý dům (čárky)', 'Rovnocenné přívlastky.'),
+      card('Dům u řeky × bydlí u řeky', 'jaký dům? = přívlastek · kde bydlí? = příslovečné určení', 'Stejná slova, jiná role.'),
+      card('Za domem × za týden', 'kde? = místo · kdy? = čas', 'Stejné „za“, jiný význam.'),
     ],
   },
 

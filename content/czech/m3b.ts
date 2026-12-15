@@ -12,7 +12,6 @@ export const M3B: CzLesson[] = [
           '<b>podmětná:</b> kdo? co? — <i>Je jasné, <b>že neuspěje</b>.</i>',
           '<b>předmětná:</b> koho? čeho? komu? co? — <i>Slyšel jsem, <b>že přijde</b>.</i>',
           '<b>přívlastková:</b> jaký? který? — <i>Kniha, <b>kterou čtu</b>, je dobrá.</i>',
-          '<b>doplňková:</b> jaký? jak? — <i>Viděl jsem ho, <b>jak běží</b>.</i>',
         ]),
         box('Příslovečné vedlejší věty', [
           '<b>místní:</b> kde? kam? — <i>Šel tam, <b>kde stál dům</b>.</i>',
@@ -21,8 +20,8 @@ export const M3B: CzLesson[] = [
           '<b>příčinná:</b> proč? — <i>Zůstali jsme doma, <b>protože pršelo</b>.</i>',
           '<b>účelová:</b> proč? za jakým účelem? — <i>Přišel jsem, <b>abych ti pomohl</b>.</i>',
           '<b>podmínková:</b> za jaké podmínky? — <i><b>Kdyby pršelo</b>, zůstaneme doma.</i>',
-          '<b>přípustková:</b> přes jakou překážku? — <i><b>Ačkoli pršelo</b>, šli jsme ven.</i>',
-          '<b>důsledková:</b> s jakým důsledkem? — <i>Pršelo tak silně, <b>že jsme zůstali doma</b>.</i>',
+          '<b>přípustková</b> (méně častá): přes jakou překážku? — <i><b>Ačkoli pršelo</b>, šli jsme ven.</i>',
+          '<b>důsledková</b> (méně častá): s jakým důsledkem? — <i>Pršelo tak silně, <b>že jsme zůstali doma</b>.</i>',
         ]),
         mem(L('1. Vedlejší větu <b>nahraď</b> větným členem a zeptej se na ni.', '2. Rozhodni podle <b>významu</b>, ne jen podle spojky.', '3. Spojky pomáhají: <b>protože</b> = příčina, <b>aby</b> = účel, <b>kdyby, jestliže</b> = podmínka, <b>ačkoli</b> = přípustka, <b>takže</b> = důsledek.')),
       ], [
@@ -172,11 +171,10 @@ export const M3B: CzLesson[] = [
       ], [
         ex('interpunkce', 'Doplň čárky: „Vím že přijdeš ale nevím kdy.“', [['Hlavní + vedlejší: čárka před že.', 'Vím<b>,</b> že přijdeš'], ['Odporovací ale: čárka před ale.', '<b>,</b> ale nevím<b>,</b> kdy']], 'Vím, že přijdeš, ale nevím, kdy.'),
       ]),
-      step('Vložená věta a vsuvky', 'Vložená věta, přístavek, oslovení', [
+      step('Vložená věta a vsuvky', 'Vložená věta a oslovení', [
         p('Některé věty a výrazy se vkládají doprostřed jiné věty. Pak je ohraničují <b>dvě čárky</b> (nebo pomlčky či závorky).'),
         box('Dvě čárky', [
           '<b>vložená věta:</b> <i>Soused<b>,</b> který bydlí vedle<b>,</b> nám pomohl.</i>',
-          '<b>přístavek:</b> <i>Karel IV.<b>,</b> český král<b>,</b> založil univerzitu.</i>',
           '<b>oslovení:</b> <i>Petře<b>,</b> pojď sem!</i> <i>Pojď sem<b>,</b> Petře<b>,</b> prosím.</i>',
           '<b>vsuvka:</b> <i>Bylo<b>,</b> myslím<b>,</b> deset hodin.</i>',
           '<b>citoslovce:</b> <i>Ach<b>,</b> to je krása!</i>',
@@ -190,7 +188,6 @@ export const M3B: CzLesson[] = [
         box('Čárka ve větě jednoduché', [
           '<b>výčet:</b> <i>koupil chleba<b>,</b> mléko<b>,</b> máslo a sýr</i> (před posledním členem a čárka není)',
           '<b>několikanásobný přívlastek:</b> <i>starý<b>,</b> dřevěný<b>,</b> zchátralý dům</i>',
-          '<b>přívlastek postupně rozvíjející:</b> <i>starý dřevěný dům</i> (bez čárky)',
           '<b>jednak … jednak:</b> <i>Jednak nemám čas<b>,</b> jednak nemám chuť.</i>',
           '<b>ne-li:</b> <i>pět<b>,</b> ne-li šest hodin</i>',
         ]),
@@ -228,11 +225,10 @@ export const M3B: CzLesson[] = [
       card('Čárka před ale, však, avšak, nýbrž, neboť, proto', 'Ano', 'Chtěl jít ven, ale pršelo.'),
       card('Čárka před a proto, a tak', 'Ano', 'Přišel pozdě, a proto zmeškal začátek.'),
       card('Čárka před „a“, „i“, „nebo“ mezi stejnými větami', 'Ne', 'Slunce svítilo a ptáci zpívali.'),
-      card('Vložená věta, přístavek, oslovení', 'Dvě čárky', 'Muž, který stál u dveří, odešel.'),
+      card('Vložená věta a oslovení', 'Dvě čárky', 'Muž, který stál u dveří, odešel.'),
       card('Čárka za úvodním příslovečným určením?', 'Ne', 'Po ukončení studia nastoupil do firmy.'),
       card('Čárka před „než“', 'Jen když následuje věta', 'Je vyšší, než jsem čekal. × Je vyšší než já.'),
       card('Jednak … jednak, ne-li', 'Čárka před druhou částí', 'Jednak nemám čas, jednak nemám chuť. Pět, ne-li šest hodin.'),
-      card('Starý dřevěný dům – čárka?', 'Ne, přívlastek postupně rozvíjející', 'Starý, dřevěný, zchátralý dům (několikanásobný).'),
       card('Výčet', 'Čárka mezi členy, před a ne', 'Koupil chleba, mléko, máslo a sýr.'),
     ],
   },
