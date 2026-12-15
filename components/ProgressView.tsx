@@ -3,7 +3,7 @@
 // Můj pokrok: grafy a karty se generují z kódu prototypu (lib/client/pk-html.js, vytvořeno scripts/gen-pk.mjs).
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
-import { TESTS, LESSONS } from '@/lib/content';
+import { TESTS, LESSON_META } from '@/lib/content';
 import { dayNo } from '@/lib/engine/leitner';
 import { useProgress } from '@/lib/client/progress';
 import { LESSON_IDS } from '@/components/DailyPractice';
@@ -16,7 +16,7 @@ import { CombinedStats, CzDaily, CzTests } from '@/components/PokrokExtra';
 const LV3 = [{ n: 'Nezačato', c: '#8A86A3', bg: 'var(--soft)' }, { n: 'Nejde ti', c: '#DC2626', bg: '#FDECEC' }, { n: 'Učíš se', c: '#D97706', bg: '#FFF4DB' }, { n: 'Umíš', c: '#16A34A', bg: '#E7F7EC' }];
 const esc = (t: unknown) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 const mss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
-const lname = (id: string) => `${id} ${LESSONS[id]?.name ?? id}`;
+const lname = (id: string) => `${id} ${LESSON_META[id]?.name ?? id}`;
 const ROUTES: Record<string, string> = { '#testy': '/testy', '#denni': '/denni', '#cil': '/cil', '#prehled': '/prehled', '#cenik': '/cenik' };
 const Seg = ({ v, set, items }: { v: string; set: (x: string) => void; items: [string, string][] }) => <div className="pkseg" role="tablist">{items.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={v === k} className={v === k ? 'on' : ''} onClick={() => set(k)}>{l}</button>)}</div>;
 const SUBS: [string, string][] = [['ma', '🔢 Matematika'], ['cj', '📖 Čeština'], ['obe', '🧪 Souhrnné testy']];
@@ -35,7 +35,7 @@ export function ProgressView({ parent = false }: { parent?: boolean }) {
     const TX: Record<string, any> = {}; Object.entries(TESTS).forEach(([k, t]) => { TX[k] = { T: t.tasks }; });
     const PK = { tab, sub, demo };
     const pk = makePk({ dayNo, goalOf, goalTarget, areaOf: lname, lessonName: lname, SKILL_IDS: () => LESSON_IDS, mss, esc, LV3, TESTS: TX, PK,
-      lesInfo: (id: string) => ({ href: LESSONS[id] ? `#lekce/${id}` : null }) });
+      lesInfo: (id: string) => ({ href: LESSON_META[id] ? `#lekce/${id}` : null }) });
     const A = Object.entries(p.results).filter(([k]) => ['vstup', 'n1', 'n2', 'n3'].includes(k) || k.startsWith('nanecisto-')).flatMap(([k, l]) => l.map((r) => ({ ...r, key: k, nm: TESTS[k]?.name ?? k }))).sort((a, b) => a.at - b.at);
     const D = demo ? pk.pkDemo() : { A, log: p.log, skills: p.skills };
     const sec = (x: string) => x;

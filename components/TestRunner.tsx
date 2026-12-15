@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { answered, gradeTask, type Answers, type TestDef, type TestTask } from '@/lib/engine/grade';
-import { LESSONS } from '@/lib/content';
+import { LESSON_META } from '@/lib/content';
 import { recordTest, saveResult, type TestResult } from '@/lib/client/progress';
 
 const H = ({ html, className }: { html: string; className?: string }) => <div className={className} dangerouslySetInnerHTML={{ __html: html }} />; // obsah je náš (content/data)
@@ -32,7 +32,7 @@ export function TestRunner({ test, top, combo }: { test: TestDef; top?: React.Re
     const got = rows.reduce((s, r) => s + r.got, 0);
     const result: TestResult = { got, max, secs: Math.min(test.min * 60, Math.floor((Date.now() - t0.current) / 1000)), at: Date.now(), rows };
     saveResult(test.key, result);
-    if (test.fixed) recordTest(rows.filter((r) => LESSONS[r.les]).map((r) => ({ les: r.les, ok: r.got === r.max }))); // vstupní test a testy nanečisto posouvají denní plán
+    if (test.fixed) recordTest(rows.filter((r) => LESSON_META[r.les]).map((r) => ({ les: r.les, ok: r.got === r.max }))); // vstupní test a testy nanečisto posouvají denní plán
     if (combo) combo.onFinish(result);
     else router.push(`/vysledky/${test.key}`);
   };

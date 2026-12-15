@@ -1,0 +1,20 @@
+// Veřejná (lehká) část obsahu: moduly, názvy a počty kroků lekcí. Smí do prohlížeče.
+// Texty lekcí jsou jen na serveru (lib/lessons-server.ts) a vydávají se po kontrole balíčku.
+import modules from '@/content/data/modules.json';
+import meta from '@/content/data/lesson-meta.json';
+
+export type Module = { num: string; name: string; desc: string; c: string; t: string; les: [string, string][]; test: number };
+export type Example = { typ: string; q: string; z: string; s: [string, string][]; r: string };
+export type Step = { title: string; heading: string; html: string; examples: Example[] };
+export type Lesson = { name: string; steps: Step[] };
+export type LessonMeta = { name: string; n: number };
+
+export const MATH_MODULES = modules.math as Module[];
+export const CZECH_MODULES = modules.czech as Module[];
+/** Matematika: id lekce → název a počet kroků (texty kroků tu nejsou). */
+export const LESSON_META = meta.math as Record<string, LessonMeta>;
+/** Čeština: id lekce (bez předpony c) → název a počet kroků. */
+export const CZ_META = meta.cz as Record<string, LessonMeta>;
+export const LESSON_IDS_ALL = Object.keys(LESSON_META);
+
+export const moduleOf = (id: string) => MATH_MODULES.find((m) => m.les.some(([x]) => x === id));

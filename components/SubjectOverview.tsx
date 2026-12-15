@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { CZECH_MODULES, CZ_LESSONS, LESSONS, MATH_MODULES, TESTS } from '@/lib/content';
+import { CZECH_MODULES, CZ_META, LESSON_META, MATH_MODULES, TESTS } from '@/lib/content';
 import { CZ_MODULE_TEST } from '@/content/czech/tests';
 import { setSteps, useProgress } from '@/lib/client/progress';
 
@@ -18,7 +18,7 @@ export function SubjectOverview({ subject }: { subject: 'ma' | 'cj' }) {
   const mods = cz ? CZECH_MODULES : MATH_MODULES;
   const p = useProgress();
   const key = (id: string) => (cz ? 'c' + id : id);
-  const nSteps = (id: string) => (cz ? CZ_LESSONS[id]?.steps.length : LESSONS[id]?.steps.length) ?? 0;
+  const nSteps = (id: string) => (cz ? CZ_META[id]?.n : LESSON_META[id]?.n) ?? 0;
   const href = (id: string) => (nSteps(id) ? (cz ? `/cestina/lekce/${id}` : `/lekce/${id}`) : null);
   const all = mods.flatMap((m) => m.les).filter(([id]) => nSteps(id));
   const total = all.reduce((a, [id]) => a + nSteps(id), 0);

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import type { TestDef } from '@/lib/engine/grade';
-import { LESSONS, CZ_LESSONS } from '@/lib/content';
+import { LESSON_META, CZ_LESSONS } from '@/lib/content';
 import { rateRow, useProgress } from '@/lib/client/progress';
 import { Donut } from '@/components/SubjectOverview';
 import { TestAnalysis } from '@/components/TestAnalysis';
@@ -104,7 +104,7 @@ export function TestResults({ test }: { test: TestDef }) {
                   )}
                   {t?.exp ? <div className={`fb ${ok ? 'ok' : 'bad'}`} style={{ gap: 8 }}><b>{ok ? 'Máš to dobře. Takhle se to počítá:' : 'Rozbor krok za krokem:'}</b><H style={{ fontSize: 17 }} html={t.exp} /></div> : <p className="small muted" style={{ margin: 0 }}>U tohoto staršího pokusu se rozbor neuložil.</p>}
                   {CZ_LESSONS[x.les.slice(1)] && x.les[0] === 'c' && <Link className="btn" style={{ alignSelf: 'flex-start', background: 'var(--blueT)', borderColor: 'transparent', color: 'var(--blueD)', fontWeight: 600 }} href={`/cestina/lekce/${x.les.slice(1)}`}>Zopakovat lekci {x.les.slice(1)} →</Link>}
-                  {LESSONS[x.les] && <Link className="btn" style={{ alignSelf: 'flex-start', background: 'var(--blueT)', borderColor: 'transparent', color: 'var(--blueD)', fontWeight: 600 }} href={`/lekce/${x.les}`}>Zopakovat lekci {x.les} →</Link>}
+                  {LESSON_META[x.les] && <Link className="btn" style={{ alignSelf: 'flex-start', background: 'var(--blueT)', borderColor: 'transparent', color: 'var(--blueD)', fontWeight: 600 }} href={`/lekce/${x.les}`}>Zopakovat lekci {x.les} →</Link>}
                 </div>
               </details>
             );

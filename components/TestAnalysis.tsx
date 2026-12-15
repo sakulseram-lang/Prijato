@@ -2,7 +2,7 @@
 // Rozbor po testu: port z prototypu (cermatAnalysis, adviceFor, nextSteps, goalBox). Texty i výpočty jsou stejné.
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { MATH_MODULES, LESSONS, TESTS } from '@/lib/content';
+import { MATH_MODULES, LESSON_META, TESTS } from '@/lib/content';
 import prereq from '@/content/data/prereq.json';
 import { dayNo } from '@/lib/engine/leitner';
 import { dailyPlan8 } from '@/lib/engine/daily';
@@ -13,7 +13,7 @@ const PREREQ = prereq as Record<string, string[]>;
 const preAll = (id: string, seen = new Set<string>()): Set<string> => { (PREREQ[id] || []).forEach((p) => { if (!seen.has(p)) { seen.add(p); preAll(p, seen); } }); return seen; };
 const MMATH = MATH_MODULES.slice(0, 4);
 const lesInfo = (id: string) => { const m = MMATH.find((x) => x.num === id.split('.')[0]); const l = m?.les.find((x) => x[0] === id);
-  return { name: l ? l[1] : LESSONS[id]?.name ?? id, col: m?.c ?? '#6D4AFF', mod: m?.name ?? '', ok: !!LESSONS[id] }; };
+  return { name: l ? l[1] : LESSON_META[id]?.name ?? id, col: m?.c ?? '#6D4AFF', mod: m?.name ?? '', ok: !!LESSON_META[id] }; };
 const lname = (id: string) => `${id} ${lesInfo(id).name}`;
 const joinA = (a: string[]) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' a ' + a[a.length - 1]);
 const utek = (n: number) => (n === 1 ? 'Utekl ti v ní 1 bod' : n < 5 ? `Utekly ti v ní ${n} body` : `Uteklo ti v ní ${n} bodů`);

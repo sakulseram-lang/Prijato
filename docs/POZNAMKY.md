@@ -4,10 +4,12 @@
 - **GoPay** (platby, rozhodnuto 15. 12. 2026; původně Stripe), Resend (e-maily), spuštění jen s matematikou, bez fóra, souhlas rodiče zaškrtnutím při propojení.
 - Provozovatel je OSVČ (živnost ohlášena, čeká se na IČO). Do té doby nejde založit účet GoPay ani doplnit `[IČO]`.
 
-## Pozor: zámky na obsah (fáze 6)
-Lekce se teď vykreslují staticky z `content/data/lessons.json`, takže jsou veřejné i v HTML. Než se zamknou
-placené lekce, musí se zamčený obsah posílat jen serverem po kontrole `entitled()` (dynamická stránka nebo API),
-a ne být v bundlu ani ve statickém HTML. Jinak půjde zámek obejít zobrazením zdroje.
+## Zámky na obsah (fáze 6)
+- **Hotovo (matematika, lekce):** texty lekcí jsou jen na serveru (`lib/lessons-server.ts`, `import 'server-only'`, build selže při importu z klienta). Klient má jen názvy a počty kroků (`content/data/lesson-meta.json`, generuje `npx vite-node scripts/gen-lesson-meta.ts`).
+- Stránky `/lekce/[id]`, `/mini/[id]`, `/karticky/[id]` jsou `force-dynamic` a před vykreslením volají `canViewLesson` (`lib/access.ts`): zdarma X.1, jinak funkce `entitled()` v databázi. Zámek se zapíná `PAYWALL=1`, výchozí je vypnuto, dokud nejsou hotové platby.
+- Ověřeno: žádný úryvek lekce (104 z 104) není v klientském JS ani v HTML zamčené stránky.
+- **Zbývá (fáze 2 zámků):** čeština (`CZ_LESSONS` je v klientském balíčku kvůli denní banky úloh), testy nanečisto a modulové testy (`TESTS` s odpověďmi), banky denního procvičování a generátory mini-testů. Řešení: poslat je ze serveru po kontrole balíčku (API nebo server komponenta), ne importovat do klienta.
+- Dokud tohle není hotové, `PAYWALL=1` zamyká jen matematické lekce, kartičky a mini-test stránky, ne obsah, který je v balíčku stránky.
 
 ## Extrakce obsahu (`npm run extract`)
 - Výstup je při každém spuštění stejný. Generované sady (`tests-gen.json`, test `m1`) a ručně upravený `marketing.json` se **nepřepisují**; nové sady jen s `--regen-tests`, marketing s `--regen-marketing`.

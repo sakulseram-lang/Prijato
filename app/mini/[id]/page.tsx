@@ -1,11 +1,17 @@
 import { notFound } from 'next/navigation';
-import { LESSONS } from '@/lib/content';
+import { LESSON_META } from '@/lib/content-meta';
+import { canViewLesson } from '@/lib/access';
 import { MiniTest } from '@/components/MiniTest';
+import { LockedLesson } from '@/components/LockedLesson';
 
-export const generateStaticParams = () => Object.keys(LESSONS).map((id) => ({ id }));
+// Přístup se kontroluje při každém požadavku (nikdy se nesmí uložit jako statická stránka).
+export const dynamic = 'force-dynamic';
 
 export default async function MiniPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!LESSONS[id]) notFound();
-  return <MiniTest id={id} name={LESSONS[id].name} />;
+  const meta = LESSON_META[id];
+  if (!meta) notFound();
+  const access = await canViewLesson(id, 'ma');
+  if (!access.ok) return <LockedLesson id={id} name={meta.name} subject="ma" loggedIn={access.loggedIn} />;
+  return <MiniTest id={id} name={meta.name} />;
 }

@@ -1,14 +1,21 @@
 import { notFound } from 'next/navigation';
 import cards from '@/content/data/cards.json';
-import { LESSONS } from '@/lib/content';
+import { LESSON_META } from '@/lib/content-meta';
+import { canViewLesson } from '@/lib/access';
 import { buildItems, type RawCard } from '@/lib/engine/deck';
 import { CardsDeck } from '@/components/CardsDeck';
+import { LockedLesson } from '@/components/LockedLesson';
 
 const CARDS = cards as unknown as Record<string, RawCard[]>;
-export const generateStaticParams = () => Object.keys(CARDS).map((id) => ({ id }));
+
+// Přístup se kontroluje při každém požadavku (nikdy se nesmí uložit jako statická stránka).
+export const dynamic = 'force-dynamic';
 
 export default async function KartyPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  if (!CARDS[id] || !LESSONS[id]) notFound();
-  return <CardsDeck items={buildItems(CARDS, id)} lessonId={id} lessonName={LESSONS[id].name} />;
+  const meta = LESSON_META[id];
+  if (!CARDS[id] || !meta) notFound();
+  const access = await canViewLesson(id, 'ma');
+  if (!access.ok) return <LockedLesson id={id} name={meta.name} subject="ma" loggedIn={access.loggedIn} />;
+  return <CardsDeck items={buildItems(CARDS, id)} lessonId={id} lessonName={meta.name} />;
 }

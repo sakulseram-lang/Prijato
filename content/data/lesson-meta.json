@@ -1,0 +1,186 @@
+{
+ "math": {
+  "1.1": {
+   "name": "Zlomky",
+   "n": 6
+  },
+  "1.2": {
+   "name": "Desetinná čísla a dělitelnost",
+   "n": 5
+  },
+  "1.3": {
+   "name": "Mocniny a odmocniny",
+   "n": 4
+  },
+  "1.4": {
+   "name": "Algebraické výrazy",
+   "n": 6
+  },
+  "1.5": {
+   "name": "Rovnice",
+   "n": 5
+  },
+  "1.6": {
+   "name": "Soustavy rovnic",
+   "n": 4
+  },
+  "2.1": {
+   "name": "Rovinné útvary",
+   "n": 4
+  },
+  "2.2": {
+   "name": "Kruh a kružnice",
+   "n": 3
+  },
+  "2.3": {
+   "name": "Pythagorova věta",
+   "n": 4
+  },
+  "2.4": {
+   "name": "Úhly",
+   "n": 4
+  },
+  "2.5": {
+   "name": "Tělesa",
+   "n": 3
+  },
+  "2.6": {
+   "name": "Konstrukční úlohy",
+   "n": 4
+  },
+  "3.1": {
+   "name": "Procenta",
+   "n": 5
+  },
+  "3.2": {
+   "name": "Poměry a měřítko",
+   "n": 5
+  },
+  "3.3": {
+   "name": "Převody jednotek",
+   "n": 6
+  },
+  "3.4": {
+   "name": "Trojčlenka",
+   "n": 5
+  },
+  "3.5": {
+   "name": "Průměr a grafy",
+   "n": 4
+  },
+  "4.1": {
+   "name": "Úloha na 1 rovnici",
+   "n": 4
+  },
+  "4.2": {
+   "name": "Úloha na soustavu",
+   "n": 4
+  },
+  "4.3": {
+   "name": "Směsi",
+   "n": 3
+  },
+  "4.4": {
+   "name": "Pohybové úlohy",
+   "n": 4
+  },
+  "4.5": {
+   "name": "Společná práce",
+   "n": 3
+  },
+  "4.6": {
+   "name": "Procentové úlohy",
+   "n": 3
+  },
+  "4.7": {
+   "name": "Logické úlohy",
+   "n": 3
+  },
+  "4.8": {
+   "name": "Úloha 16",
+   "n": 3
+  }
+ },
+ "cz": {
+  "1.1": {
+   "name": "i/y v kořenech",
+   "n": 3
+  },
+  "1.2": {
+   "name": "i/y v koncovkách",
+   "n": 3
+  },
+  "1.3": {
+   "name": "Shoda přísudku s podmětem",
+   "n": 3
+  },
+  "1.4": {
+   "name": "s-/z-/vz-",
+   "n": 3
+  },
+  "1.5": {
+   "name": "Skupiny hlásek",
+   "n": 3
+  },
+  "1.6": {
+   "name": "Velká písmena, dohromady a zvlášť",
+   "n": 3
+  },
+  "1.7": {
+   "name": "Oprav 4 chyby",
+   "n": 2
+  },
+  "2.1": {
+   "name": "Slovní druhy",
+   "n": 2
+  },
+  "2.2": {
+   "name": "Podstatná jména: pád, číslo, rod, vzor",
+   "n": 3
+  },
+  "2.3": {
+   "name": "Druhy podstatných jmen",
+   "n": 2
+  },
+  "2.4": {
+   "name": "Přídavná jména a příslovce",
+   "n": 3
+  },
+  "2.5": {
+   "name": "Zájmena a číslovky",
+   "n": 3
+  },
+  "2.6": {
+   "name": "Slovesa",
+   "n": 3
+  },
+  "2.7": {
+   "name": "Spisovné tvary",
+   "n": 2
+  },
+  "3.1": {
+   "name": "Základní skladební dvojice",
+   "n": 2
+  },
+  "3.2": {
+   "name": "Rozvíjející větné členy",
+   "n": 2
+  },
+  "3.3": {
+   "name": "Věta jednoduchá a souvětí",
+   "n": 2
+  },
+  "3.4": {
+   "name": "Druhy vedlejších vět",
+   "n": 2
+  },
+  "3.5": {
+   "name": "Významové poměry",
+   "n": 2
+  },
+  "3.6": {
+   "name": "Interpunkce a stavba věty",
+   "n": 3
+  }
+ }
+}

@@ -6,7 +6,7 @@ import { withSeed } from '@/lib/generators/rng';
 import { checkAnswer, formatNum, parseNum } from '@/lib/engine/answers';
 import { dayNo, streakLength, type PlanItem } from '@/lib/engine/leitner';
 import { dailyPlan8 } from '@/lib/engine/daily';
-import { CZ_IDS, CZ_LESSONS, LESSONS, lessonName } from '@/lib/content';
+import { CZ_IDS, CZ_LESSONS, LESSON_META, lessonName } from '@/lib/content';
 import type { Subject } from '@/lib/client/progress';
 import { PREREQ } from '@/lib/engine/daily';
 import { finishDaily, markSeen, recordSkill, saveToday, useProgress } from '@/lib/client/progress';
@@ -17,7 +17,7 @@ import { updateLevel } from '@/lib/engine/level';
 export const WHY: Record<PlanItem['why'], [string, string]> = { 'nejde ti': ['#FDECEC', '#DC2626'], nové: ['var(--blueT)', 'var(--blueD)'], opakování: ['#E7F7EC', '#16A34A'] };
 const WHY_TEXT: Record<PlanItem['why'], string> = { 'nejde ti': 'tohle ti zatím nejde', nové: 'nové téma', opakování: 'opakování, ať nezapomeneš' };
 const whyText = (x: PlanItem) => (x.for ? `${x.why === 'nové' ? 'ověříme' : 'procvičíme'} základ pro lekci ${x.for} ${lessonName(x.for)}` : WHY_TEXT[x.why]);
-export const LESSON_IDS = Object.keys(LESSONS).sort((a, b) => a.localeCompare(b, 'cs', { numeric: true }));
+export const LESSON_IDS = Object.keys(LESSON_META).sort((a, b) => a.localeCompare(b, 'cs', { numeric: true }));
 const days = (n: number) => (n === 1 ? 'den' : n < 5 ? 'dny' : 'dní');
 
 // Jedno zadání v dávce. Generovaná zadání (h) mají úroveň L/S/T, ostatní lekce zatím používají mini-test (t).

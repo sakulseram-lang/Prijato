@@ -1,16 +1,6 @@
-import modules from '@/content/data/modules.json';
-import lessons from '@/content/data/lessons.json';
-
-export type Module = { num: string; name: string; desc: string; c: string; t: string; les: [string, string][]; test: number };
-export type Example = { typ: string; q: string; z: string; s: [string, string][]; r: string };
-export type Step = { title: string; heading: string; html: string; examples: Example[] };
-export type Lesson = { name: string; steps: Step[] };
-
-export const MATH_MODULES = modules.math as Module[];
-export const CZECH_MODULES = modules.czech as Module[];
-export const LESSONS = lessons as unknown as Record<string, Lesson>;
-
-export const moduleOf = (id: string) => MATH_MODULES.find((m) => m.les.some(([x]) => x === id));
+import { LESSON_META } from '@/lib/content-meta';
+export { MATH_MODULES, CZECH_MODULES, LESSON_META, CZ_META, moduleOf, type Module, type Lesson, type Step, type Example } from '@/lib/content-meta';
+// Texty lekcí z matematiky už tu nejsou: jsou jen na serveru v lib/lessons-server.ts (zámky na placený obsah).
 export const slug = (id: string) => id; // /lekce/1.2
 
 import testsData from '@/content/data/tests.json';
@@ -20,7 +10,7 @@ export const TESTS = { ...(testsData as unknown as Record<string, TestDef>), ...
 export const NANECISTO_KEYS = Object.keys(genData);
 export const isNanecisto = (k: string) => k.startsWith('nanecisto-');
 export const TEST_ORDER = ['vstup', 'n1', 'n2', 'n3', 'mg', 'm2', 'm4'] as const;
-export const lessonName = (id: string) => LESSONS[id]?.name ?? (id.startsWith('c') ? CZ_LESSONS[id.slice(1)]?.name : undefined) ?? id;
+export const lessonName = (id: string) => LESSON_META[id]?.name ?? (id.startsWith('c') ? CZ_LESSONS[id.slice(1)]?.name : undefined) ?? id;
 
 import { MODUL1 } from '@/content/czech/modul1';
 import { MODUL2 } from '@/content/czech/modul2';

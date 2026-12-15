@@ -1,6 +1,6 @@
 'use client';
 import Link from 'next/link';
-import { TESTS, LESSONS } from '@/lib/content';
+import { TESTS, LESSON_META } from '@/lib/content';
 import { useProgress } from '@/lib/client/progress';
 
 const mm = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -18,7 +18,7 @@ export function TestStats() {
   const areas = new Map<string, { n: string; got: number; max: number }>();
   const les = new Map<string, { id: string; lost: number }>();
   A.forEach((a) => a.rows.forEach((x) => {
-    const n = LESSONS[x.les] ? `${x.les} ${LESSONS[x.les].name}` : x.topic;
+    const n = LESSON_META[x.les] ? `${x.les} ${LESSON_META[x.les].name}` : x.topic;
     const o = areas.get(n) ?? { n, got: 0, max: 0 }; o.got += x.got; o.max += x.max; areas.set(n, o);
     if (x.got < x.max) { const c = les.get(x.les) ?? { id: x.les, lost: 0 }; c.lost += x.max - x.got; les.set(x.les, c); }
   }));
@@ -44,7 +44,7 @@ export function TestStats() {
       {recs.length > 0 && (
         <section className="card" style={{ padding: 20, marginBottom: 16 }}>
           <h2 style={{ marginTop: 0 }}>Kde nejčastěji chybuješ</h2>
-          <div style={{ display: 'grid', gap: 8 }}>{recs.map((r) => <div key={r.id} style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}><b>{r.id} {LESSONS[r.id]?.name ?? ''}</b><span className="muted small">utekly {r.lost} b</span><span style={{ flex: 1 }} />{LESSONS[r.id] && <><Link className="btn" href={`/lekce/${r.id}`}>Lekce</Link><Link className="btn" href={`/mini/${r.id}`}>Mini-test</Link></>}</div>)}</div>
+          <div style={{ display: 'grid', gap: 8 }}>{recs.map((r) => <div key={r.id} style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}><b>{r.id} {LESSON_META[r.id]?.name ?? ''}</b><span className="muted small">utekly {r.lost} b</span><span style={{ flex: 1 }} />{LESSON_META[r.id] && <><Link className="btn" href={`/lekce/${r.id}`}>Lekce</Link><Link className="btn" href={`/mini/${r.id}`}>Mini-test</Link></>}</div>)}</div>
         </section>
       )}
       <section className="card" style={{ padding: 20 }}>
