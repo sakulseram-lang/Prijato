@@ -50,12 +50,12 @@ export function PracticeHub() {
         <span className="btn">{T || sch.length ? 'Upravit' : 'Nastavit →'}</span></Link>
 
       <LockBanner subject="ma" />
-      {(lockedMa || lockedCz) && (
+      {lockedMa && (
         <section className="card dncard" style={{ border: '2px dashed #16A34A', background: 'linear-gradient(135deg,#fff 60%,#16A34A12)' }}>
-          <span className="ticon" style={{ background: '#16A34A', width: 44, height: 44, fontSize: 22 }}>🃏</span>
-          <div className="dninfo"><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 12px' }}><b style={{ fontSize: 20 }}>Zkušební kartičky</b><span className="pill" style={{ background: '#E7F7EC', color: '#15803D' }}>Zdarma</span></div>
-            <span className="muted">12 kartiček z různých modulů. Vyzkoušíš si, jak se s nimi pracuje, a uvidíš, co v balíčku najdeš.</span></div>
-          <Link className="btn pri big" href="/karticky/zkusebni">Vyzkoušet kartičky →</Link>
+          <span className="ticon" style={{ background: '#16A34A', width: 44, height: 44, fontSize: 22 }}>🎁</span>
+          <div className="dninfo"><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 12px' }}><b style={{ fontSize: 20 }}>Zkušební sada příkladů</b><span className="pill" style={{ background: '#E7F7EC', color: '#15803D' }}>Zdarma</span></div>
+            <span className="muted">8 příkladů z různých modulů, od lehkých po těžké. Vyzkoušíš si, jak denní procvičování funguje. Nic se neukládá.</span></div>
+          <Link className="btn pri big" href="/denni/zkusebni">Vyzkoušet sadu →</Link>
         </section>
       )}
       <section className="card dncard">

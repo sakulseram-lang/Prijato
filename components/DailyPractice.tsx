@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { useAccess } from '@/lib/client/access';
 import { useEffect, useRef, useState } from 'react';
 import { MINI, type MiniTask } from '@/lib/generators/mini';
 import { withSeed } from '@/lib/generators/rng';
@@ -67,6 +68,7 @@ const escH = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '
 
 /** Denní procvičování: 8 příkladů z matematiky (subject ma) nebo 8 z češtiny (subject cj). Každý předmět má svou dávku. */
 export function DailyPractice({ preview, subject = 'ma' }: { preview?: string; subject?: Subject } = {}) {
+  const ac = useAccess();
   const cz = subject === 'cj';
   const ids = cz ? CZ_IDS : LESSON_IDS;
   const sid = (x: string) => (cz ? x.slice(1) : x); // čeština má v klíči předponu c
@@ -91,7 +93,8 @@ export function DailyPractice({ preview, subject = 'ma' }: { preview?: string; s
     const seen = new Set(Object.keys(p.seen ?? {}));
     if (preview) { // ukázka: celá lekce na všech třech úrovních, nic se neukládá
       const lv: Level[] = ['L', 'L', 'S', 'S', 'S', 'T', 'T', 'T'];
-      setItems(lv.map((l) => ({ ...makeItem({ id: preview, why: 'nové' }, l, seen), lvl: l } as Item)));
+      const MIX = ['1.1', '2.1', '3.1', '4.1', '1.4', '2.2', '3.2', '4.2']; // zkušební sada: prostřídané moduly
+      setItems(lv.map((l, i) => ({ ...makeItem({ id: preview === 'mix' ? MIX[i] : preview, why: 'nové' }, l, seen), lvl: l } as Item)));
       return;
     }
     if (batch && batch.day === today && batch.items.length) { // dnešní dávka už existuje: pokračuje se, nebo se jen prohlíží
@@ -170,7 +173,7 @@ export function DailyPractice({ preview, subject = 'ma' }: { preview?: string; s
     const d = describe(items[review]), h = hist[review];
     return (
       <>
-        <div className="crumb"><Link href="/procvicovani">← Procvičování</Link><span aria-hidden="true">/</span><span>{preview ? `Ukázka: lekce ${preview}` : `Denní procvičování · ${cz ? 'čeština' : 'matematika'}`}</span></div>
+        <div className="crumb"><Link href="/procvicovani">← Procvičování</Link><span aria-hidden="true">/</span><span>{preview ? (preview === 'mix' ? 'Zkušební sada zdarma' : `Ukázka: lekce ${preview}`) : `Denní procvičování · ${cz ? 'čeština' : 'matematika'}`}</span></div>
         <div className="lesson">
           <section className="card art">
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
@@ -202,9 +205,16 @@ export function DailyPractice({ preview, subject = 'ma' }: { preview?: string; s
         <section className="card" style={{ padding: 28, marginTop: 16, display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center' }}>
           <Donut pct={n ? ok / n : 0} />
           <div style={{ flex: 1, minWidth: 260, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <h1 style={{ margin: 0, fontSize: 32 }}>{preview ? 'Ukázka hotová!' : 'Dnes máš hotovo!'} {ok} z {n}</h1>
+            <h1 style={{ margin: 0, fontSize: 32 }}>{preview ? (preview === 'mix' ? 'Zkušební sada hotová!' : 'Ukázka hotová!') : 'Dnes máš hotovo!'} {ok} z {n}</h1>
             {!preview && <span className="pill" style={{ alignSelf: 'flex-start', background: 'var(--warnT)', color: 'var(--warn)', fontSize: 17, fontWeight: 800, padding: '8px 16px' }}>🔥 {streak} {days(streak)} v řadě</span>}
             <p className="muted" style={{ margin: 0 }}>{preview ? 'V ukázce se nic neukládá. Skutečná dávka se řídí tím, co ti jde a co ne.' : 'Víc příkladů dnes nejde. Aplikace si zapamatovala, co ti šlo a co ne, a zítra dostaneš znovu hlavně to, co ti dnes nešlo. Příklady a správná řešení si můžeš projít níž.'}</p>
+            {preview === 'mix' && ac.ready && ac.paywall && !ac.ma && (
+              <div className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 8, border: '2px solid var(--blue,#2563EB)' }}>
+                <b className="sg" style={{ fontSize: 19 }}>{n - ok > 0 ? `Algoritmus zaznamenal ${n - ok} ${n - ok === 1 ? 'chybu' : n - ok < 5 ? 'chyby' : 'chyb'}.` : 'Všechno správně, super začátek!'}</b>
+                <span>{n - ok > 0 ? 'V celém balíčku by si je pamatoval, vracel by ti je v pravý čas a příště by dostal těžší příklady jen z toho, co ti už jde.' : 'V celém balíčku ti algoritmus každý den přidá těžší příklady a vrátí to, co ti uteče.'} Odemkni celý balíček a procvičuj každý den na míru.</span>
+                <div className="navrow" style={{ justifyContent: 'flex-start' }}><Link className="btn pri big" href="/cenik">Odemknout celý balíček →</Link></div>
+              </div>
+            )}
             <div className="navrow" style={{ justifyContent: 'flex-start' }}><Link className="btn pri" href="/procvicovani">Zpět na procvičování</Link><Link className="btn" href={cz ? "/cestina" : "/prehled"}>Do lekcí</Link></div>
           </div>
         </section>
@@ -261,7 +271,7 @@ export function DailyPractice({ preview, subject = 'ma' }: { preview?: string; s
 
   return (
     <>
-      <div className="crumb"><Link href="/procvicovani">← Procvičování</Link><span aria-hidden="true">/</span><span>{preview ? `Ukázka: lekce ${preview}` : `Denní procvičování · ${cz ? 'čeština' : 'matematika'}`}</span>{!preview && streak > 0 && <span style={{ marginLeft: 'auto' }}>🔥 {streak} {days(streak)}</span>}</div>
+      <div className="crumb"><Link href="/procvicovani">← Procvičování</Link><span aria-hidden="true">/</span><span>{preview ? (preview === 'mix' ? 'Zkušební sada zdarma' : `Ukázka: lekce ${preview}`) : `Denní procvičování · ${cz ? 'čeština' : 'matematika'}`}</span>{!preview && streak > 0 && <span style={{ marginLeft: 'auto' }}>🔥 {streak} {days(streak)}</span>}</div>
       <div className="lesson">
         <section className="card art">
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>

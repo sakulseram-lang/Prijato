@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { useAccess } from '@/lib/client/access';
 
 const TXT = {
-  ma: { pkg: 'Matematika', free: ['vstupní test s rozborem', 'první lekce z každého modulu', 'zkušební kartičky'], paid: ['všechny lekce a mini-testy', 'neomezeně testů nanečisto', 'denní procvičování od algoritmu', 'Můj pokrok se statistikami'] },
+  ma: { pkg: 'Matematika', free: ['vstupní test s rozborem', 'první lekce z každého modulu', 'zkušební sada příkladů'], paid: ['všechny lekce a mini-testy', 'neomezeně testů nanečisto', 'denní procvičování od algoritmu', 'Můj pokrok se statistikami'] },
   cz: { pkg: 'Čeština', free: ['první lekce z každého modulu'], paid: ['všechny lekce a mini-testy', 'testy z češtiny', 'denní procvičování', 'Můj pokrok se statistikami'] },
 } as const;
 
 /** Pruh pro nezaplaceného návštěvníka: co má zdarma, co dostane s balíčkem. Kdo balíček má (nebo zámky nejsou), nevidí nic. */
-export function LockBanner({ subject = 'ma' }: { subject?: 'ma' | 'cz' }) {
+export function LockBanner({ subject = 'ma', trial }: { subject?: 'ma' | 'cz'; trial?: { href: string; label: string } }) {
   const a = useAccess();
   if (!a.ready || !a.paywall || a[subject]) return null;
   const t = TXT[subject];
@@ -18,7 +18,7 @@ export function LockBanner({ subject = 'ma' }: { subject?: 'ma' | 'cz' }) {
         <b className="sg" style={{ fontSize: 20 }}>🔓 Zdarma máš: {t.free.join(' · ')}</b>
         <span><b>S balíčkem {t.pkg} navíc:</b> {t.paid.join(' · ')}.</span>
       </div>
-      <div className="navrow"><Link className="btn pri" href="/cenik">Odemknout {t.pkg} →</Link>{!a.loggedIn && <Link className="btn" href="/prihlaseni">Už mám účet</Link>}</div>
+      <div className="navrow">{trial && <Link className="btn pri big" href={trial.href}>{trial.label}</Link>}<Link className={trial ? 'btn' : 'btn pri'} href="/cenik">Odemknout {t.pkg} →</Link>{!a.loggedIn && <Link className="btn" href="/prihlaseni">Už mám účet</Link>}</div>
     </section>
   );
 }

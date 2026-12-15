@@ -52,7 +52,7 @@ export function TestsHub() {
           <span className="muted">Vezme další test z matiky a další test z češtiny. Nejdřív matematika na čas, pak pauza, jak dlouho chceš, a pak čeština. Výsledky uvidíš až po obou částech.</span>
           <span className="small muted">Na řadě: {TESTS[nextMathKey(p)]?.name} + {TESTS[nextCzKey(p)]?.full}</span>
         </div>
-        <Link className="btn pri big" href="/souhrnny-test">Spustit souhrnný test →</Link>
+        <Link className="btn pri big" href="/souhrnny-test">{ac.ready && ac.paywall && !(ac.ma && ac.cz) ? '🔒 Co v tom je →' : 'Spustit souhrnný test →'}</Link>
       </section>
       <div className="tshead"><h2>Testy nanečisto</h2><span className="muted">Přesně podle Cermatu, na čas a s podrobným rozborem.{vs.length ? ' Tvůj vstupní test najdeš tady.' : ' Po napsání sem přibude i tvůj vstupní test.'}</span></div>
       <div className="sjgrid">

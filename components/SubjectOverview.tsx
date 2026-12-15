@@ -57,7 +57,7 @@ export function SubjectOverview({ subject }: { subject: 'ma' | 'cj' }) {
           </div>
         </div>
       </section>
-      <LockBanner subject={cz ? 'cz' : 'ma'} />
+      <LockBanner subject={cz ? 'cz' : 'ma'} trial={cz ? { href: '/cestina/lekce/1.1', label: 'Vyzkoušet první lekci zdarma →' } : { href: '/lekce/1.1', label: 'Vyzkoušet první lekci zdarma →' }} />
       <div className={`mods${cz ? ' c3' : ''}`}>
         {mods.map((m) => {
           const avail = m.les.filter(([id]) => nSteps(id));
