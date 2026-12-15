@@ -18,11 +18,13 @@ export default async function Page() {
   const access = await getAccess();
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      {(!access.paywall || !access.ma) && (
       <section className="card" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 6, background: 'linear-gradient(135deg,#fff 60%,#6D4AFF12)' }}>
         <b className="sg" style={{ fontSize: 20 }}>🎁 Zkušební kartičky zdarma</b>
         <span>{items.length} kartiček z {mods} různých modulů, ať vidíš, jak se s nimi pracuje. V balíčku Matematika jich máš {total}, rozdělených po lekcích.</span>
         <span className="small muted">Otoč kartičku, zkus si vzpomenout a řekni, jak ti to šlo. Co nejde, se vrátí.</span>
       </section>
+      )}
       <CardsDeck items={items} lessonName="" />
       {access.paywall && !access.ma && <PackageOffer subject="ma" loggedIn={access.loggedIn} free={{ href: '/lekce/1.1', label: `Nejdřív zdarma: lekce 1.1 ${LESSON_META['1.1']?.name ?? ''}` }} />}
       <p className="small muted" style={{ margin: 0 }}><Link href="/prehled">← Zpět na přehled lekcí</Link></p>
