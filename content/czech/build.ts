@@ -2,7 +2,7 @@
 import type { CzCard, CzQ, CzStep } from './types';
 import type { TestTask } from '@/lib/engine/grade';
 
-export const step = (title: string, heading: string, html: string[], examples: CzStep['examples'] = []): CzStep => ({ title, heading, html: html.join(''), examples });
+export const step = (title: string, heading: string, html: string[], examples: CzStep['examples'] = []): CzStep => ({ title, heading, html: `<div style="display:flex;flex-direction:column;gap:20px">${html.join('')}</div>`, examples });
 export const ex = (typ: string, q: string, s: [string, string][], r: string): CzStep['examples'][number] => ({ typ, q, z: '', s, r });
 /** Kartička: otázka, odpověď, vysvětlení. */
 export const card = (q: string, a: string, why = ''): CzCard => [q, a, why];
