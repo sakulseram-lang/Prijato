@@ -29,7 +29,7 @@ export function LoginForm({ linkError, onTab, onDone }: { linkError?: boolean; o
         <label className="fl"><span className="small muted">Heslo</span><input className="gin" name="password" type="password" required autoComplete="current-password" /></label>
         <button className="btn pri big" style={{ justifyContent: 'center' }} disabled={busy}>{busy ? 'Chvilku…' : 'Přihlásit se →'}</button>
         {err && <p className="fb bad" role="alert">{err}</p>}
-        {!onTab && <p className="small muted" style={{ margin: 0 }}>Nemáš účet? <Link href="/registrace">Vytvořit účet zdarma</Link></p>}
+        {!onTab && <p className="small muted" style={{ margin: 0 }}>Nemáš účet? <Link href="/registrace">Vytvořit účet</Link> · Máš účet jen s e-mailem (bez hesla)? Pošli si odkaz u <Link href="/test/vstup">vstupního testu</Link>.</p>}
       </form>
     </AuthShell>
   );

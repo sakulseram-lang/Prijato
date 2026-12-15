@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { authConfigured, supabaseBrowser } from '@/lib/supabase/client';
 import { useProgress } from '@/lib/client/progress';
 import { GoalForm } from '@/components/GoalForm';
-import { RegisterForm } from '@/components/RegisterForm';
+import { EmailRegister } from '@/components/EmailRegister';
 import { LoginForm } from '@/components/LoginForm';
 import { TestRunner } from '@/components/TestRunner';
 import type { TestDef } from '@/lib/engine/grade';
@@ -56,7 +56,7 @@ export function TestFunnel({ test }: { test: TestDef }) {
           <span>Výklad, úlohy jako u Cermatu a mini-test s vysvětlením chyb. Bez platební karty.</span>
         </div>
       </div>
-      {tab === 'reg' ? <RegisterForm next="/test/vstup" onTab={setTab} onDone={afterAuth} /> : <LoginForm onTab={setTab} onDone={afterAuth} />}
+      {tab === 'reg' ? <EmailRegister next="/test/vstup" onTab={setTab} onDone={afterAuth} /> : <LoginForm onTab={setTab} onDone={afterAuth} />}
       <div className="tbtns"><button type="button" className="linkbtn" onClick={() => setStep(1)}>← Zpět na výběr školy</button></div>
     </>
   );
