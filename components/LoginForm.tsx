@@ -1,14 +1,12 @@
 'use client';
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { authConfigured, supabaseBrowser } from '@/lib/supabase/client';
 import { NoAuth } from '@/components/NoAuth';
 import { AuthShell } from '@/components/AuthShell';
 import { PasswordInput, Spinner } from '@/components/PasswordInput';
 
 export function LoginForm({ linkError, onTab, onDone }: { linkError?: boolean; onTab?: (t: 'reg' | 'log') => void; onDone?: () => void } = {}) {
-  const router = useRouter();
   const [err, setErr] = useState(linkError ? 'Odkaz z e-mailu už neplatí. Přihlas se, nebo si pošli nový.' : '');
   const [busy, setBusy] = useState(false);
   if (!authConfigured()) return <NoAuth />;
@@ -18,17 +16,16 @@ export function LoginForm({ linkError, onTab, onDone }: { linkError?: boolean; o
     const f = new FormData(e.currentTarget);
     setBusy(true); setErr('');
     const { error } = await supabaseBrowser().auth.signInWithPassword({ email: String(f.get('email')).trim(), password: String(f.get('password')) });
-    setBusy(false);
-    if (error) setErr('E-mail nebo heslo nesedí, nebo účet ještě není potvrzený e-mailem.');
-    else if (onDone) onDone();
-    else { router.push('/ucet'); router.refresh(); }
+    if (error) { setBusy(false); setErr('E-mail nebo heslo nesedí, nebo účet ještě není potvrzený e-mailem.'); return; }
+    // Tlačítko zůstane zablokované (kolečko), dokud se stránka nepřepne: jinak to vypadá, že se nic neděje, a člověk klikne znovu.
+    if (onDone) { onDone(); setBusy(false); } else window.location.assign('/ucet');
   };
   return (
     <AuthShell tab="log" onTab={onTab}>
       <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
         <label className="fl"><span className="small muted">E-mail</span><input className="gin" name="email" type="email" required autoComplete="email" placeholder="jmeno@email.cz" /></label>
         <label className="fl"><span className="small muted">Heslo</span><PasswordInput name="password" autoComplete="current-password" /></label>
-        <button className="btn pri big" style={{ justifyContent: 'center' }} disabled={busy}>{busy ? <><Spinner /> Přihlašuji…</> : 'Přihlásit se →'}</button>
+        <button className="btn pri big" style={{ justifyContent: 'center' }} disabled={busy}>{busy ? <><Spinner /> Přihlašuji, chvilku strpení…</> : 'Přihlásit se →'}</button>
         {err && <p className="fb bad" role="alert">{err}</p>}
         {!onTab && <p className="small muted" style={{ margin: 0 }}>Nemáš účet? <Link href="/registrace">Vytvořit účet</Link> · Máš účet jen s e-mailem (bez hesla)? Pošli si odkaz u <Link href="/test/vstup">vstupního testu</Link>.</p>}
       </form>

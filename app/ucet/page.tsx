@@ -11,10 +11,16 @@ export default async function Ucet() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/prihlaseni');
 
-  const { data: me } = await supabase.from('profiles').select('id, role, name, under_15, news_opt_in, created_at').eq('id', user.id).single();
+  // Dotazy, které na sobě nezávisí, běží naráz (dřív šly za sebou a stránka se načítala dlouho).
+  const today = new Date().toISOString().slice(0, 10);
+  const [{ data: me }, { data: links }, { data: invites }, { data: sub }] = await Promise.all([
+    supabase.from('profiles').select('id, role, name, under_15, news_opt_in, created_at').eq('id', user.id).single(),
+    supabase.from('guardian_links').select('id, parent_id, child_id, state, invited_email, initiated_by').neq('state', 'revoked'),
+    supabase.rpc('my_pending_invites'),
+    supabase.from('subscriptions').select('plan, valid_until').eq('beneficiary_id', user.id).eq('status', 'active').gte('valid_until', today).order('paid_at', { ascending: false }).limit(1).maybeSingle(),
+  ]);
   if (!me) redirect('/prihlaseni');
 
-  const { data: links } = await supabase.from('guardian_links').select('id, parent_id, child_id, state, invited_email, initiated_by').neq('state', 'revoked');
   const otherIds = (links ?? []).flatMap((l) => [l.parent_id, l.child_id]).filter((x): x is string => !!x && x !== me.id);
   const { data: people } = otherIds.length ? await supabase.from('profiles').select('id, name, under_15').in('id', otherIds) : { data: [] };
   const rows: LinkRow[] = await Promise.all((links ?? []).map(async (l) => {
@@ -24,8 +30,6 @@ export default async function Ucet() {
       ? !!(await supabase.rpc('has_parent_consent', { child: otherId })).data : null; // null = souhlas se nevyžaduje
     return { id: l.id, state: l.state, otherId: otherId ?? null, name: p?.name ?? '', invitedEmail: l.invited_email, needsConsent: consent === false };
   }));
-  const { data: invites } = await supabase.rpc('my_pending_invites');
-  const { data: sub } = await supabase.from('subscriptions').select('plan, valid_until').eq('beneficiary_id', me.id).eq('status', 'active').gte('valid_until', new Date().toISOString().slice(0, 10)).order('paid_at', { ascending: false }).limit(1).maybeSingle();
 
   return <AccountPanel me={{ name: me.name, role: me.role, email: user.email ?? '', since: me.created_at, news: me.news_opt_in }} links={rows} invites={(invites ?? []) as unknown as Invite[]} plan={(sub ?? null) as Plan} />;
 }
