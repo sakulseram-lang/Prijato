@@ -1,12 +1,21 @@
 # Poznámky k vývoji
 
 ## Rozhodnutí
-- Stripe (platby), Resend (e-maily), spuštění jen s matematikou, bez fóra, souhlas rodiče zaškrtnutím při propojení.
+- **GoPay** (platby, rozhodnuto 15. 12. 2026; původně Stripe), Resend (e-maily), spuštění jen s matematikou, bez fóra, souhlas rodiče zaškrtnutím při propojení.
+- Provozovatel je OSVČ (živnost ohlášena, čeká se na IČO). Do té doby nejde založit účet GoPay ani doplnit `[IČO]`.
 
 ## Pozor: zámky na obsah (fáze 6)
 Lekce se teď vykreslují staticky z `content/data/lessons.json`, takže jsou veřejné i v HTML. Než se zamknou
 placené lekce, musí se zamčený obsah posílat jen serverem po kontrole `entitled()` (dynamická stránka nebo API),
 a ne být v bundlu ani ve statickém HTML. Jinak půjde zámek obejít zobrazením zdroje.
+
+## Extrakce obsahu (`npm run extract`)
+- Výstup je při každém spuštění stejný. Generované sady (`tests-gen.json`, test `m1`) a ručně upravený `marketing.json` se **nepřepisují**; nové sady jen s `--regen-tests`, marketing s `--regen-marketing`.
+- Testy hlídají počty (25 lekcí, 1 035 škol, 2 477 oborů) a že správná odpověď u každé úlohy dostane plné body (`tests/grade-all.test.ts`).
+
+## Databáze (Supabase, projekt nasazen)
+- Migrace 0001–0005 jsou nasazené: účty a propojení, e-maily rodičů, `progress`, `schools`, `school_programs`.
+- Pokrok: jedna řádka na žáka (`progress.data`), synchronizace v `components/ProgressSync.tsx`; novější verze vyhrává celá, ne po položkách.
 
 ## Co je v kódu zatím jen dočasné
 - Pokrok je v localStorage (`lib/client/progress.ts`), na server přijde ve fázi 4.

@@ -6,17 +6,17 @@ Pořadí je důležité. Dělej jeden úkol naráz. Před každým úkolem napi�
 - [x] 1. Založ projekt Next.js (TypeScript) podle sekce 6 v ZADANI.md a struktury v CLAUDE.md.
   Hotovo když: `npm run build` projde a stránka se zobrazí lokálně.
 
-- [ ] 2. Převeď obsah prototypu do datových souborů skriptem (ne ručně): `L2` a `MODS` (matika), `CMODS` (osnova češtiny), `KARTY`, `CT` a `TESTS`, `SDB` a `KRJ`.
+- [x] 2. Převeď obsah prototypu do datových souborů skriptem (ne ručně): `L2` a `MODS` (matika), `CMODS` (osnova češtiny), `KARTY`, `CT` a `TESTS`, `SDB` a `KRJ`.
   Hotovo když: skript jde spustit znovu a dá stejný výsledek. Matika má 25 lekcí, škol je 1 035, oborů 2 477.
 
-- [ ] 3. Přenes kontrolu odpovědí (`parseNum`, `chkA`, `exprEq`) do TypeScriptu a napiš testy.
+- [x] 3. Přenes kontrolu odpovědí (`parseNum`, `chkA`, `exprEq`) do TypeScriptu a napiš testy.
   Hotovo když: testy projdou pro typy `num`, `yn`, `mc`, `expr`, `xy`, `txt`, `frac`.
 
 ## Obrazovky
-- [ ] 4. Úvodní stránka (Domů), Přehled matiky a stránka lekce podle prototypu.
+- [x] 4. Úvodní stránka (Domů), Přehled matiky a stránka lekce podle prototypu.
   Hotovo když: stránky se otevřou na mobilu i na počítači a odkazy fungují.
 
-- [ ] 5. Mini-test 6 úloh s generátorem a vysvětlením chyby krok za krokem.
+- [x] 5. Mini-test 6 úloh s generátorem a vysvětlením chyby krok za krokem.
   Hotovo když: po špatné odpovědi se zobrazí vysvětlení a nová sada úloh.
 
 ## Účty a data
@@ -30,7 +30,7 @@ Pořadí je důležité. Dělej jeden úkol naráz. Před každým úkolem napi�
   Hotovo když: pokrok zůstane po přihlášení na jiném zařízení.
 
 ## Testy a předplatné
-- [ ] 9. Testy nanečisto (`CT.vstup`, `CT.n1–n3`), rozbor výsledku a denní procvičování.
+- [x] 9. Testy nanečisto (`CT.vstup`, `CT.n1–n3`), rozbor výsledku a denní procvičování.
   Hotovo když: test se dá dokončit a výsledek ukáže body, čas a doporučení.
 
 - [ ] 10. Balíčky a zámky: zdarma / Matematika / Čeština / Komplet. Platby přes Stripe nebo GoPay.
