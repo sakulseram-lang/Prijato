@@ -7,7 +7,7 @@ import { AuthShell } from '@/components/AuthShell';
 import { PasswordInput, Spinner } from '@/components/PasswordInput';
 
 export function LoginForm({ linkError, onTab, onDone }: { linkError?: boolean; onTab?: (t: 'reg' | 'log') => void; onDone?: () => void } = {}) {
-  const [err, setErr] = useState(linkError ? 'Odkaz z e-mailu už neplatí. Přihlas se, nebo si pošli nový.' : '');
+  const [err, setErr] = useState(linkError ? 'Odkaz z e-mailu už neplatí. Pokud jsi e-mail už potvrdil, stačí se přihlásit heslem. Jinak si pošli nový odkaz.' : '');
   const [busy, setBusy] = useState(false);
   if (!authConfigured()) return <NoAuth />;
 

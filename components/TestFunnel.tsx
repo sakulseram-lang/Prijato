@@ -17,9 +17,9 @@ const Crumb = ({ name }: { name: string }) => <div className="crumb"><Link href=
 
 // Trychtýř před vstupním testem z matiky a testy z češtiny: 1 cíl (nepovinný) → 2 účet → 3 „Připrav se na test“.
 export function TestFunnel({ test }: { test: TestDef }) {
-  const cz = test.key.startsWith('cj'), first = test.key === 'vstup';
-  const name = first ? 'Vstupní test z matiky' : test.full;
-  const what = first ? 'vstupní test z matematiky' : cz ? 'test z češtiny' : 'test';
+  const cz = test.key.startsWith('cj'), first = test.key === 'vstup' || test.key === 'cjvstup'; // vstupní testy jsou zdarma
+  const name = test.key === 'vstup' ? 'Vstupní test z matiky' : test.full;
+  const what = test.key === 'vstup' ? 'vstupní test z matematiky' : test.key === 'cjvstup' ? 'vstupní test z češtiny' : cz ? 'test z češtiny' : 'test';
   const p = useProgress();
   const pRef = useRef(p); pRef.current = p;
   const [step, setStep] = useState<0 | 1 | 2 | 3>(0); // 0 = zjišťujeme, jestli jsi přihlášený
@@ -29,9 +29,16 @@ export function TestFunnel({ test }: { test: TestDef }) {
   useEffect(() => {
     const hasGoal = pRef.current.goal.schools.length > 0 || !!pRef.current.goal.points;
     if (!authConfigured()) { setLogged(true); setStep(hasGoal ? 3 : 1); return; } // bez Supabase účet nepožadujeme
-    supabaseBrowser().auth.getUser().then(({ data }) => {
+    const sb = supabaseBrowser();
+    sb.auth.getUser().then(async ({ data }) => {
       const ok = !!data.user; setLogged(ok);
-      setStep(!hasGoal ? 1 : ok ? 3 : 2); // už vybraný cíl nepřeskakujeme jen u nově příchozích
+      let has = hasGoal;
+      if (ok && !has) { // pokrok ze serveru se může načítat ještě po nás, zeptáme se přímo, ať nevracíme na už vyplněný cíl
+        const { data: row } = await sb.from('progress').select('data').eq('user_id', data.user!.id).maybeSingle();
+        const g = (row?.data as { goal?: { schools?: string[]; points?: number | null } } | null)?.goal;
+        has = !!g && ((g.schools?.length ?? 0) > 0 || !!g.points);
+      }
+      setStep(!has ? 1 : ok ? 3 : 2);
     });
   }, []);
 
@@ -49,7 +56,7 @@ export function TestFunnel({ test }: { test: TestDef }) {
         <span style={{ fontSize: 24 }}>🔐</span>
         <div>
           <b>Než spustíš {what}</b>
-          <span>{first ? 'Vstupní test z matematiky je zdarma. Stačí zadat e-mail (bez hesla a bez karty), ať ti uložíme výsledky a sestavíme plán na míru. Zabere to 10 vteřin.' : 'Zadej e-mail (bez hesla), ať ti uložíme výsledky a sestavíme plán na míru. Zabere to 10 vteřin.'}</span>
+          <span>{first ? `${cz ? 'Vstupní test z češtiny' : 'Vstupní test z matematiky'} je zdarma. Stačí zadat e-mail (bez hesla a bez karty), ať ti uložíme výsledky a sestavíme plán na míru. Zabere to 10 vteřin.` : 'Zadej e-mail (bez hesla), ať ti uložíme výsledky a sestavíme plán na míru. Zabere to 10 vteřin.'}</span>
         </div>
       </div>
       {first && <div className="authwhy" style={{ background: 'var(--okT)' }}>

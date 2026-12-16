@@ -27,7 +27,7 @@ const cj4: TestDef = {
     tYn({ id: 'E2', les: 'c4.6', topic: 'Hlásky', q: stmt('Slovo <i>chata</i> má čtyři hlásky.'), exp: 'Ano, ch je jedna hláska: ch-a-t-a.' }, 'A'),
     tYn({ id: 'E3', les: 'c4.6', topic: 'Příbuzná slova', q: stmt('Slovo <i>vodítko</i> je příbuzné se slovem <i>voda</i>.'), exp: 'Ne, vodítko je od slovesa vodit.' }, 'N'),
     tYn({ id: 'E4', les: 'c4.6', topic: 'Stavba slova', q: stmt('Předpona ve slově <i>přejezd</i> je <i>ře-</i>.'), exp: 'Ne, předpona je pře-.' }, 'N'),
-    tTxt({ id: 'F1', les: 'c4.6', topic: 'Kořen', q: 'Napiš <b>kořen</b> slova <i>zahradník</i>.', exp: 'Příbuzná slova zahrada, hradní, zahradnice mají společné hrad.' }, ['hrad']),
+    tTxt({ id: 'F1', les: 'c4.6', topic: 'Kořen', q: 'Napiš <b>kořen</b> slova <i>lesník</i>.', exp: 'Příbuzná slova les, lesní, lesník, polesí mají společné <b>les</b>. -ník je přípona.' }, ['les']),
     tMc({ id: 'F2', les: 'c4.6', topic: 'Slabiky', q: 'Kolik slabik má slovo <b>vlk</b>?', exp: 'L je slabikotvorné, slovo má jednu slabiku.' }, ['jedna', 'dvě', 'tři', 'žádná'], 'jedna'),
   ],
 };

@@ -1,9 +1,9 @@
 'use client';
-// Můj pokrok: čeština (testy, denní procvičování) a souhrnné testy. Matematika je v pk-html (z prototypu).
+// Můj pokrok: testy z češtiny a souhrnné testy. Matematika i denní procvičování jsou v pk-html (z prototypu).
 import Link from 'next/link';
-import { TESTS, lessonName, CZ_IDS } from '@/lib/content';
+import { TESTS } from '@/lib/content';
+import { dayNo } from '@/lib/engine/leitner';
 import { useProgress, type Progress, type TestResult } from '@/lib/client/progress';
-import { dayNo, skillLevel } from '@/lib/engine/leitner';
 
 const pc = (a: { got: number; max: number }) => Math.round((a.got / a.max) * 100);
 const cl = (v: number) => (v >= 80 ? '#16A34A' : v >= 50 ? '#D97706' : '#DC2626');
@@ -49,31 +49,6 @@ export function CombinedStats() {
       <div className="pastlist">{C.slice().reverse().map((x, k) => { const t = tot[C.length - 1 - k]; return (
         <Link key={x.c.at} className="pastrow" href={`/souhrnny-test/vysledek?at=${x.c.at}`}><span className="pastn"><b>Souhrnný test</b><span className="small muted">{new Date(x.c.at).toLocaleDateString('cs-CZ')} · matika {pc(x.m)} % · čeština {pc(x.j)} %</span></span><span className="pastbar"><i style={{ width: `${Math.max(3, t)}%`, background: cl(t) }} /></span><b className="pasts" style={{ color: cl(t) }}>{t} %</b></Link>); })}</div>
       <p className="small muted" style={{ margin: 0 }}>Body z těchto testů se počítají i do Matematiky a Češtiny zvlášť.</p>
-    </section>
-  );
-}
-
-const LV = [{ n: 'Nezačato', c: '#8A86A3', bg: 'var(--soft)' }, { n: 'Nejde ti', c: '#DC2626', bg: '#FDECEC' }, { n: 'Učíš se', c: '#D97706', bg: '#FFF4DB' }, { n: 'Umíš', c: '#16A34A', bg: '#E7F7EC' }];
-const lv3 = (box: number) => (box >= 4 ? 3 : box >= 2 ? 2 : 1);
-
-/** Denní procvičování z češtiny: 8 příkladů denně, kalendář posledních 14 dní a stav dovedností. */
-export function CzDaily() {
-  const p = useProgress();
-  const log = p.logCj ?? {}, today = dayNo();
-  const days = Object.keys(log).map(Number), tot = days.reduce((s, d) => s + log[d].n, 0), ok = days.reduce((s, d) => s + log[d].ok, 0);
-  if (!tot) return <Empty icon="📖" h="Zatím žádné procvičování z češtiny" t="Každý den 8 příkladů z češtiny. Co ti nejde, vrací algoritmus častěji." href="/denni-cj" btn="Začít dnešní dávku z češtiny" />;
-  const cal = Array.from({ length: 14 }, (_, k) => today - 13 + k);
-  const sk = CZ_IDS.map((id) => ({ id, s: p.skills[id] })), counts = [0, 0, 0, 0];
-  sk.forEach(({ s }) => { counts[s && skillLevel(s) ? lv3(s.box) : 0]++; });
-  return (
-    <section className="card pkc">
-      <div className="anhead"><h2>Denní procvičování z češtiny</h2><span className="small muted">Každý den 8 příkladů. Vynechaný den se nesčítá.</span></div>
-      <Tiles items={[[String(days.length), plural(days.length, 'den procvičeno', 'dny procvičeno', 'dní procvičeno')], [String(tot), plural(tot, 'příklad', 'příklady', 'příkladů')], [`${Math.round((ok / tot) * 100)} %`, 'správně']]} />
-      <div><b>Posledních 14 dní</b>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,minmax(0,1fr))', gap: 6, marginTop: 8 }}>{cal.map((d) => { const l = log[d]; return <span key={d} className={`cell ${l ? (l.n >= 8 ? 'g' : 'cur') : ''}`} style={{ cursor: 'default', fontSize: 12, width: 'auto' }} title={l ? `${l.ok} z ${l.n} správně` : 'bez procvičování'}>{l ? `${l.ok}/${l.n}` : '–'}</span>; })}</div></div>
-      <div><b>Co už umíš</b>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '8px 0' }}>{LV.map((l, i) => <span key={l.n} className="pill" style={{ background: l.bg, color: l.c, fontWeight: 700 }}>{l.n}: {counts[i]}</span>)}</div>
-        <div style={{ display: 'grid', gap: 6 }}>{sk.map(({ id, s }) => { const l = LV[s && skillLevel(s) ? lv3(s.box) : 0]; return <div key={id} className="grow"><span className="gdot" style={{ background: l.c }} /><span style={{ flex: 1 }}>{lessonName(id)}</span><span className="gtag" style={{ background: l.bg, color: l.c }}>{l.n}</span></div>; })}</div></div>
     </section>
   );
 }

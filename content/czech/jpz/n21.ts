@@ -1,0 +1,132 @@
+// Test nanečisto z češtiny 21. Stejná stavba jako test 1, nové texty a úlohy.
+import { match, mc, multi, ord, tbl, test, txt, verse, vt, yn, zsd } from './kit';
+
+const KAMARAD = vt('Výchozí text k úlohám 2–4', `${verse(`(1) Kamarád je ten, kdo přijde,
+když ostatní mají čas jen pro sebe,
+kdo se nesměje, když spadneš,
+ale podá ti ruku.
+
+(2) Kamarád je ten, kdo mlčí,
+když nevíš, co říct,
+a kdo ti řekne pravdu,
+i když tě zabolí.
+
+(3) Já mám jen jednoho,
+ale vydá za sto jiných.`)}<p class="small muted" style="margin:6px 0 0">(Báseň napsaná pro tento test.)</p>`);
+
+const ROBOT = vt('Výchozí text k úlohám 7–11', `<b>(1)</b> Slovo robot je jedním z mála českých slov, která se rozšířila do celého světa. Poprvé se objevilo v divadelní hře Karla Čapka R.U.R. z roku 1920. Vymyslel ho ale jeho bratr Josef, malíř a spisovatel.<br><b>(2)</b> Karel původně chtěl umělé dělníky nazvat laboři. Josef mu navrhl slovo roboti, odvozené od staročeského slova robota, které znamenalo nucenou práci. Hra měla velký úspěch a brzy se hrála v Londýně i v New Yorku.<br><b>(3)</b> Dnes roboti vysávají byty, montují auta a pomáhají lékařům při operacích. Jen málokdo ví, že jejich jméno pochází z češtiny.<p class="small muted" style="margin:6px 0 0">(Text napsaný pro tento test.)</p>`);
+
+const DILNA = vt('Výchozí text k úlohám 19–24', `<b>(1)</b> Dědeček měl v garáži dílnu plnou nářadí. Tomáš tam rád chodil, i když mu děda na nic nedovolil sáhnout.<br><b>(2)</b> Jednou dědeček onemocněl a ležel v posteli. Tomášovi se mezitím rozbilo kolo, spadl mu řetěz. <u>Tomáš smutně stál u kola.</u> Pak si vzpomněl, jak to dělal děda. Vzal z dílny klíč a šroubovák a za hodinu bylo kolo opravené.<br><b>(3)</b> Když se děda uzdravil, Tomáš se mu přiznal, že si vzal nářadí. Čekal výčitky. Děda se ale <b>spokojeně</b> usmál: „Tak to mám konečně pomocníka.“ <u>Od té doby chodí Tomáš do dílny každou sobotu.</u><p class="small muted" style="margin:6px 0 0">(Text napsaný pro tento test.)</p>`);
+
+const BATERIE = vt('Výchozí text k úlohám 25–28', 'Použité baterie nepatří do koše. Obsahují kovy, které mohou znečistit půdu a vodu. Navíc se z nich dají získat <b>cenné</b> suroviny, například zinek nebo nikl. Baterie můžete odevzdat v každém obchodě, který je prodává, nebo do sběrných boxů ve školách. Za sebrané baterie získávají školy body a mohou vyhrát pomůcky. Je zarážející, že u nás každý rok skončí v koši miliony baterií.');
+
+export const CJN21 = test('cjn21', '21', 'Test nanečisto z češtiny 21', 'Stejná stavba jako u přijímaček.', [
+  mc('1', 'c1.1', 'Ve které možnosti je slovo zapsáno <b>s pravopisnou chybou</b>?',
+    ['sýpka', 'býk', 'mýdlo', 'lýstek'], 'D',
+    'Správně <b>lístek</b> (list není vyjmenované slovo).'),
+  mc('2', 'c5.4', `${KAMARAD}Které tvrzení odpovídá výchozímu textu?`,
+    ['Kamarád se směje, když spadneš.', 'Kamarád ti řekne pravdu, i když bolí.', 'Mluvčí má sto kamarádů.', 'Kamarád má čas jen pro sebe.'], 'B',
+    '„kdo ti řekne pravdu, i když tě zabolí“.'),
+  mc('3', 'c5.4', `${KAMARAD}Co znamená, že kamarád mluvčího <i>vydá za sto jiných</i>?`,
+    ['Má sto kamarádů.', 'Je cennější než mnoho jiných lidí.', 'Rád rozdává dárky.', 'Prodal sto věcí.'], 'B',
+    'Vydat za sto jiných = mít stejnou cenu jako sto jiných.'),
+  mc('4', 'c5.3', `${KAMARAD}Které tvrzení o výchozím textu je pravdivé?`,
+    ['Je to lyrická báseň, mluvčí v ní říká, kdo je podle něj kamarád.', 'Je to epický příběh o dvou kamarádech.', 'Je to divadelní hra.', 'Je to bajka s ponaučením.'], 'A',
+    'Verše, pocity a názory mluvčího → <b>lyrika</b>.'),
+  match('5', 'c2.6', 'Přiřaď k větám (5.1–5.3) tvrzení o podtrženém slovese (A–E). Žádnou možnost nepřiřazuj víckrát.', [
+    ['Včera jsme <u>hráli</u> fotbal.', 'A', 'Minulý čas.'],
+    ['<u>Napište</u> si úkol.', 'D', 'Rozkazovací způsob.'],
+    ['Kdybys chtěl, <u>šli bychom</u> spolu.', 'E', 'Podmiňovací způsob.'],
+  ], ['Sloveso je v čase minulém.', 'Sloveso je v čase přítomném.', 'Sloveso je v čase budoucím.', 'Sloveso je v rozkazovacím způsobu.', 'Sloveso je v podmiňovacím způsobu.']),
+  multi('6', 'c2.7', `${vt('Výchozí text k úloze 6', 'Sestra mi včera řekla, že jde do kina. Já jsem nemoh, protože jsem musel uklízet pokoj. Byl to hroznej den a večer mě bolely voči.')}Vypiš z textu tři slova, která <b>nejsou spisovná</b>. Piš je ve tvaru, v jakém jsou v textu.`, ['nemoh', 'hroznej', 'voči'], 3,
+    '<b>nemoh</b> → nemohl, <b>hroznej</b> → hrozný, <b>voči</b> → oči.'),
+  yn('7', 'c6.1', `${ROBOT}Rozhodni o každém tvrzení, zda z textu jednoznačně vyplývá (ANO), nebo ne (NE).`, [
+    ['Slovo robot vymyslel Karel Čapek.', 'N', 'Vymyslel ho bratr Josef.'],
+    ['Hra R.U.R. je z roku 1920.', 'A', 'Přímo v textu.'],
+    ['Josef Čapek byl malíř.', 'A', '„malíř a spisovatel“'],
+    ['Hra R.U.R. se hrála jen v Česku.', 'N', 'Hrála se i v Londýně a New Yorku.'],
+  ]),
+  multi('8', 'c4.6', `${ROBOT}Vypiš z textu dvě slova <b>složená</b> (vzniklá spojením dvou slov). Piš je ve tvaru, v jakém jsou v textu.`, ['staročeského', 'málokdo'], 2,
+    '<b>staročeského</b> (starý + český), <b>málokdo</b> (málo + kdo).'),
+  mc('9', 'c4.2', `${ROBOT}Které slovo je v kontextu textu <b>synonymem</b> slova <i>úspěch</i>?`,
+    ['nezdar', 'ohlas', 'zkouška', 'premiéra'], 'B',
+    'Hra měla velký úspěch = velký <b>ohlas</b>.'),
+  mc('10', 'c3.4', `${ROBOT}Jaká je vedlejší věta v souvětí <i>Josef mu navrhl slovo roboti, odvozené od staročeského slova robota, které znamenalo nucenou práci</i>?`,
+    ['podmětná', 'předmětná', 'přívlastková', 'příslovečná časová'], 'C',
+    'Slova robota (jakého?) <b>které znamenalo nucenou práci</b> → přívlastková.'),
+  mc('11', 'c4.3', `${ROBOT}Které tvrzení je pravdivé?`,
+    ['Výraz stroj je nadřazený výrazu robot.', 'Výraz robot je nadřazený výrazu stroj.', 'Výrazy robot a člověk jsou synonyma.', 'Výraz hra je podřazený výrazu R.U.R.'], 'A',
+    'Robot je druh <b>stroje</b>.'),
+  zsd('12', 'Vypiš z každé věty základní skladební dvojici. (Piš pravopisně správně.)', [
+    ['Na školním hřišti se o přestávce prohánějí žáci z prvních tříd.', ['žáci'], ['se prohánějí', 'prohánějí se'], 'Kdo se prohání? <b>žáci</b>.'],
+    ['Tvoje nápady byly vždycky zajímavé.', ['nápady'], ['byly zajímavé'], 'Podmět <b>nápady</b>, přísudek se sponou <b>byly zajímavé</b>.'],
+  ]),
+  yn('13', 'c3.6', 'Rozhodni o každém souvětí, zda je v něm správně zapsána interpunkce (ANO), nebo ne (NE).', [
+    ['Když se setmělo, rozsvítili jsme lampu.', 'A', 'Správně.'],
+    ['Nevím jestli to stihnu.', 'N', 'Chybí čárka: Nevím<b>,</b> jestli…'],
+    ['Na výlet vezmi pití, svačinu a pláštěnku.', 'A', 'Před <b>a</b> ve výčtu bez čárky.'],
+    ['Učitel, kterého máme na dějepis je přísný.', 'N', 'Chybí čárka: …dějepis<b>,</b> je.'],
+  ]),
+  txt('14.1', 'c2.7', 'Napiš spisovný tvar: Půjdu do kina se <b>sestrama</b>.', ['sestrami'], 'Se <b>sestrami</b>.'),
+  txt('14.2', 'c2.7', 'Napiš spisovný tvar: Viděl jsem dva <b>velký</b> psy.', ['velké'], 'Dva <b>velké</b> psy.'),
+  ord('15', 'Seřaď části textu (A–F) tak, aby byla dodržena textová návaznost.', [
+    'Zjistili jsme, že jsou to sýkorky. Rodiče jim nosili housenky.',
+    'Za tři týdny mláďata vylétla. Budka teď čeká na nové nájemníky.',
+    'Na jaře jsme si všimli, že do ptačí budky na zahradě létají ptáci.',
+    'Opatrně jsme se podívali dovnitř a uviděli pět malých holátek.',
+    'Brzy se z budky začalo ozývat tenké pípání.',
+    'Mláďata rychle rostla a brzy jim narostlo peří.',
+  ], 'CAEDFB', 'Ptáci u budky (C) → sýkorky (A) → pípání (E) → holátka (D) → peří (F) → vylétla (B).'),
+  mc('16', 'c3.6', 'Ve kterém souvětí je správně zapsána interpunkce?',
+    ['Řekla mi že má hlad.', 'Nevím, kdo to byl, ani odkud přišel.', 'Až pojedeš kolem zastav se.', 'Kniha, kterou čtu se jmenuje Robinson.'], 'B',
+    'A: mi<b>,</b> že. C: …kolem<b>,</b> zastav. D: …čtu<b>,</b> se.'),
+  mc('17', 'c6.7', `${vt('Výchozí text k úloze 17', tbl([['Den', 'Polévka', 'Hlavní jídlo', 'Cena'], ['pondělí', 'hrachová', 'smažený sýr', '85 Kč'], ['úterý', 'gulášová', 'špagety', '79 Kč'], ['středa', 'zeleninová', 'kuřecí řízek', '89 Kč'], ['čtvrtek', 'hovězí', 'rizoto', '79 Kč']]))}Které tvrzení odpovídá tabulce?`,
+    ['Nejdražší oběd je ve středu.', 'V úterý je kuřecí řízek.', 'Hrachová polévka je ve čtvrtek.', 'Všechny obědy stojí stejně.'], 'A',
+    'Středa: <b>89 Kč</b>, nejvíc.'),
+  multi('18', 'c1.7', `${vt('Výchozí text k úloze 18', 'Naši sousedé si pořídili štěně. Je to malý zlatý retrívr a jmenuje se Max. Celý den běhá po zahradě a honý motýly. Když ho zavoláme, hned přiběhne a vrtí ocáskem. Včera ale sousedům rozkousal boty a sněd polovinu koláče. Paní sousedka se zlobyla, ale pak se musela smát. Max se totiž tvářil, jako by se nic nestalo, a díval se na ni smutnýma očima. Děti z ulice za ním chodí kašdý den.')}Najdi čtyři slova zapsaná s pravopisnou chybou nebo v nespisovném tvaru a napiš je správně (ve stejném tvaru).`, ['honí', 'snědl', 'zlobila', 'každý'], 4,
+    '<b>honí</b>, <b>snědl</b> (sněd je nespisovné), <b>zlobila</b>, <b>každý</b>. Pozor: <i>smutnýma očima</i> je správně (dvojné číslo).'),
+  yn('19', 'c6.1', `${DILNA}Rozhodni o každém tvrzení, zda z textu jednoznačně vyplývá (ANO), nebo ne (NE).`, [
+    ['Děda zpočátku Tomášovi nedovolil sahat na nářadí.', 'A', 'Přímo v textu.'],
+    ['Kolo opravil děda.', 'N', 'Opravil ho Tomáš.'],
+    ['Tomáš kolo opravil za hodinu.', 'A', 'Přímo v textu.'],
+    ['Děda se na Tomáše rozzlobil.', 'N', 'Spokojeně se usmál.'],
+  ]),
+  txt('20.1', 'c3.2', `${DILNA}Z prvního podtrženého úseku vypiš <b>příslovečné určení způsobu</b>.`, ['smutně'], 'Stál (jak?) <b>smutně</b>.'),
+  txt('20.2', 'c3.2', `${DILNA}Z druhého podtrženého úseku vypiš <b>příslovečné určení místa</b>.`, ['do dílny'], 'Chodí (kam?) <b>do dílny</b>.'),
+  mc('21', 'c2.4', `${DILNA}Které tvrzení o tučně vyznačeném slově <i>spokojeně</i> je pravdivé?`,
+    ['Je to přídavné jméno, 2. stupeň je spokojenější.', 'Je to příslovce, 2. stupeň je spokojeněji.', 'Je to příslovce, 2. stupeň je spokojenější.', 'Je to přídavné jméno, 2. stupeň je spokojeněji.'], 'B',
+    'Usmál se (jak?) <b>spokojeně</b> → příslovce; spokojeně – spokojeněji.'),
+  mc('22', 'c6.1', `${DILNA}Proč Tomáš čekal výčitky?`,
+    ['Rozbil dědovi kolo.', 'Vzal si nářadí, na které nesměl sahat.', 'Nešel dědu navštívit.', 'Ztratil šroubovák.'], 'B',
+    'Děda mu na nic nedovolil sáhnout, a on si nářadí vzal.'),
+  mc('23', 'c2.1', `${DILNA}Kterým slovním druhem je slovo <i>konečně</i> v textu?`,
+    ['podstatné jméno', 'příslovce', 'spojka', 'předložka'], 'B',
+    '<b>Konečně</b> je příslovce.'),
+  mc('24', 'c6.5', `${DILNA}Ke komu odkazuje slovo <i>mu</i> ve větě <i>Tomáš se mu přiznal</i>?`,
+    ['k dědovi', 'k Tomášovi', 'k lékaři', 'k sousedovi'], 'A',
+    'Tomáš se přiznal <b>dědovi</b>.'),
+  yn('25', 'c6.1', `${BATERIE}Rozhodni o každém tvrzení, zda z textu jednoznačně vyplývá (ANO), nebo ne (NE).`, [
+    ['Baterie obsahují kovy, které mohou znečistit vodu.', 'A', 'Přímo v textu.'],
+    ['Baterie se dají odevzdat jen ve sběrném dvoře.', 'N', 'I v obchodech a ve školách.'],
+    ['Školy mohou za sebrané baterie vyhrát pomůcky.', 'A', 'Přímo v textu.'],
+    ['V Česku se recyklují všechny baterie.', 'N', 'Miliony skončí v koši.'],
+  ]),
+  mc('26', 'c3.6', `${BATERIE}Proč je v souvětí <i>Baterie můžete odevzdat v každém obchodě, který je prodává, nebo do sběrných boxů</i> čárka za slovem <i>prodává</i>?`,
+    ['Před spojkou nebo se čárka píše vždy.', 'Končí tam vložená vedlejší věta.', 'Odděluje dvě hlavní věty.', 'Čárka je tam chybně.'], 'B',
+    'Vedlejší věta <b>který je prodává</b> je vložená, odděluje se z obou stran.'),
+  mc('27', 'c2.4', `${BATERIE}Které tvrzení o tučně vyznačeném slově <i>cenné</i> je pravdivé?`,
+    ['Je to přídavné jméno, 2. stupeň je cennější.', 'Je to příslovce, 2. stupeň je cenněji.', 'Je to podstatné jméno.', 'Je to přídavné jméno, nedá se stupňovat.'], 'A',
+    'Suroviny (jaké?) <b>cenné</b>; cenný – cennější – nejcennější.'),
+  mc('28', 'c6.3', `${BATERIE}Co autor vyjadřuje poslední větou textu?`,
+    ['radost, že lidé baterie třídí', 'znepokojení, že mnoho baterií končí v koši', 'pochybnost, že baterie škodí', 'lhostejnost k odpadu'], 'B',
+    '<b>Je zarážející</b> = vadí mu to, znepokojuje ho to.'),
+  mc('29', 'c1.1', 'Ve které větě je pravopisná chyba?',
+    ['Babička vyprávěla pohádku.', 'Na dvoře se procházel býk.', 'Pes dostal misku s pitím.', 'Na zahradě jsme pozorovali motíla.'], 'D',
+    'Správně <b>motýla</b>.'),
+  match('30', 'c2.2', 'Přiřaď ke slovům (30.1–30.4) vzor, podle kterého se skloňují (A–F). Žádnou možnost nepřiřazuj víckrát.', [
+    ['meč', 'A', 'meč – <b>stroj</b>.'],
+    ['starosta', 'B', 'starosta – <b>předseda</b>.'],
+    ['správce', 'C', 'správce – <b>soudce</b>.'],
+    ['pole', 'D', 'pole – <b>moře</b>.'],
+  ], ['stroj', 'předseda', 'soudce', 'moře', 'hrad', 'pán']),
+]);

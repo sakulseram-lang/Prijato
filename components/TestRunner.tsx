@@ -67,7 +67,7 @@ export function TestRunner({ test, top, combo }: { test: TestDef; top?: React.Re
   curRef.current = i;
 
   if (!started) {
-    const first = test.key === 'vstup', n = new Set(T.map((t) => t.id.split('.')[0])).size;
+    const first = test.key === 'vstup' || test.key === 'cjvstup', n = new Set(T.map((t) => t.id.split('.')[0])).size;
     const li = (ic: string, b: string, p?: string) => <li><span className="tiico" aria-hidden="true">{ic}</span><span><b>{b}</b>{p && <><br /><span className="muted">{p}</span></>}</span></li>;
     return (
       <>

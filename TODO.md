@@ -42,6 +42,7 @@ Pořadí je důležité. Dělej jeden úkol naráz. Před každým úkolem napi�
 ## Ostatní
 - [ ] 12. E-maily (potvrzení registrace, propojení, platba) přes Brevo nebo Resend.
   Hotovo když: po registraci přijde testovací e-mail.
+  Stav: šablony Supabase Auth (`supabase/templates/`, nahrát `scripts/apply-email-config.mjs`), pozvánka (`/api/pozvanka-email`) a šablona platby (`lib/mail/`) hotové. Chybí účet u Resendu, DNS prijato.eu a env `RESEND_API_KEY`, `NEXT_PUBLIC_SITE_URL`; platbu napojit na webhook v bodu 10.
 
 - [x] 13. Čeština: lekce a testy podle osnovy `CMODS`.
   Hotovo když: každý modul češtiny má aspoň jednu lekci a mini-test.
