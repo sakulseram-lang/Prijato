@@ -74,7 +74,7 @@ export const CJN21 = test('cjn21', '21', 'Test nanečisto z češtiny 21', 'Stej
     'Za tři týdny mláďata vylétla. Budka teď čeká na nové nájemníky.',
     'Na jaře jsme si všimli, že do ptačí budky na zahradě létají ptáci.',
     'Opatrně jsme se podívali dovnitř a uviděli pět malých holátek.',
-    'Brzy z budky začalo ozývat tenké pípání.',
+    'Brzy se z budky začalo ozývat tenké pípání.',
     'Mláďata rychle rostla a brzy jim narostlo peří.',
   ], 'CAEDFB', 'Ptáci u budky (C) → sýkorky (A) → pípání (E) → holátka (D) → peří (F) → vylétla (B).'),
   mc('16', 'c3.6', 'Ve kterém souvětí je správně zapsána interpunkce?',
