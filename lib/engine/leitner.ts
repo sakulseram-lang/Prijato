@@ -37,8 +37,8 @@ export function dailyPlan(
   // 1) co ti nejde a je na řadě: nejslabší napřed, slabá témata dvakrát
   const due = st.filter((x) => x.s.seen && x.s.due <= today && x.s.box < 4).sort((a, b) => a.s.box - b.s.box);
   due.forEach((x) => {
-    plan.push({ id: x.id, why: 'nejde ti' });
-    if (x.s.box <= 1) plan.push({ id: x.id, why: 'nejde ti' });
+    plan.push({ id: x.id, why: x.s.box <= 1 && x.s.ok < x.s.seen ? 'nejde ti' : 'opakování' });
+    if (x.s.box <= 1 && x.s.ok < x.s.seen) plan.push({ id: x.id, why: 'nejde ti' });
   });
   // 2) nové téma: nejdřív prošlé lekce, pak pořadí kurzu
   const fresh = st.filter((x) => !x.s.seen).sort((a, b) => Number(b.studied) - Number(a.studied));
@@ -53,7 +53,7 @@ export function dailyPlan(
   let k = 0;
   while (plan.length < 8 && (weak.length || fresh.length)) {
     const x = weak.length ? weak[k % weak.length] : fresh[(k + 2) % fresh.length];
-    plan.push({ id: x.id, why: x.s.box >= 4 ? 'opakování' : x.s.seen ? 'nejde ti' : 'nové' });
+    plan.push({ id: x.id, why: !x.s.seen ? 'nové' : x.s.box <= 1 && x.s.ok < x.s.seen ? 'nejde ti' : 'opakování' });
     if (++k > 40) break;
   }
   return plan.slice(0, 8);
