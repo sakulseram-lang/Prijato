@@ -9,9 +9,13 @@ const TYPES: EmailOtpType[] = ['signup', 'magiclink', 'recovery', 'email_change'
 export async function GET(req: NextRequest) {
   const hash = req.nextUrl.searchParams.get('token_hash');
   const type = req.nextUrl.searchParams.get('type') as EmailOtpType | null;
+  const okPath = (v: string) => /^\/(?!\/)[\w\-./]*$/.test(v) && !v.includes('..'); // jen cesty na našem webu
+  // Kam se vrátit: adresa z e-mailu (funguje v každém prohlížeči), jinak cookie z prohlížeče, kde se registroval, jinak Účet.
+  let next = '';
+  try { const u = new URL(req.nextUrl.searchParams.get('next') ?? ''); if (/(^|\.)prijato\.eu$|\.vercel\.app$|^localhost$/.test(u.hostname) && okPath(u.pathname)) next = u.pathname; } catch { /* bez next */ }
   const raw = req.cookies.get('pr_next')?.value;
   const dec = raw ? decodeURIComponent(raw) : '';
-  const next = /^\/(?!\/)[\w\-./]*$/.test(dec) && !dec.includes('..') ? dec : '/ucet'; // jen cesty na našem webu
+  if (!next || next === '/') next = okPath(dec) ? dec : '/ucet';
   if (hash && type && TYPES.includes(type)) {
     const supabase = await supabaseServer();
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: hash });

@@ -80,7 +80,7 @@ export function AccountPanel({ me, links, invites, plan }: { me: Me; links: Link
   async function saveEmail() {
     const v = email.trim();
     if (v === me.email) return setMsg({ ok: false, t: 'To je stejný e-mail jako teď.' });
-    const { error } = await sb.auth.updateUser({ email: v }, { emailRedirectTo: `${location.origin}/auth/callback` });
+    const { error } = await sb.auth.updateUser({ email: v }, { emailRedirectTo: `${location.origin}/ucet` });
     if (error) fail('E-mail se nepodařilo změnit. Zkontroluj, že je platný.');
     else setMsg({ ok: true, t: 'Poslali jsme potvrzovací odkaz. E-mail se změní, až na něj klikneš.' });
   }
