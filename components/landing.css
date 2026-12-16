@@ -1,0 +1,203 @@
+/* Úvodní stránka (components/Landing.tsx). Bílé pozadí, fialová jen na tlačítka a velké plochy,
+   zelená jen pro splněno, červená jen pro ztracené body. Motiv: opravený test červenou propiskou. */
+
+html:has(.lp){color-scheme:light}
+html:has(.lp) body{background:#fff}
+main.wrap:has(>.lp){max-width:none;padding:0;gap:0}
+html[data-komplet] .lp .lp-sell{display:none!important}
+/* Na telefonu menu odjede s úvodem, dole pak drží místo tlačítko na vstupní test. */
+@media (max-width:699px){html:has(.lp) .top{position:static}}
+
+.lp{--ink:#1B1440;--mute:#4B4766;--vio:#6D4AFF;--vio2:#5534DB;--red:#C8202F;--lav:#ECE8FF;--line:#D9D7E3;--ok:#15803D;--pad:clamp(20px,4.5vw,56px);
+  color:var(--ink);background:#fff;font-size:18px;line-height:1.55}
+.lp h1,.lp h2,.lp h3{margin:0;color:inherit;text-wrap:balance}
+.lp h2{font-size:clamp(30px,3.6vw,46px);line-height:1.1;letter-spacing:-.025em}
+.lp h3{font-size:clamp(22px,2vw,26px);line-height:1.2;letter-spacing:-.015em}
+.lp p{margin:0;text-wrap:pretty}
+.lp-serif{font-family:'STIX Two Text','Times New Roman',serif}
+.lp-hand{font-family:Caveat,'Segoe Print',cursive;font-weight:700}
+.lp-in{max-width:1200px;margin:0 auto;padding-inline:var(--pad);display:flex;flex-direction:column;gap:clamp(32px,4vw,52px)}
+.lp-sec{padding-block:clamp(64px,9vw,112px)}
+.lp-sec-flush{padding-top:0}
+.lp-sec-lav{background:var(--lav)}
+.lp-sec-ink{background:var(--ink);color:#fff}
+.lp-sec-ink .lp-head p{color:#DAD6EE}
+.lp-head{display:flex;flex-direction:column;align-items:flex-start;gap:18px}
+.lp-head>p{color:var(--mute);max-width:34em}
+.lp-split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:clamp(36px,5vw,72px);align-items:center}
+.lp-top{align-items:start}
+.lp-note{font-size:15px;line-height:1.5;color:var(--mute)}
+.lp-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+
+/* Tlačítka a odkazy */
+.lp-btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border-radius:12px;background:var(--vio);color:#fff;font-size:18px;font-weight:700;text-decoration:none;text-align:center;transition:background .15s,transform .1s}
+.lp-btn:hover{background:var(--vio2);color:#fff}
+.lp-btn:active{transform:translateY(1px)}
+.lp-btn-w{background:#fff;color:var(--ink)}.lp-btn-w:hover{background:var(--lav);color:var(--ink)}
+.lp-btn2{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border:2px solid var(--ink);border-radius:12px;color:var(--ink);font-size:18px;font-weight:700;text-decoration:none}
+.lp-btn2:hover{background:var(--ink);color:#fff}
+.lp-link{display:inline-flex;align-items:center;min-height:44px;color:#5536E0;font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
+.lp-link:hover{color:var(--ink)}
+
+/* 1. Úvod */
+.lp-hero{display:grid;grid-template-columns:1fr}
+.lp-hero-tx{display:flex;flex-direction:column;justify-content:center;gap:24px;padding:clamp(36px,6vw,88px) var(--pad) clamp(40px,6vw,88px)}
+.lp-hero h1{font-size:clamp(44px,5.6vw,74px);line-height:1.02;letter-spacing:-.035em}
+.lp-lead{font-size:clamp(19px,1.7vw,22px);line-height:1.5;color:var(--mute);max-width:25em}
+.lp-cta-box{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.lp-cta-box>span{font-size:16px;color:var(--mute)}
+.lp-hero-vis{display:flex;align-items:center;justify-content:center;background:var(--vio);padding:clamp(40px,5vw,64px) clamp(18px,4vw,52px) clamp(48px,6vw,72px);overflow:hidden}
+@media (max-width:699px){.lp-cta-box .lp-btn{align-self:stretch}}
+@media (min-width:960px){
+  .lp-hero{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:min(760px,calc(100svh - 72px))}
+  .lp-hero-tx{padding-left:max(var(--pad),calc((100vw - 1200px)/2 + var(--pad)))}
+}
+
+/* Papír s testem */
+.lp-paper{position:relative;width:min(470px,100%);background:#fff;color:#15131F;padding:28px clamp(20px,4vw,32px) 14px;transform:rotate(-1.6deg);box-shadow:14px 16px 0 var(--vio2)}
+.lp-paper-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding-bottom:14px;border-bottom:2px solid #15131F}
+.lp-paper-title{font-size:22px;line-height:1.25;font-weight:700}
+.lp-stamp{flex:none;display:inline-flex;align-items:center;justify-content:center;width:78px;height:62px;margin:-10px -8px 0 0;border:3px solid var(--red);border-radius:50% 46% 52% 48%;transform:rotate(6deg);font-size:34px;color:var(--red)}
+.lp-item{display:grid;grid-template-columns:26px minmax(0,1fr);gap:4px 10px;padding:18px 0;border-bottom:1px solid var(--line)}
+.lp-item:last-child{border-bottom:0}
+.lp-item-n{font-size:19px;font-weight:700}
+.lp-item-q{font-size:clamp(18px,1.6vw,20px);line-height:1.4}
+.lp-item-a{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px}
+.lp-bad{position:relative;display:inline-block;margin:0 6px;font-size:32px;line-height:1.1;color:#2447B8}
+.lp-strike{position:absolute;left:-.3em;top:-4%;width:calc(100% + .6em);height:108%;overflow:visible}
+.lp-strike path{fill:none;stroke:var(--red);stroke-width:3.4;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0}
+.lp-fix{font-size:34px;line-height:1.1;color:var(--red)}
+.lp-why{font-size:24px;line-height:1.15;color:var(--red)}
+/* Jediný „předvedený“ pohyb: učitel opraví test. Výchozí stav je hotová oprava, animace začíná od prázdna
+   a běží rovnou z CSS (bez čekání na JS, takže hotový papír neproblikne). */
+@media (prefers-reduced-motion:no-preference){
+  .lp-paper{animation:lp-drop .7s cubic-bezier(.2,.8,.2,1) backwards}
+  .lp-strike path{animation:lp-draw .35s ease-out backwards;animation-delay:calc(.9s + var(--i) * .6s)}
+  .lp-fix{animation:lp-write .4s steps(6) backwards;animation-delay:calc(1.2s + var(--i) * .6s)}
+  .lp-why{animation:lp-write .5s steps(12) backwards;animation-delay:calc(1.35s + var(--i) * .6s)}
+  .lp-stamp{animation:lp-stamp .35s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:3s}
+}
+@keyframes lp-drop{from{opacity:0;transform:translateY(36px) rotate(-5deg)}}
+@keyframes lp-draw{from{stroke-dashoffset:1}}
+@keyframes lp-write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes lp-stamp{from{opacity:0;transform:scale(1.8) rotate(-12deg)}}
+
+/* 2. Rozbor */
+.lp-rozbor{display:flex;flex-direction:column;gap:26px}
+.lp-cols{--pt:clamp(17px,2.4vw,26px);display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:clamp(3px,.9vw,12px);align-items:end}
+.lp-col{display:flex;flex-direction:column}
+.lp-bar{display:flex;flex-direction:column;gap:2px;transform-origin:bottom}
+.lp-bar i{display:block}
+.lp-bar .got{background:var(--ink)}
+.lp-bar .lost{border:2px solid var(--red);background:#fff}
+.lp-col.hot .lost{background:#F9C9CE}
+.lp-col span{padding-top:6px;text-align:center;font-size:clamp(12px,1.3vw,16px);font-weight:500;color:var(--mute)}
+.lp-col.hot span{font-weight:800;color:var(--red)}
+.lp-anim .lp-bar{transition:transform .55s cubic-bezier(.2,.8,.2,1);transition-delay:calc(var(--i) * 45ms)}
+.lp-anim:not(.is-in) .lp-bar{transform:scaleY(0)}
+.lp-hot{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,45%),1fr));gap:20px 28px}
+.lp-hot div{display:flex;flex-direction:column;gap:2px}
+.lp-hot span{font-size:16px;color:var(--mute)}
+.lp-hot b{font-size:21px}
+.lp-hot em{font-style:normal;font-size:16px;font-weight:700;color:var(--red)}
+
+/* 3. Prohlídka aplikace */
+.lp-tour{display:flex;flex-direction:column;gap:20px}
+.lp-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad)}
+.lp-tabs::-webkit-scrollbar{display:none}
+.lp-tabs button{flex:none;min-height:44px;padding:0 18px;border:2px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.lp-tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.lp-phone{position:relative;width:100%;aspect-ratio:1/2;border:9px solid var(--ink);border-radius:38px;overflow:hidden;background:#F6F4FF}
+.lp-phone img{display:block;width:100%;height:auto}
+.lp-stop-tx{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.lp-stop-n{font-size:16px;font-weight:700;color:#5536E0}
+.lp-stop-tx>p{color:var(--mute)}
+.lp-stop-tx>p.lp-free{display:flex;align-items:flex-start;gap:8px;color:var(--ink);font-weight:700}
+.lp-free svg{flex:none;margin-top:4px}
+.lp-dots{display:flex;justify-content:center;gap:8px}
+.lp-dots i{width:8px;height:8px;border-radius:99px;background:var(--line);transition:width .3s,background .3s}
+.lp-dots i.on{width:28px;background:var(--vio)}
+@media (max-width:899px){
+  /* Na telefonu se obrazovky listují prstem do strany. */
+  .lp-stops{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(-1 * var(--pad));padding-inline:var(--pad);scroll-padding-inline:var(--pad);overscroll-behavior-x:contain}
+  .lp-stops::-webkit-scrollbar{display:none}
+  .lp-stop{flex:0 0 min(84%,380px);scroll-snap-align:start;display:flex;flex-direction:column;gap:22px;transition:opacity .35s,transform .35s}
+  .lp-stop:not(.on){opacity:.45;transform:scale(.97)}
+  .lp-stop-phone{display:flex;justify-content:center;padding:24px 0 0;background:var(--lav);border-radius:24px;overflow:hidden;height:min(480px,118vw)}
+  .lp-stop-phone .lp-phone{width:80%;border-bottom:0;border-radius:34px 34px 0 0}
+  .lp-sticky{display:none}
+}
+@media (min-width:900px){
+  .lp-tabs{position:sticky;top:84px;z-index:2;margin:0;padding:12px 0;background:#fff}
+  .lp-tour-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:72px}
+  .lp-stop{min-height:78vh;display:flex;align-items:center;transition:opacity .4s}
+  .lp-stop:first-child{min-height:60vh;align-items:flex-start;padding-top:8vh}
+  .lp-stop:not(.on){opacity:.3}
+  .lp-stop-phone,.lp-dots{display:none}
+  .lp-stop-tx{max-width:30em}
+  .lp-sticky{position:relative}
+  .lp-phone-stack{position:sticky;top:calc(50vh - 290px);width:290px;margin:0 auto;box-shadow:22px 24px 0 var(--lav)}
+  .lp-phone-stack img{position:absolute;inset:0;opacity:0;transform:translateY(8%);transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1)}
+  .lp-phone-stack img.past{transform:translateY(-8%)}
+  .lp-phone-stack img.on{opacity:1;transform:none}
+}
+
+/* 4. Body na školy */
+.lp-skoly{display:flex;flex-direction:column;gap:18px}
+.lp-select{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:600}
+.lp-select select{min-height:48px;padding:0 40px 0 14px;border:2px solid var(--ink);border-radius:10px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231B1440' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat right 14px center;appearance:none;font:inherit;font-size:17px;font-weight:700;color:var(--ink);cursor:pointer}
+.lp-scale{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);border-bottom:1px solid #C9C0F5;padding-bottom:4px}
+.lp-srows{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.lp-srows li{display:flex;flex-direction:column;gap:6px}
+.lp-srow-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:18px}
+.lp-srow-n{font-size:24px;line-height:1;font-weight:800}
+.lp-track{position:relative;height:12px;background:#fff}
+.lp-track i{position:absolute;top:0;bottom:0;transition:left .6s cubic-bezier(.2,.8,.2,1),width .6s cubic-bezier(.2,.8,.2,1)}
+.lp-track .rng{background:#C9BCFF}
+.lp-track .avg{width:18px;margin-left:-9px;top:-3px;bottom:-3px;border-radius:99px;background:var(--ink);border:3px solid #fff}
+.lp-srow-top{font-size:14px;line-height:1.4;color:var(--mute)}
+
+/* 5. Účet rodiče */
+.lp-parent{display:flex;flex-direction:column;gap:20px}
+.lp-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.lp-week div{display:flex;flex-direction:column;align-items:center;gap:10px;font-size:16px;color:var(--mute)}
+.lp-week svg,.lp-week i{height:26px}
+.lp-week i{display:block;width:16px;height:3px;margin-block:11px 12px;background:#A9A5BD}
+.lp-parent dl{margin:0}
+.lp-parent dl div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;padding:15px 0;border-top:1px solid #CFCBE0}
+.lp-parent dt{color:var(--mute)}
+.lp-parent dd{margin:0;font-weight:700}
+.lp-parent dd.bad{color:var(--red)}
+
+/* Zakladatel */
+.lp-sign{font-weight:700;color:#fff!important}
+.lp-facts{margin:0;display:grid;gap:28px}
+.lp-facts div{display:flex;flex-direction:column;gap:6px;padding-top:20px;border-top:1px solid #3A3266}
+.lp-facts dt{font-size:clamp(34px,4vw,48px);line-height:1;font-weight:800;letter-spacing:-.03em}
+.lp-facts dd{margin:0;color:#DAD6EE}
+
+/* Cena */
+.lp-yt{display:flex;flex-direction:column;gap:14px;padding-top:26px;border-top:4px solid var(--ink)}
+.lp-yt p{color:var(--mute)}.lp-yt p b{color:var(--ink)}
+
+/* Otázky */
+.lp-faq{border-bottom:1px solid #CFCBE0}
+.lp-faq details{border-top:1px solid #CFCBE0}
+.lp-faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px;padding:18px 0;font-size:20px;font-weight:700;line-height:1.35;cursor:pointer;list-style:none}
+.lp-faq summary::-webkit-details-marker{display:none}
+.lp-faq summary::after{content:'';flex:none;width:14px;height:14px;background:linear-gradient(var(--ink),var(--ink)) center/100% 2.5px no-repeat,linear-gradient(var(--ink),var(--ink)) center/2.5px 100% no-repeat;transition:transform .25s}
+.lp-faq details[open] summary::after{transform:rotate(135deg)}
+.lp-faq p{padding:0 0 20px;color:var(--mute);max-width:38em}
+
+/* Závěr a tlačítko dole na telefonu */
+.lp-end{background:var(--vio);color:#fff;padding-block:clamp(56px,8vw,104px)}
+.lp-end .lp-in{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:28px 48px}
+.lp-end .lp-in>div{display:flex;flex-direction:column;gap:12px}
+.lp-end p{font-size:20px}
+.lp-dock{display:none}
+@media (max-width:699px){
+  .lp-end .lp-btn{flex:1 1 100%}
+  .lp-dock{display:block;position:fixed;left:0;right:0;bottom:0;z-index:20;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.8,.2,1),visibility 0s .3s;visibility:hidden}
+  .lp-dock.on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+  .lp-dock .lp-btn{width:100%;min-height:52px}
+}
