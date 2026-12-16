@@ -21,7 +21,7 @@ export function EmailForm({ next }: { next?: string }) {
     const { error } = await supabaseBrowser().auth.signInWithOtp({
       email,
       options: {
-        emailRedirectTo: `${location.origin}/auth/callback`,
+        emailRedirectTo: `${location.origin}${next ?? location.pathname}`,
         shouldCreateUser: true,
         data: { role: 'zak', under_15: f.get('under15') === 'on', accepted_terms_version: TERMS_VERSION },
       },
