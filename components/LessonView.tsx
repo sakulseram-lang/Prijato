@@ -30,7 +30,7 @@ export function LessonView({ id, lesson, moduleLabel, cardCount = 0, cz = false 
               <span className={`dot ${k === i ? 'cur' : k < done ? 'done' : ''}`}>{k + 1}</span>{x.title}
             </button>
           ))}
-          {cardCount > 0 && <Link href={`/karticky/${id}`} style={{ marginTop: 8, background: 'var(--blueT)', color: 'var(--blueD)', fontWeight: 600 }}>🃏 Kartičky · {cardCount}</Link>}
+          {cardCount > 0 && <Link href={cz ? `/cestina/karticky/${id}` : `/karticky/${id}`} style={{ marginTop: 8, background: 'var(--blueT)', color: 'var(--blueD)', fontWeight: 600 }}>🃏 Kartičky · {cardCount}</Link>}
           <Link href={mini} style={{ marginTop: 8, background: 'var(--warnT)', color: 'var(--warn)', fontWeight: 600 }}>Mini-test · 6 úloh</Link>
         </nav>
         <article className="card art">

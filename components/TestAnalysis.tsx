@@ -2,9 +2,10 @@
 // Rozbor po testu: port z prototypu (cermatAnalysis, adviceFor, nextSteps, goalBox). Texty i výpočty jsou stejné.
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { MATH_MODULES, LESSONS, TESTS } from '@/lib/content';
+import { MATH_MODULES, LESSON_META, TESTS } from '@/lib/content';
 import prereq from '@/content/data/prereq.json';
-import { dailyPlan, dayNo } from '@/lib/engine/leitner';
+import { dayNo } from '@/lib/engine/leitner';
+import { dailyPlan8 } from '@/lib/engine/daily';
 import { useProgress, type TestResult } from '@/lib/client/progress';
 import { LESSON_IDS } from '@/components/DailyPractice';
 
@@ -12,7 +13,7 @@ const PREREQ = prereq as Record<string, string[]>;
 const preAll = (id: string, seen = new Set<string>()): Set<string> => { (PREREQ[id] || []).forEach((p) => { if (!seen.has(p)) { seen.add(p); preAll(p, seen); } }); return seen; };
 const MMATH = MATH_MODULES.slice(0, 4);
 const lesInfo = (id: string) => { const m = MMATH.find((x) => x.num === id.split('.')[0]); const l = m?.les.find((x) => x[0] === id);
-  return { name: l ? l[1] : LESSONS[id]?.name ?? id, col: m?.c ?? '#6D4AFF', mod: m?.name ?? '', ok: !!LESSONS[id] }; };
+  return { name: l ? l[1] : LESSON_META[id]?.name ?? id, col: m?.c ?? '#6D4AFF', mod: m?.name ?? '', ok: !!LESSON_META[id] }; };
 const lname = (id: string) => `${id} ${lesInfo(id).name}`;
 const joinA = (a: string[]) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' a ' + a[a.length - 1]);
 const utek = (n: number) => (n === 1 ? 'Utekl ti v ní 1 bod' : n < 5 ? `Utekly ti v ní ${n} body` : `Uteklo ti v ní ${n} bodů`);
@@ -105,7 +106,7 @@ function NextSteps({ r }: { r: TestResult }) {
   const p = useProgress();
   const { queue } = queueOf(r);
   const les = queue.find((id) => lesInfo(id).ok) ?? null;
-  const plan = dailyPlan(LESSON_IDS, p.skills, p.steps, dayNo());
+  const plan = dailyPlan8(LESSON_IDS, p.skills, p.steps, dayNo());
   const names = [...new Set(plan.map((x) => lname(x.id)))].slice(0, 2);
   const nxKey = (['n1', 'n2', 'n3'].find((k) => !(p.results[k] ?? []).length)) ?? (['n1', 'n2', 'n3'].sort((a, b) => ((p.results[a] ?? [])[0]?.at ?? 0) - ((p.results[b] ?? [])[0]?.at ?? 0))[0]);
   const card = (ic: string, c: string, tag: string, h: string, t: string, href: string, btn: string, pri?: boolean) => (
@@ -114,7 +115,7 @@ function NextSteps({ r }: { r: TestResult }) {
     <section className="card ancard nsbox"><div className="anhead"><h2>Co teď?</h2><span className="small muted">Tři kroky, které ti body přinesou nejrychleji.</span></div>
       <div className="nsgrid">
         {card('📚', '#6D4AFF', '1 · Lekce', les ? `Začni lekcí ${les} ${lesInfo(les).name}` : 'Projdi lekce', les ? 'Tady ti v testu uteklo nejvíc bodů a ostatní na tom staví. Krátký výklad, vyřešené příklady a mini-test.' : 'Krátké lekce s výkladem, vyřešenými příklady a mini-testem.', les ? `/lekce/${les}` : '/prehled', les ? 'Otevřít lekci →' : 'Na lekce →', true)}
-        {card('🔥', '#D97706', '2 · Každý den 15 minut', 'Denní procvičování', `Algoritmus už ví, co ti nejde.${names.length ? ' Dnes ti dá hlavně: ' + names.join(', ') + '.' : ''}`, '/denni', 'Začít dnešní dávku →')}
+        {card('🔥', '#D97706', '2 · Každý den 15 minut', 'Denní procvičování', `Algoritmus už ví, co ti nejde. Co jsi měl dobře, dostane těžší příklady, co špatně, začne u lehkých.${names.length ? ' Dnes ti dá hlavně: ' + names.join(', ') + '.' : ''}`, '/denni', 'Začít dnešní dávku →')}
         {card('📝', '#0F9F8F', '3 · Za 2 týdny', 'Další test nanečisto', `${TESTS[nxKey]?.name ?? 'Test nanečisto'} ukáže, o kolik ses zlepšil. Stejná obtížnost a rozbor jako teď.`, `/test/${nxKey}`, 'Začít test →')}
       </div></section>
   );
@@ -158,7 +159,7 @@ export function TestAnalysis({ testKey, r }: { testKey: string; r: TestResult })
     plan.push(<li key={w}><span className="small muted" style={{ minWidth: 110 }}>{w + 1}. týden · {dfm(a)}–{dfm(b)}</span><span>{items.flatMap((x, k) => (k ? [' · ', x] : [x]))}</span></li>);
   }
   const p = useProgress();
-  const L2rec = [...new Set(dailyPlan(LESSON_IDS, p.skills, p.steps, dayNo()).map((x) => lname(x.id)))];
+  const L2rec = [...new Set(dailyPlan8(LESSON_IDS, p.skills, p.steps, dayNo()).map((x) => lname(x.id)))];
 
   return (
     <>

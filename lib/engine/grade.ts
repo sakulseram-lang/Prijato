@@ -53,3 +53,13 @@ export function gradeTask(t: TestTask, a: Answers): GradedRow {
   }
   return { got: pts != null ? pts : ok ? t.pts : 0, max: t.pts, ans, ok, shown, correct };
 }
+
+/** Pole úlohy, která prozrazují správnou odpověď nebo postup. Do prohlížeče před odevzdáním nepatří. */
+export const ANSWER_FIELDS = ['a', 'c', 'x', 'y', 'ex', 'acc', 'disp', 'exp', 'tol', 'fac', 'cz', 'cap'] as const;
+/** Úloha pro prohlížeč: zadání a možnosti ano, správná odpověď ne. */
+export function stripTask(t: TestTask): TestTask {
+  const r: Record<string, unknown> = { ...t };
+  for (const k of ANSWER_FIELDS) delete r[k];
+  return r as TestTask;
+}
+export const stripAnswers = (t: TestDef): TestDef => ({ ...t, tasks: t.tasks.map(stripTask) });

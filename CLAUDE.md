@@ -20,4 +20,4 @@ Webová e-learningová aplikace na přípravu na přijímačky (Cermat) z matema
 - Pomocné kreslení obrázků (`fr`, `mx`, `fig`, `memo`, `trap2`, `EX`, `zlBar` …) leží těsně před `L2`.
 
 ## Opravy proti ZADANI.md
-Všechny 4 moduly matematiky jsou hotové: 1 Výpočty, 2 Geometrie, 3 Základ ke slovním úlohám, 4 Slovní úlohy (25 lekcí). Čeština má jen osnovu (`CMODS`), lekce chybí. Testy z modulů: `#test-modulu` (1), `#test-mg` (2), `#test-m2` (3), `#test-m4` (4). Kartičky nemají lekce 3.x u směsí (4.3) a 4.1, 4.2, 4.6–4.8.
+Všechny 4 moduly matematiky jsou hotové: 1 Výpočty, 2 Geometrie, 3 Základ ke slovním úlohám, 4 Slovní úlohy (25 lekcí). Čeština má hotových všech 6 modulů (37 lekcí v `content/czech/`, testy cj1–cj6); drž se specifikace Cermat 2026/27 (žádné nadstavbové termíny jako přístavek, doplněk, neshodný přívlastek). Testy z modulů: `#test-modulu` (1), `#test-mg` (2), `#test-m2` (3), `#test-m4` (4). Kartičky nemají lekce 3.x u směsí (4.3) a 4.1, 4.2, 4.6–4.8.

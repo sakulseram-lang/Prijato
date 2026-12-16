@@ -2,19 +2,22 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { answered, gradeTask, type Answers, type TestDef, type TestTask } from '@/lib/engine/grade';
-import { LESSONS } from '@/lib/content';
-import { recordSkill, saveResult } from '@/lib/client/progress';
+import { answered, type Answers, type TestDef, type TestTask } from '@/lib/engine/grade';
+import { LESSON_META } from '@/lib/content';
+import { recordTest, saveResult, type TestResult } from '@/lib/client/progress';
 
 const H = ({ html, className }: { html: string; className?: string }) => <div className={className} dangerouslySetInnerHTML={{ __html: html }} />; // obsah je náš (content/data)
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const kind: Record<TestTask['type'], string> = { num: 'napiš výsledek', expr: 'napiš výraz', txt: 'napiš odpověď', xy: 'napiš obě neznámé', self: 'nakresli na papír a po odevzdání se ohodnoť', yn: 'rozhodni, zda je tvrzení pravdivé', mc: 'vyber jednu možnost' };
 
-export function TestRunner({ test }: { test: TestDef }) {
+/** Souhrnný test (matika + čeština): test se spustí rovnou a po odevzdání se místo výsledků zavolá onFinish. */
+export type Combo = { part: 1 | 2; label: string; onFinish: (r: TestResult) => void };
+
+export function TestRunner({ test, top, combo }: { test: TestDef; top?: React.ReactNode; combo?: Combo }) {
   const router = useRouter();
   const T = test.tasks;
   const max = useMemo(() => T.reduce((a, t) => a + t.pts, 0), [T]);
-  const [started, setStarted] = useState(false);
+  const [started, setStarted] = useState(!!combo);
   const [i, setI] = useState(0);
   const [a, setA] = useState<Answers>({});
   const [left, setLeft] = useState(test.min * 60);
@@ -22,16 +25,31 @@ export function TestRunner({ test }: { test: TestDef }) {
   const tm = useRef<Record<string, number>>({});
   const doneRef = useRef(false);
 
-  const submit = () => {
+  const aRef = useRef(a); aRef.current = a; // nejnovější odpovědi i pro časovač (jinak by po vypršení času šly staré)
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
+  const submit = async () => {
     if (doneRef.current) return;
     doneRef.current = true;
-    const rows = T.map((t) => { const g = gradeTask(t, a); return { id: t.id, topic: t.topic, les: t.les, max: t.pts, got: g.got, shown: g.shown, correct: g.correct, sec: tm.current[t.id] ?? 0, ans: g.ans }; });
-    const got = rows.reduce((s, r) => s + r.got, 0);
-    saveResult(test.key, { got, max, secs: Math.min(test.min * 60, Math.floor((Date.now() - t0.current) / 1000)), at: Date.now(), rows });
-    if (test.fixed) rows.forEach((r) => { if (LESSONS[r.les]) recordSkill(r.les, r.got === r.max); }); // vstupní test a testy nanečisto posouvají denní plán
-    router.push(`/vysledky/${test.key}`);
+    setBusy(true); setErr('');
+    // Hodnotí server: správné odpovědi se do prohlížeče před odevzdáním nikdy neposílají.
+    let res: { rows: TestResult['rows']; got: number; max: number } | null = null;
+    for (let k = 0; k < 3 && !res; k++) {
+      try {
+        const r = await fetch('/api/test/vyhodnotit', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: test.key, answers: aRef.current, sec: tm.current }) });
+        if (r.ok) res = await r.json(); else if (r.status === 403 || r.status === 404) break;
+      } catch { /* zkusí se znovu */ }
+    }
+    if (!res) { doneRef.current = false; setBusy(false); setErr('Odevzdání se nepovedlo. Odpovědi máš dál na obrazovce, zkus to znovu.'); return; }
+    const { rows, got } = res;
+    const result: TestResult = { got, max, secs: Math.min(test.min * 60, Math.floor((Date.now() - t0.current) / 1000)), at: Date.now(), rows };
+    saveResult(test.key, result);
+    if (test.fixed) recordTest(rows.filter((r) => LESSON_META[r.les]).map((r) => ({ les: r.les, ok: r.got === r.max }))); // vstupní test a testy nanečisto posouvají denní plán
+    if (combo) combo.onFinish(result);
+    else router.push(`/vysledky/${test.key}`);
   };
 
+  const submitRef = useRef(submit); submitRef.current = submit;
   useEffect(() => {
     if (!started) return;
     t0.current = Date.now();
@@ -40,7 +58,7 @@ export function TestRunner({ test }: { test: TestDef }) {
       setLeft(l);
       const id = T[curRef.current]?.id;
       if (id) tm.current[id] = (tm.current[id] ?? 0) + 1;
-      if (l <= 0) submit();
+      if (l <= 0) void submitRef.current();
     }, 1000);
     return () => clearInterval(iv);
   }, [started]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -52,7 +70,8 @@ export function TestRunner({ test }: { test: TestDef }) {
     const li = (ic: string, b: string, p?: string) => <li><span className="tiico" aria-hidden="true">{ic}</span><span><b>{b}</b>{p && <><br /><span className="muted">{p}</span></>}</span></li>;
     return (
       <>
-        <div className="crumb"><Link href="/testy">← Procvičování</Link><span aria-hidden="true">/</span><span>{test.full}</span></div>
+        {top}
+        <div className="crumb"><Link href="/testy">← Testy nanečisto</Link><span aria-hidden="true">/</span><span>{test.full}</span></div>
         <section className="card tintro">
           <p className="eyebrow" style={{ margin: 0 }}>{first ? 'Tvůj první test' : 'Test nanečisto'}</p>
           <h1 style={{ margin: 0, fontSize: 'clamp(30px,4.6vw,44px)' }}>{test.full}</h1>
@@ -61,7 +80,7 @@ export function TestRunner({ test }: { test: TestDef }) {
           <div className="tibox"><b style={{ fontSize: 19 }}>Než test spustíš, rozmysli si to a připrav se</b>
             <ul className="tilist">{test.key.startsWith('cj') ? <>{li('📖', 'Žádné nápovědy', 'Slovníky ani pravidla si nehledej. U přijímaček je mít nebudeš.')}{li('✍️', 'Piš celé slovo', 'U úloh s textem piš opravené slovo celé, ne jen písmeno.')}</> : <>{li('📝', 'Papír a tužku na výpočty', 'U některých úloh si postup piš na papír, jako u přijímaček.')}{li('📐', 'Rýsovací potřeby', 'Pravítko s ryskou, kružítko, ostrou tužku a propisku na obtažení výsledku konstrukce.')}{li('🚫', 'Žádnou kalkulačku', 'U přijímaček ji mít nebudeš, tak ani tady.')}</>}{li('⏱️', `${test.min} minut v klidu`, 'Po spuštění se rozběhne čas a nejde zastavit. Vyber si chvíli, kdy tě nikdo nebude rušit.')}</ul></div>
           <div className="tibox" style={{ background: 'var(--okT)' }}><b style={{ fontSize: 19 }}>Co tě čeká po odevzdání</b>
-            <p style={{ margin: 0 }}>Detailní analýza tvojí připravenosti: kolik bodů máš v každé oblasti, kde ti utekl čas, které lekce si doplnit, a plán do přijímaček na míru.{first ? ' Test pak najdeš v sekci Procvičování mezi testy nanečisto a můžeš si ho kdykoli zopakovat.' : ''}</p></div>
+            <p style={{ margin: 0 }}>Detailní analýza tvojí připravenosti: kolik bodů máš v každé oblasti, kde ti utekl čas, které lekce si doplnit, a plán do přijímaček na míru.{first ? ' Test pak najdeš v sekci Testy nanečisto mezi testy nanečisto a můžeš si ho kdykoli zopakovat.' : ''}</p></div>
           <div className="tbtns"><button type="button" className="btn pri big" onClick={() => setStarted(true)}>Mám vše připravené, spustit test ▶</button><Link className="btn big" href="/testy">Ještě ne</Link></div>
         </section>
       </>
@@ -90,11 +109,13 @@ export function TestRunner({ test }: { test: TestDef }) {
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', marginTop: 12 }}>
         <span className="mnum" style={{ background: test.col, width: 36, height: 36, fontSize: 17 }}>{test.num ?? '✓'}</span>
         <h1 style={{ margin: 0, fontSize: 22 }}>{test.full}</h1>
-        <span className="pill" style={{ background: 'var(--warnT)', color: 'var(--warn)' }}>Ostrý režim · výsledky až po odevzdání</span>
+        {combo && <span className="pill" style={{ background: 'var(--blueT)', color: 'var(--blueD)', fontWeight: 800 }}>Souhrnný test · část {combo.part} ze 2 · {combo.label}</span>}
+        <span className="pill" style={{ background: 'var(--warnT)', color: 'var(--warn)' }}>Ostrý režim · výsledky až po odevzdání{combo ? ' obou částí' : ''}</span>
         <span style={{ flex: 1 }} />
         <span className="timer" aria-label="Zbývající čas">{mmss(left)}</span>
-        <button className="btn pri" onClick={() => { if (confirm(`Odevzdat test? Vyplněno ${doneCount} z ${countable} úloh.`)) submit(); }}>Odevzdat test</button>
+        <button className="btn pri" disabled={busy} onClick={() => { if (confirm(`Odevzdat test? Vyplněno ${doneCount} z ${countable} úloh.`)) void submit(); }}>{busy ? 'Hodnotím…' : 'Odevzdat test'}</button>
       </div>
+      {err && <p role="alert" style={{ margin: '8px 0 0', color: 'var(--bad)', fontWeight: 600 }}>{err}</p>}
       <div className="lesson">
         <section className="card art">
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}><p className="eyebrow" style={{ margin: 0 }}>Úloha {t.id}</p><span className="small muted">{kind[t.type]} · {String(t.pts).replace('.', ',')} {t.pts === 1 ? 'bod' : t.pts < 1 ? 'bodu' : t.pts < 5 ? 'body' : 'bodů'}</span></div>
@@ -104,7 +125,7 @@ export function TestRunner({ test }: { test: TestDef }) {
           {field}
           <div className="navrow">
             {i > 0 ? <button className="btn" onClick={() => setI(i - 1)}>← Úloha {T[i - 1].id}</button> : <span />}
-            {i < T.length - 1 ? <button className="btn pri" onClick={() => setI(i + 1)}>Úloha {T[i + 1].id} →</button> : <button className="btn pri" onClick={() => { if (confirm('Odevzdat test?')) submit(); }}>Odevzdat test</button>}
+            {i < T.length - 1 ? <button className="btn pri" onClick={() => setI(i + 1)}>Úloha {T[i + 1].id} →</button> : <button className="btn pri" onClick={() => { if (confirm('Odevzdat test?')) void submit(); }}>Odevzdat test</button>}
           </div>
         </section>
         <aside className="side">

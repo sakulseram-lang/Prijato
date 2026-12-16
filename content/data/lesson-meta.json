@@ -1,0 +1,668 @@
+{
+ "math": {
+  "1.1": {
+   "name": "Zlomky",
+   "n": 6,
+   "titles": [
+    "Co je zlomek",
+    "Krácení a rozšiřování",
+    "Sčítání a odčítání",
+    "Násobení",
+    "Dělení",
+    "Složený zlomek"
+   ],
+   "ex": 9
+  },
+  "1.2": {
+   "name": "Desetinná čísla a dělitelnost",
+   "n": 5,
+   "titles": [
+    "Sčítání a odčítání",
+    "Násobení",
+    "Dělení",
+    "Dělitelnost",
+    "Násobek a dělitel"
+   ],
+   "ex": 8
+  },
+  "1.3": {
+   "name": "Mocniny a odmocniny",
+   "n": 4,
+   "titles": [
+    "Mocnina",
+    "Odmocnina",
+    "Mocniny a minus",
+    "Pořadí operací"
+   ],
+   "ex": 5
+  },
+  "1.4": {
+   "name": "Algebraické výrazy",
+   "n": 6,
+   "titles": [
+    "Sčítání a odčítání",
+    "Násobení a závorka",
+    "Dvě závorky",
+    "Vytýkání",
+    "Vzorce",
+    "Zjednodušte, nebo rozložte"
+   ],
+   "ex": 7
+  },
+  "1.5": {
+   "name": "Rovnice",
+   "n": 5,
+   "titles": [
+    "Co je rovnice",
+    "x na obou stranách",
+    "Závorky",
+    "Zlomky",
+    "Desetinná čísla a chytáky"
+   ],
+   "ex": 5
+  },
+  "1.6": {
+   "name": "Soustavy rovnic",
+   "n": 4,
+   "titles": [
+    "Co je soustava",
+    "Dosazovací metoda",
+    "Sčítací metoda",
+    "Zlomky a závorky"
+   ],
+   "ex": 4
+  },
+  "2.1": {
+   "name": "Rovinné útvary",
+   "n": 4,
+   "titles": [
+    "Obvod a obsah",
+    "Trojúhelník",
+    "Lichoběžník a rovnoběžník",
+    "Složené útvary"
+   ],
+   "ex": 4
+  },
+  "2.2": {
+   "name": "Kruh a kružnice",
+   "n": 3,
+   "titles": [
+    "Kružnice a obvod",
+    "Obsah kruhu",
+    "Části kruhu"
+   ],
+   "ex": 3
+  },
+  "2.3": {
+   "name": "Pythagorova věta",
+   "n": 4,
+   "titles": [
+    "Přepona",
+    "Odvěsna",
+    "Pythagorejské trojice",
+    "Pythagoras v útvarech"
+   ],
+   "ex": 4
+  },
+  "2.4": {
+   "name": "Úhly",
+   "n": 4,
+   "titles": [
+    "Součet úhlů",
+    "Vedlejší a vrcholové",
+    "Rovnoběžky",
+    "Rovnoramenný trojúhelník"
+   ],
+   "ex": 4
+  },
+  "2.5": {
+   "name": "Tělesa",
+   "n": 3,
+   "titles": [
+    "Objem krychle a kvádru",
+    "Povrch",
+    "Hranol a válec"
+   ],
+   "ex": 4
+  },
+  "2.6": {
+   "name": "Konstrukční úlohy",
+   "n": 4,
+   "titles": [
+    "Postup",
+    "Kde může bod ležet",
+    "Thaletova kružnice",
+    "Kdy trojúhelník jde"
+   ],
+   "ex": 4
+  },
+  "3.1": {
+   "name": "Procenta",
+   "n": 5,
+   "titles": [
+    "Co je procento",
+    "x % z celku",
+    "O x % víc nebo míň",
+    "Kolik bylo původně",
+    "O kolik procent víc"
+   ],
+   "ex": 9
+  },
+  "3.2": {
+   "name": "Poměry a měřítko",
+   "n": 5,
+   "titles": [
+    "Co je poměr",
+    "Rozdělení v poměru",
+    "Rozdíl v poměru",
+    "Zvětšení a recept",
+    "Měřítko mapy"
+   ],
+   "ex": 7
+  },
+  "3.3": {
+   "name": "Převody jednotek",
+   "n": 6,
+   "titles": [
+    "Co je převod",
+    "Délka",
+    "Plocha",
+    "Objem a litry",
+    "Hmotnost",
+    "Čas a úhly"
+   ],
+   "ex": 8
+  },
+  "3.4": {
+   "name": "Trojčlenka",
+   "n": 5,
+   "titles": [
+    "Co je trojčlenka",
+    "Přímá úměrnost",
+    "Nepřímá úměrnost",
+    "Zásoby",
+    "Rychlost a čas"
+   ],
+   "ex": 5
+  },
+  "3.5": {
+   "name": "Průměr a grafy",
+   "n": 4,
+   "titles": [
+    "Aritmetický průměr",
+    "Chybějící hodnota",
+    "Průměr z tabulky",
+    "Čtení grafu"
+   ],
+   "ex": 5
+  },
+  "4.1": {
+   "name": "Úloha na 1 rovnici",
+   "n": 4,
+   "titles": [
+    "Jak na slovní úlohu",
+    "Dvakrát víc, polovina",
+    "Úlohy o věku",
+    "Zkouška a odpověď"
+   ],
+   "ex": 4
+  },
+  "4.2": {
+   "name": "Úloha na soustavu",
+   "n": 4,
+   "titles": [
+    "Kdy soustava",
+    "Chatky",
+    "Hlavy a nohy",
+    "Na co se ptají"
+   ],
+   "ex": 3
+  },
+  "4.3": {
+   "name": "Směsi",
+   "n": 3,
+   "titles": [
+    "Co je směs",
+    "Kolik přidat",
+    "Známe celkové množství"
+   ],
+   "ex": 3
+  },
+  "4.4": {
+   "name": "Pohybové úlohy",
+   "n": 4,
+   "titles": [
+    "Rychlost, dráha, čas",
+    "Proti sobě",
+    "Za sebou",
+    "Průměrná rychlost"
+   ],
+   "ex": 4
+  },
+  "4.5": {
+   "name": "Společná práce",
+   "n": 3,
+   "titles": [
+    "Co je společná práce",
+    "Rovnice",
+    "Trojčlenka, nebo rovnice"
+   ],
+   "ex": 2
+  },
+  "4.6": {
+   "name": "Procentové úlohy",
+   "n": 3,
+   "titles": [
+    "Procenta v příběhu",
+    "Dvě změny za sebou",
+    "Úloha 15"
+   ],
+   "ex": 3
+  },
+  "4.7": {
+   "name": "Logické úlohy",
+   "n": 3,
+   "titles": [
+    "Co jsou logické úlohy",
+    "Kolik je možností",
+    "Co se opakuje"
+   ],
+   "ex": 2
+  },
+  "4.8": {
+   "name": "Úloha 16",
+   "n": 3,
+   "titles": [
+    "Co je úloha 16",
+    "Najdi pravidlo",
+    "Obráceně"
+   ],
+   "ex": 3
+  }
+ },
+ "cz": {
+  "1.1": {
+   "name": "i/y v kořenech",
+   "n": 5,
+   "titles": [
+    "Jak se rozhoduje",
+    "Vyjmenovaná slova",
+    "Slova, která se pletou",
+    "Předpona vy-/vý-",
+    "Na co si dát pozor"
+   ],
+   "ex": 6
+  },
+  "1.2": {
+   "name": "i/y v koncovkách",
+   "n": 5,
+   "titles": [
+    "Tvrdá a měkká",
+    "Podstatná jména",
+    "Přídavná jména",
+    "Přivlastňovací jména",
+    "Na co si dát pozor"
+   ],
+   "ex": 5
+  },
+  "1.3": {
+   "name": "Shoda přísudku s podmětem",
+   "n": 5,
+   "titles": [
+    "Jak shoda funguje",
+    "Víc podmětů",
+    "Zvláštní podměty",
+    "Trpný rod",
+    "Na co si dát pozor"
+   ],
+   "ex": 6
+  },
+  "1.4": {
+   "name": "s-/z-/vz-",
+   "n": 4,
+   "titles": [
+    "Co s- a z- znamenají",
+    "Dvojice slov",
+    "Jak to poznat",
+    "Na co si dát pozor"
+   ],
+   "ex": 3
+  },
+  "1.5": {
+   "name": "Skupiny hlásek",
+   "n": 5,
+   "titles": [
+    "mě / mně",
+    "bě/bje, pě/pje, vě/vje",
+    "Dvojí n",
+    "ú / ů a další",
+    "Na co si dát pozor"
+   ],
+   "ex": 6
+  },
+  "1.6": {
+   "name": "Velká písmena, dohromady a zvlášť",
+   "n": 4,
+   "titles": [
+    "Velká písmena",
+    "Dohromady × zvlášť",
+    "Čísla slovy",
+    "Na co si dát pozor"
+   ],
+   "ex": 3
+  },
+  "1.7": {
+   "name": "Oprav 4 chyby",
+   "n": 3,
+   "titles": [
+    "Jak se úloha řeší",
+    "Tréninkové texty",
+    "Na co si dát pozor"
+   ],
+   "ex": 3
+  },
+  "2.1": {
+   "name": "Slovní druhy",
+   "n": 4,
+   "titles": [
+    "Deset slovních druhů",
+    "Slovo se dvěma tvářemi",
+    "Neohebná slova",
+    "Na co si dát pozor"
+   ],
+   "ex": 5
+  },
+  "2.2": {
+   "name": "Podstatná jména: pád, číslo, rod, vzor",
+   "n": 5,
+   "titles": [
+    "Pády",
+    "Číslo a rod",
+    "Vzory",
+    "Tabulka pádů",
+    "Na co si dát pozor"
+   ],
+   "ex": 4
+  },
+  "2.3": {
+   "name": "Druhy podstatných jmen",
+   "n": 4,
+   "titles": [
+    "Obecná a vlastní",
+    "Hromadná, látková, pomnožná",
+    "Nesklonná jména",
+    "Na co si dát pozor"
+   ],
+   "ex": 3
+  },
+  "2.4": {
+   "name": "Přídavná jména a příslovce",
+   "n": 5,
+   "titles": [
+    "Druhy přídavných jmen",
+    "Zpodstatnělá a krátké tvary",
+    "Stupňování",
+    "Příslovce",
+    "Na co si dát pozor"
+   ],
+   "ex": 4
+  },
+  "2.5": {
+   "name": "Zájmena a číslovky",
+   "n": 4,
+   "titles": [
+    "Druhy zájmen",
+    "Tvary zájmen",
+    "Číslovky",
+    "Na co si dát pozor"
+   ],
+   "ex": 5
+  },
+  "2.6": {
+   "name": "Slovesa",
+   "n": 4,
+   "titles": [
+    "Slovesné kategorie",
+    "Časování",
+    "Slovesný tvar složený",
+    "Na co si dát pozor"
+   ],
+   "ex": 5
+  },
+  "2.7": {
+   "name": "Spisovné tvary",
+   "n": 3,
+   "titles": [
+    "Spisovné a nespisovné",
+    "Spisovný tvar slova",
+    "Na co si dát pozor"
+   ],
+   "ex": 3
+  },
+  "3.1": {
+   "name": "Základní skladební dvojice",
+   "n": 4,
+   "titles": [
+    "Podmět a přísudek",
+    "Druhy podmětu",
+    "Druhy přísudku",
+    "Na co si dát pozor"
+   ],
+   "ex": 6
+  },
+  "3.2": {
+   "name": "Rozvíjející větné členy",
+   "n": 4,
+   "titles": [
+    "Předmět",
+    "Přívlastek",
+    "Příslovečné určení",
+    "Na co si dát pozor"
+   ],
+   "ex": 3
+  },
+  "3.3": {
+   "name": "Věta jednoduchá a souvětí",
+   "n": 4,
+   "titles": [
+    "Věta jednoduchá × souvětí",
+    "Spojovací výrazy",
+    "Větné členy a věty",
+    "Na co si dát pozor"
+   ],
+   "ex": 3
+  },
+  "3.4": {
+   "name": "Druhy vedlejších vět",
+   "n": 4,
+   "titles": [
+    "Co je vedlejší věta",
+    "Spojky",
+    "Postup",
+    "Na co si dát pozor"
+   ],
+   "ex": 4
+  },
+  "3.5": {
+   "name": "Významové poměry",
+   "n": 3,
+   "titles": [
+    "Poměry mezi větami",
+    "Poměr v souvětí",
+    "Na co si dát pozor"
+   ],
+   "ex": 3
+  },
+  "3.6": {
+   "name": "Interpunkce a stavba věty",
+   "n": 4,
+   "titles": [
+    "Čárka mezi větami",
+    "Vložená věta a vsuvky",
+    "Další pravidla",
+    "Na co si dát pozor"
+   ],
+   "ex": 3
+  },
+  "4.1": {
+   "name": "Význam slova v kontextu",
+   "n": 3,
+   "titles": [
+    "Jedno slovo, víc významů",
+    "Přenesený význam",
+    "Jednoznačná a mnohoznačná"
+   ],
+   "ex": 3
+  },
+  "4.2": {
+   "name": "Synonyma a antonyma",
+   "n": 2,
+   "titles": [
+    "Synonyma",
+    "Antonyma"
+   ],
+   "ex": 2
+  },
+  "4.3": {
+   "name": "Vztahy mezi slovy",
+   "n": 2,
+   "titles": [
+    "Nadřazená, podřazená, souřadná",
+    "Co do řady nepatří"
+   ],
+   "ex": 2
+  },
+  "4.4": {
+   "name": "Citové zabarvení",
+   "n": 2,
+   "titles": [
+    "Neutrální a citově zabarvená slova",
+    "Zdrobněliny"
+   ],
+   "ex": 2
+  },
+  "4.5": {
+   "name": "Frazémy, přísloví, pranostiky",
+   "n": 3,
+   "titles": [
+    "Frazémy",
+    "Přísloví",
+    "Pranostiky"
+   ],
+   "ex": 3
+  },
+  "4.6": {
+   "name": "Stavba a tvoření slov",
+   "n": 3,
+   "titles": [
+    "Z čeho se slovo skládá",
+    "Slova příbuzná",
+    "Hlásky a slabiky"
+   ],
+   "ex": 3
+  },
+  "5.1": {
+   "name": "Verš, sloka, rým",
+   "n": 2,
+   "titles": [
+    "Co je verš, sloka a rým",
+    "Rýmové schéma"
+   ],
+   "ex": 2
+  },
+  "5.2": {
+   "name": "Básnické figury a tropy",
+   "n": 2,
+   "titles": [
+    "Pět básnických prostředků",
+    "Metafora a přirovnání"
+   ],
+   "ex": 2
+  },
+  "5.3": {
+   "name": "Literární druhy a žánry",
+   "n": 3,
+   "titles": [
+    "Tři literární druhy",
+    "Nejčastější žánry",
+    "Umělecký a neumělecký text"
+   ],
+   "ex": 2
+  },
+  "5.4": {
+   "name": "Porozumění básni, vypravěč a postavy",
+   "n": 3,
+   "titles": [
+    "O čem báseň je",
+    "Kdo mluví a kdo vypráví",
+    "Postavy"
+   ],
+   "ex": 3
+  },
+  "6.1": {
+   "name": "Co z textu vyplývá",
+   "n": 2,
+   "titles": [
+    "Co text říká",
+    "Jak na to"
+   ],
+   "ex": 2
+  },
+  "6.2": {
+   "name": "Fakt, domněnka, míra jistoty",
+   "n": 2,
+   "titles": [
+    "Fakt a domněnka",
+    "Signální slova"
+   ],
+   "ex": 2
+  },
+  "6.3": {
+   "name": "Téma, účel a postoj autora",
+   "n": 3,
+   "titles": [
+    "Hlavní myšlenka a nadpis",
+    "Účel textu",
+    "Postoj autora"
+   ],
+   "ex": 3
+  },
+  "6.4": {
+   "name": "Řazení částí textu",
+   "n": 2,
+   "titles": [
+    "Jak se to dělá",
+    "Pomocná slova"
+   ],
+   "ex": 2
+  },
+  "6.5": {
+   "name": "Odkazy a postavy",
+   "n": 2,
+   "titles": [
+    "Kam ukazuje slovo",
+    "Kdo je kdo"
+   ],
+   "ex": 2
+  },
+  "6.6": {
+   "name": "Slohové útvary a funkční styly",
+   "n": 3,
+   "titles": [
+    "Slohové útvary",
+    "Funkční styly",
+    "Co věta dělá"
+   ],
+   "ex": 2
+  },
+  "6.7": {
+   "name": "Praktické a nesouvislé texty",
+   "n": 2,
+   "titles": [
+    "Tabulka",
+    "Jízdní řád a plakát"
+   ],
+   "ex": 2
+  }
+ }
+}

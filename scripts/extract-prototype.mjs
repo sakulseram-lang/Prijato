@@ -1,5 +1,7 @@
 // Jednorázová extrakce obsahu z docs/prototyp.html do content/data/*.json
-// Spuštění: node scripts/extract-prototype.mjs
+// Spuštění: node scripts/extract-prototype.mjs [--regen-tests] [--regen-marketing]
+// Generované sady (tests-gen.json, test m1) vznikají z náhodných čísel. Bez --regen-tests se hotové soubory nepřepisují,
+// ať se zadání ani správné odpovědi tiše nemění. Výstup ostatních souborů je při každém spuštění stejný.
 import fs from 'node:fs';
 import { loadPrototype } from './load-prototype.mjs';
 
@@ -27,7 +29,8 @@ write('lessons.json', lessons);
 write('cards.json', P.KARTY);
 write('prereq.json', P.PREREQ);
 write('schools.json', { SDB: P.SDB, KRJ: P.KRJ });
-write('marketing.json', { PAINS: P.PAINS, TRAPS: P.TRAPS, FAQ: P.FAQ, FACTS: P.FACTS, PKGS: P.PKGS, PROWS: P.PROWS, PFAQ: P.PFAQ, COMPARE: P.COMPARE, STEPS4: P.STEPS4 });
+// marketing.json je od fáze 2 upravený ručně (bez fóra, garance, ceny), proto ho skript nepřepisuje, jen když chybí nebo s --regen-marketing
+if (process.argv.includes('--regen-marketing') || !fs.existsSync(new URL('marketing.json', out))) write('marketing.json', { PAINS: P.PAINS, TRAPS: P.TRAPS, FAQ: P.FAQ, FACTS: P.FACTS, PKGS: P.PKGS, PROWS: P.PROWS, PFAQ: P.PFAQ, COMPARE: P.COMPARE, STEPS4: P.STEPS4 });
 
 console.log('lekce:', Object.keys(lessons).join(' '));
 
@@ -41,17 +44,22 @@ for (const key of ['vstup', 'n1', 'n2', 'n3', 'mg', 'm2', 'm4']) {
   tests[key] = { key, num: c.num ?? null, name: c.name, full: c.full ?? 'Test z modulu ' + c.name, col: c.col ?? '#6D4AFF', min: c.min, note: c.note ?? '', fixed: !!c.fixed,
     tasks: c.T.map((t) => { const { exp, ...r } = t; return { ...r, exp: typeof exp === 'string' ? exp : undefined, img: c.img ? c.img(t) || undefined : t.img }; }) };
 }
+const REGEN_M1 = process.argv.includes('--regen-tests');
+const prevM1 = (() => { try { return JSON.parse(fs.readFileSync(new URL('tests.json', out), 'utf8')).m1; } catch { return undefined; } })();
 write('tests.json', tests);
 
 // Generované testy nanečisto: prototyp je skládá za běhu z generátorů MG.u1–u16 (náhoda). Předgenerujeme 8 různých sad.
+const REGEN = process.argv.includes('--regen-tests');
+const genFile = new URL('tests-gen.json', out);
 const gen = {};
 const cfgN = P.TESTS.nanecisto;
-for (let k = 1; k <= 8; k++) {
+if (!REGEN && fs.existsSync(genFile)) console.log('tests-gen.json     zachováno (použij --regen-tests pro nové sady)');
+else for (let k = 1; k <= 8; k++) {
   const T = cfgN.gen();
   gen['nanecisto-' + k] = { key: 'nanecisto-' + k, num: '∞', name: 'Test nanečisto z matiky', full: `Test nanečisto z matiky (sada ${k})`, col: '#6D4AFF', min: 70, note: cfgN.note, fixed: true,
     tasks: T.map((t) => { const { exp, ...r } = t; return { ...r, exp: typeof exp === 'string' ? exp : undefined, img: t.img || undefined }; }) };
 }
-write('tests-gen.json', gen);
+if (REGEN || !fs.existsSync(genFile)) write('tests-gen.json', gen);
 
 // Test z modulu 1 (Výpočty): prototyp ho skládá za běhu (genModul). Předgenerujeme jednu sadu pod klíčem m1.
 {
@@ -62,7 +70,7 @@ write('tests-gen.json', gen);
     const v = t.ans.n / t.ans.d;
     return { ...base, type: 'num', a: v, disp: t.type === 'fr' ? (t.ans.d === 1 ? String(t.ans.n) : `${t.ans.n}/${t.ans.d}`) : undefined };
   };
-  const m1 = { m1: { key: 'm1', num: '1', name: 'Výpočty', full: 'Test z modulu Výpočty', col: '#6D4AFF', min: 25, note: 'Úlohy 1–5 testu Cermatu, 15 bodů, 25 minut. Bez kalkulačky.', fixed: false, tasks: P.genModul().map(conv) } };
+  const m1 = (!REGEN_M1 && prevM1) ? { m1: prevM1 } : { m1: { key: 'm1', num: '1', name: 'Výpočty', full: 'Test z modulu Výpočty', col: '#6D4AFF', min: 25, note: 'Úlohy 1–5 testu Cermatu, 15 bodů, 25 minut. Bez kalkulačky.', fixed: false, tasks: P.genModul().map(conv) } };
   const cur = JSON.parse(fs.readFileSync(new URL('tests.json', out), 'utf8'));
   write('tests.json', { m1: m1.m1, ...cur });
 }

@@ -6,7 +6,7 @@ import { back, current, isDone, mark, shuffle, startRound, toRepeat, type Item, 
 
 export type LessonOpt = { id: string; name: string; count: number };
 
-export function CardsDeck({ items, lessons, lessonId, lessonName }: { items: Item[]; lessons?: LessonOpt[]; lessonId?: string; lessonName?: string }) {
+export function CardsDeck({ items, lessons, lessonId, lessonName, backHref }: { items: Item[]; lessons?: LessonOpt[]; lessonId?: string; lessonName?: string; backHref?: string }) {
   const [lesson, setLesson] = useState('');             // '' = všechny lekce
   const [mixed, setMixed] = useState(false);
   const [round, setRound] = useState<Round>(() => startRound(items));
@@ -39,7 +39,7 @@ export function CardsDeck({ items, lessons, lessonId, lessonName }: { items: Ite
   return (
     <div className="kd">
       {lessonId ? (
-        <div className="crumb"><Link href={`/lekce/${lessonId}`}>← Zpět do lekce</Link><span aria-hidden="true">/</span><span>Kartičky · {lessonId} {lessonName}</span></div>
+        <div className="crumb"><Link href={backHref ?? `/lekce/${lessonId}`}>← Zpět do lekce</Link><span aria-hidden="true">/</span><span>Kartičky · {lessonId} {lessonName}</span></div>
       ) : null}
       <div className="kd-top">
         <h1>Kartičky</h1>

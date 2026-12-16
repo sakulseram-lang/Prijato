@@ -1,8 +1,9 @@
 'use client';
 import Link from 'next/link';
-import { CZECH_MODULES, CZ_LESSONS, LESSONS, MATH_MODULES, TESTS } from '@/lib/content';
-import { CZ_MODULE_TEST } from '@/content/czech/tests';
+import { CZECH_MODULES, CZ_META, CZ_MODULE_TEST, LESSON_META, MATH_MODULES, TESTS } from '@/lib/content';
 import { setSteps, useProgress } from '@/lib/client/progress';
+import { useAccess } from '@/lib/client/access';
+import { LockBanner } from '@/components/LockBanner';
 
 const ring = (s: number, n: number, done: boolean, col: string) => (
   <svg width="32" height="32" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="11" fill={done ? '#16A34A' : 'var(--card)'} stroke="var(--line)" strokeWidth="4" /><circle cx="15" cy="15" r="11" fill="none" stroke={done ? '#16A34A' : col} strokeWidth="4" strokeDasharray={`${((s / n) * 69.1).toFixed(1)} 70`} transform="rotate(-90 15 15)" />{done && <path d="M10 15.5 L13.5 19 L20 11.5" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />}</svg>
@@ -17,8 +18,10 @@ export function SubjectOverview({ subject }: { subject: 'ma' | 'cj' }) {
   const cz = subject === 'cj';
   const mods = cz ? CZECH_MODULES : MATH_MODULES;
   const p = useProgress();
+  const ac = useAccess();
+  const lockOn = ac.ready && ac.paywall && !(cz ? ac.cz : ac.ma); // jen vzhled; skutečný zámek je na serveru
   const key = (id: string) => (cz ? 'c' + id : id);
-  const nSteps = (id: string) => (cz ? CZ_LESSONS[id]?.steps.length : LESSONS[id]?.steps.length) ?? 0;
+  const nSteps = (id: string) => (cz ? CZ_META[id]?.n : LESSON_META[id]?.n) ?? 0;
   const href = (id: string) => (nSteps(id) ? (cz ? `/cestina/lekce/${id}` : `/lekce/${id}`) : null);
   const all = mods.flatMap((m) => m.les).filter(([id]) => nSteps(id));
   const total = all.reduce((a, [id]) => a + nSteps(id), 0);
@@ -54,6 +57,7 @@ export function SubjectOverview({ subject }: { subject: 'ma' | 'cj' }) {
           </div>
         </div>
       </section>
+      <LockBanner subject={cz ? 'cz' : 'ma'} trial={cz ? { href: '/cestina/lekce/1.1', label: 'Vyzkoušet první lekci zdarma →' } : { href: '/lekce/1.1', label: 'Vyzkoušet první lekci zdarma →' }} />
       <div className={`mods${cz ? ' c3' : ''}`}>
         {mods.map((m) => {
           const avail = m.les.filter(([id]) => nSteps(id));
@@ -75,7 +79,8 @@ export function SubjectOverview({ subject }: { subject: 'ma' | 'cj' }) {
                 {m.les.map(([id, name]) => {
                   const ns = nSteps(id), s = Math.min(p.steps[key(id)] ?? 0, ns || 1), d = ns > 0 && s >= ns, c = s > 0 && !d;
                   const score = p.scores[key(id)];
-                  const pill = !ns ? 'Připravujeme' : d ? (score != null ? `Test ${score} %` : 'Test zatím nepsán') : c ? `Krok ${s} ze ${ns}` : 'Nezačato · test –';
+                  const locked = lockOn && !!ns && !/\.1$/.test(id);
+                  const pill = locked ? '🔒 V balíčku' : !ns ? 'Připravujeme' : d ? (score != null ? `Test ${score} %` : 'Test zatím nepsán') : c ? `Krok ${s} ze ${ns}` : 'Nezačato · test –';
                   const pc = d ? { background: 'var(--okT)', color: 'var(--ok)' } : c ? { background: 'var(--warnT)', color: 'var(--warn)' } : { background: 'var(--soft)', color: 'var(--faint)' };
                   const h = href(id);
                   const inner = <><span>{id} {name}</span><span className="pill" style={pc}>{pill}</span></>;

@@ -1,0 +1,63 @@
+'use client';
+import { useState } from 'react';
+import Link from 'next/link';
+import { authConfigured, supabaseBrowser } from '@/lib/supabase/client';
+import { TERMS_VERSION } from '@/lib/legal';
+import { NoAuth } from '@/components/NoAuth';
+
+/** Přihlášení jen e-mailem, bez hesla: pošleme odkaz, po kliknutí se člověk vrátí na `next`. Funguje pro nový i stávající účet. */
+export function EmailForm({ next }: { next?: string }) {
+  const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [sentTo, setSentTo] = useState('');
+  if (!authConfigured()) return <NoAuth />;
+
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const email = String(f.get('email')).trim();
+    setBusy(true); setMsg(null);
+    document.cookie = `pr_next=${encodeURIComponent(next ?? location.pathname)}; path=/; max-age=3600; samesite=lax`; // po kliknutí na odkaz se vrátí sem
+    const { error } = await supabaseBrowser().auth.signInWithOtp({
+      email,
+      options: {
+        emailRedirectTo: `${location.origin}/auth/callback`,
+        shouldCreateUser: true,
+        data: { role: 'zak', under_15: f.get('under15') === 'on', accepted_terms_version: TERMS_VERSION },
+      },
+    });
+    setBusy(false);
+    if (error) { setMsg({ ok: false, t: 'Odkaz se nepodařilo poslat. Zkontroluj e-mail a zkus to za chvíli znovu.' }); return; }
+    setSentTo(email);
+  };
+
+  if (sentTo) return (
+    <div className="fb ok" role="status" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+      <b className="t">📬 Poslali jsme ti odkaz na {sentTo}</b>
+      <span>Klikni na něj a hned se vrátíš sem. Když ho nevidíš, mrkni do spamu.</span>
+      <button type="button" className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => setSentTo('')}>Poslat na jiný e-mail</button>
+    </div>
+  );
+  return (
+    <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <label className="fl"><span className="small muted">Tvůj e-mail</span><input className="gin" name="email" type="email" required autoComplete="email" placeholder="jmeno@gmail.com" /></label>
+      <label className="fchk"><input type="checkbox" name="under15" /><span>Je mi méně než 15 let (pak bude potřeba souhlas rodiče)</span></label>
+      <label className="fchk"><input type="checkbox" required /><span>Souhlasím s <Link href="/podminky">podmínkami</Link> a <Link href="/soukromi">zásadami ochrany osobních údajů</Link>.</span></label>
+      <button className="btn pri big" style={{ justifyContent: 'center' }} disabled={busy}>{busy ? 'Chvilku…' : 'Pokračovat e-mailem →'}</button>
+      {msg && <p className="fb bad" role="status">{msg.t}</p>}
+      <p className="small muted" style={{ margin: 0 }}>Stačí jen e-mail, žádné heslo ani karta. Pošleme ti odkaz.</p>
+    </form>
+  );
+}
+
+/** Místo zdarma obsahu pro nepřihlášeného: nabídka „zadej e-mail a otevři“. */
+export function EmailGate({ title, lead, next }: { title: string; lead: string; next?: string }) {
+  return (
+    <section className="card" style={{ padding: 'clamp(22px,4vw,36px)', maxWidth: 560, margin: '24px auto', display: 'flex', flexDirection: 'column', gap: 14, border: '2px solid #16A34A' }}>
+      <span className="pill" style={{ alignSelf: 'flex-start', background: '#E7F7EC', color: '#15803D' }}>🎁 Zdarma · jen e-mail</span>
+      <h1 style={{ margin: 0, fontSize: 'clamp(24px,3.6vw,32px)' }}>{title}</h1>
+      <p className="muted" style={{ margin: 0 }}>{lead}</p>
+      <EmailForm next={next} />
+    </section>
+  );
+}

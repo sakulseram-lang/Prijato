@@ -26,7 +26,7 @@ Prototyp je **zadání a zdroj obsahu**, ne kód k přímému použití. Obsah n
 **Účty a role:** žák i rodič. Bez předplatného vidí oba totéž (lekce X.1 zdarma, vstupní test). S předplatným žák vidí svůj balíček, rodič jen Domů a Přehled dítěte. Propojení kódem (`ABCD-1234`) nebo e-mailem. Balíčky: zdarma / Matematika / Čeština / Komplet. Vývojářský panel „Náhled režimů“ do ostré verze nepatří.
 
 ## 4. Co je jen ukázka a musí se udělat doopravdy
-Autentizace; data na serveru s oprávněními rodič–dítě; kódy a pozvánky; platby a garance; e-maily; hodnocení fotek konstrukcí přes Claude API (platí provozovatel); fórum (nebo odebrat); zásady ochrany údajů a podmínky (souhlas rodiče pod 15 let). **Všechno, co web slibuje, musí před spuštěním fungovat.**
+Autentizace; data na serveru s oprávněními rodič–dítě; kódy a pozvánky; platby a garance; e-maily; hodnocení fotek konstrukcí přes Claude API (platí provozovatel); zásady ochrany údajů a podmínky (souhlas rodiče pod 15 let). **Všechno, co web slibuje, musí před spuštěním fungovat.**
 
 ## 5. Pravidla obsahu
 - Krátce, přehledně pod sebou, každý krok výpočtu na vlastním řádku.

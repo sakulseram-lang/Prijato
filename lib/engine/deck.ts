@@ -40,3 +40,24 @@ export function back(r: Round): Round {
 
 /** Kartičky, které v kole nešly („Nevěděl jsem“), pro další kolo. */
 export const toRepeat = (r: Round): Item[] => r.items.filter((it) => r.learning.includes(it.key));
+
+/**
+ * Zkušební sada: `n` kartiček prostřídaných z různých modulů (první číslo lekce = modul).
+ * Bere postupně po jedné kartičce z lekcí každého modulu, takže témata jdou za sebou různě. Výsledek je vždy stejný.
+ */
+export function trialCards(all: Record<string, RawCard[]>, n = 12): Item[] {
+  const byMod = new Map<string, string[]>();
+  for (const id of sortLessons(Object.keys(all))) byMod.set(id.split('.')[0], [...(byMod.get(id.split('.')[0]) ?? []), id]);
+  const mods = [...byMod.values()];
+  const out: Item[] = [];
+  for (let card = 0; out.length < n && card < 3; card++) {
+    for (let pos = 0; out.length < n && pos < Math.max(...mods.map((m) => m.length)); pos++) {
+      for (const ids of mods) {
+        const id = ids[pos % ids.length], c = all[id]?.[card];
+        if (!c || out.length >= n || out.some((x) => x.key === `${id}#${card}`)) continue;
+        out.push({ key: `${id}#${card}`, lesson: id, q: c[0], a: c[1], why: c[2] });
+      }
+    }
+  }
+  return out;
+}
