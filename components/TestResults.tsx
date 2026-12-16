@@ -6,6 +6,7 @@ import { LESSON_META, CZ_META, type TestMeta } from '@/lib/content';
 import { rateRow, useProgress } from '@/lib/client/progress';
 import { Donut } from '@/components/SubjectOverview';
 import { TestAnalysis } from '@/components/TestAnalysis';
+import { SelfRate, pendingSelf } from '@/components/SelfRate';
 
 const H = ({ html, className, style }: { html: string; className?: string; style?: React.CSSProperties }) => <div className={className} style={style} dangerouslySetInnerHTML={{ __html: html }} />; // obsah je náš (content/data)
 const czDate = (at: number) => new Date(at).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' });
@@ -36,6 +37,9 @@ export function TestResults({ test }: { test: TestMeta }) {
   if (!L.length) return (
     <div className="card" style={{ padding: 28 }}><h1 style={{ margin: '0 0 8px', fontSize: 28 }}>Zatím žádné pokusy</h1><p className="muted">Napiš {title.toLowerCase()} a výsledky uvidíš tady.</p><Link className="btn pri" href={`/test/${test.key}`}>Spustit test</Link></div>
   );
+  // Konstrukce se nejdřív ohodnotí (řešení + bodování), teprve potom se ukáže výsledek a statistika.
+  const pend = pendingSelf(L[0], test.tasks.filter((t) => t.type === 'self').map((t) => t.id));
+  if (pend.length) return <SelfRate testKey={test.key} result={L[0]} ids={pend} fixed={test.fixed} onDone={() => setSel(0)} />;
   const pcs = L.map((a) => (a.got / a.max) * 100);
   const bestI = L.reduce((bi, a, k) => (a.got / a.max > L[bi].got / L[bi].max ? k : bi), 0);
   const ord = L.map((_, k) => k).sort((x, y) => pcs[y] - pcs[x] || x - y);
@@ -132,7 +136,7 @@ export function TestResults({ test }: { test: TestMeta }) {
                   <b style={{ whiteSpace: 'nowrap' }}>Pokus {L.length - k}{k === bestI ? ' 🏆' : ''}</b><span className="small muted" style={{ flex: 1, whiteSpace: 'nowrap' }}>{czDate(a.at)}</span><b style={{ color: pcol(pc) }}>{a.got} / {a.max}</b><span className="small muted" style={{ minWidth: 40, textAlign: 'right' }}>{pc} %</span>
                 </button>); })}
           </div>
-          {test.key === 'vstup' && <div className="card" style={{ padding: 20, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', background: 'light-dark(#FDECEC,#3A1616)' }}><span style={{ fontSize: 28 }}>📖</span><div style={{ flex: '1 1 260px', display: 'flex', flexDirection: 'column', gap: 2 }}><b>Matematiku máš za sebou</b><span className="small muted">Zkus i vstupní test z češtiny, ať víš, jak jsi na tom ve všem.</span></div><Link className="btn pri" href="/testy#cestina">Pokračovat vstupním testem z češtiny →</Link></div>}
+          {test.key === 'vstup' && <div className="card" style={{ padding: 20, display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center', background: 'light-dark(#FDECEC,#3A1616)' }}><span style={{ fontSize: 28 }}>📖</span><div style={{ flex: '1 1 260px', display: 'flex', flexDirection: 'column', gap: 2 }}><b>Matematiku máš za sebou</b><span className="small muted">Zkus i vstupní test z češtiny, ať víš, jak jsi na tom ve všem.</span></div><Link className="btn pri" href="/test/cjvstup">Pokračovat vstupním testem z češtiny →</Link></div>}
           <button type="button" className="btn" onClick={() => setAll(true)}>Všechny pokusy a průměr</button>{newBtn}{back}
         </aside>
       </div>

@@ -8,6 +8,7 @@ import { nextCzKey, nextMathKey } from '@/lib/nextTests';
 import { saveCombined, useProgress, type TestResult } from '@/lib/client/progress';
 import type { TestDef } from '@/lib/engine/grade';
 import { TestRunner } from '@/components/TestRunner';
+import { SelfRate, pendingSelf } from '@/components/SelfRate';
 
 const pct = (r: { got: number; max: number }) => Math.round((r.got / r.max) * 100);
 const mins = (s: number) => `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`;
@@ -42,10 +43,12 @@ export function CombinedStart() {
 /** Průběh: matematika → pauza → čeština → výsledky. Testy dostává bez řešení ze serveru. */
 export function CombinedRunner({ math, cj }: { math: TestDef; cj: TestDef }) {
   const router = useRouter();
-  const [phase, setPhase] = useState<'math' | 'pause' | 'cj'>('math');
+  const [phase, setPhase] = useState<'math' | 'rate' | 'pause' | 'cj'>('math');
   const [mathRes, setMathRes] = useState<TestResult | null>(null);
+  const selfIds = math.tasks.filter((t) => t.type === 'self').map((t) => t.id);
 
-  if (phase === 'math') return <TestRunner key="m" test={math} combo={{ part: 1, label: 'Matematika', onFinish: (r) => { setMathRes(r); setPhase('pause'); } }} />;
+  if (phase === 'math') return <TestRunner key="m" test={math} combo={{ part: 1, label: 'Matematika', onFinish: (r) => { setMathRes(r); setPhase(pendingSelf(r, selfIds).length ? 'rate' : 'pause'); } }} />;
+  if (phase === 'rate' && mathRes) return <SelfRate testKey={math.key} result={mathRes} ids={selfIds} fixed={math.fixed} onDone={() => setPhase('pause')} />;
   if (phase === 'pause') return (
     <section className="card tintro" style={{ marginTop: 16 }}>
       <p className="eyebrow" style={{ margin: 0 }}>Souhrnný test · pauza</p>

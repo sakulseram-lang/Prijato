@@ -14,10 +14,10 @@ export async function POST(req: Request) {
   const h = await getAccess(); // zdarma jen po přihlášení e-mailem (nebo bez zámků)
   if (h.paywall && !h.loggedIn && authConfigured()) return NextResponse.json({ chyba: 'Nejdřív zadej e-mail.' }, { status: 401 });
   const out = items.map((it) => {
-    const { id, seen } = (it ?? {}) as { id?: unknown; seen?: unknown };
+    const { id, seen, lvl } = (it ?? {}) as { id?: unknown; seen?: unknown; lvl?: unknown };
     if (typeof id !== 'string' || !id.startsWith('c')) return null;
     const keys = new Set(Array.isArray(seen) ? seen.filter((x): x is string => typeof x === 'string').slice(0, 500) : []);
-    return pickCz(CZ_LESSONS[id.slice(1)]?.bank ?? [], id, keys) ?? null;
+    return pickCz(CZ_LESSONS[id.slice(1)]?.bank ?? [], id, keys, Math.random, lvl === 'L' || lvl === 'S' || lvl === 'T' ? lvl : undefined) ?? null;
   });
   return NextResponse.json({ items: out }, { headers: { 'Cache-Control': 'private, no-store' } });
 }

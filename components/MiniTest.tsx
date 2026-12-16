@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MINI, type MiniTask } from '@/lib/generators/mini';
 import { withSeed } from '@/lib/generators/rng';
 import { checkAnswer, formatNum, parseNum } from '@/lib/engine/answers';
-import { saveScore } from '@/lib/client/progress';
+import { recordExtra, saveScore } from '@/lib/client/progress';
 
 type Fb = { cls: 'ok' | 'warn' | 'bad'; title: string; html: string; val: string };
 
@@ -54,6 +54,7 @@ export function MiniTest({ id, name }: { id: string; name: string }) {
       f = { cls: 'warn', title: 'Skoro! Počítáš správně, ale chybí krácení.', html: correct, val: v };
     else f = { cls: 'bad', title: 'Tohle nevyšlo.', html: t.sol || t.why, val: v };
     setFb(f); setRes((r) => [...r, f.cls]);
+    recordExtra('ma', f.cls === 'ok');
   };
   const next = () => {
     if (i < tasks.length - 1) { setI(i + 1); setFb(null); setVal(''); }

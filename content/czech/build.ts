@@ -10,10 +10,10 @@ export const card = (q: string, a: string, why = ''): CzCard => [q, a, why];
 export const L = (...lines: string[]) => lines.join('<br>');
 
 /** Úloha na výběr: `right` musí být mezi `opts`. */
-export function mc(q: string, opts: string[], right: string, why: string): CzQ {
+export function mc(q: string, opts: string[], right: string, why: string, lvl?: 'L' | 'S' | 'T'): CzQ {
   const c = opts.indexOf(right);
   if (c < 0) throw new Error(`Správná odpověď „${right}“ není mezi možnostmi: ${q}`);
-  return { q, o: opts, c, why };
+  return lvl ? { q, o: opts, c, why, lvl } : { q, o: opts, c, why };
 }
 
 // ---- úlohy modulových testů ----
