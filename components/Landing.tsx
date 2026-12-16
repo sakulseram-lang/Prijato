@@ -64,6 +64,16 @@ function useSeen<T extends Element>(margin = '0px 0px -20% 0px') {
 const Strike = ({ flat }: { flat?: boolean }) => (
   <svg className="lp-strike" aria-hidden="true" viewBox="0 0 100 40" preserveAspectRatio="none"><path d={flat ? 'M1 25 C 30 23, 68 22, 99 19' : 'M4 33 C 30 24, 66 14, 97 5'} /></svg>
 );
+/** Červené podtržení propiskou pod slovem v nadpisu. */
+function Underline() {
+  return (
+    <svg className="lp-under-l" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M4 15 C 60 7, 130 6, 200 10 S 280 15, 296 9" />
+      <path d="M30 20 C 100 14, 180 13, 270 17" />
+    </svg>
+  );
+}
+
 function Paper() {
   return (
     <div className="lp-paper" role="img" aria-label="Ukázka opraveného testu: tři chytáky, u každého špatná odpověď přeškrtnutá červeně a vedle ní správná.">
@@ -310,7 +320,6 @@ export function Landing() {
     if (end.current) io.observe(end.current);
     return () => io.disconnect();
   }, []);
-  const left = days ? <>Do přijímaček zbývá {days}&nbsp;{dniText(days)}.</> : null;
 
   return (
     <PickCtx.Provider value={openPick}>
@@ -320,16 +329,21 @@ export function Landing() {
 
       <section className="lp-hero">
         <div className="lp-hero-tx">
-          <h1>Cermat vaše dítě nezaskočí.</h1>
-          <p className="lp-lead">Online příprava na přijímačky na střední. Vstupní test z&nbsp;matiky a&nbsp;češtiny ukáže, kde vaše dítě ztrácí body, a&nbsp;denní procvičování pak vrací hlavně to, co mu nejde.</p>
+          <p className="lp-chip"><i aria-hidden="true" />{days ? <>Přijímačky za <b>{days}&nbsp;{dniText(days)}</b></> : <>Jednotné přijímačky <b>12.&nbsp;4.&nbsp;2027</b></>}</p>
+          <h1>Cermat vaše dítě <span className="lp-under">nezaskočí.<Underline /></span></h1>
+          <p className="lp-lead">Online příprava na přijímačky z&nbsp;matiky a&nbsp;češtiny. Vstupní test ukáže, kde vaše dítě ztrácí body. Denní procvičování pak vrací hlavně to, co mu nejde.</p>
           <div className="lp-cta-box" ref={hero}>
-            <StartLink className="lp-btn" />
-            <span className="lp-sell">Stačí e-mail, platební kartu nechceme. {left}</span>
-            <span className="lp-sell lp-hero-price">Celá příprava pak stojí <b>{CENA} Kč</b>. Kurz na přijímačky až {KURZ} Kč.</span>
-            <Link className="lp-link" href="/prehled">Nebo si nejdřív projděte lekci zdarma</Link>
+            <StartLink className="lp-btn lp-btn-glow" />
+            <span className="lp-sell">Zdarma, stačí e-mail. Platební kartu nechceme.</span>
+            <Link className="lp-link lp-link-w" href="/prehled">Nebo si nejdřív projděte lekci zdarma</Link>
           </div>
         </div>
-        <div className="lp-hero-vis"><Paper /></div>
+        <div className="lp-hero-vis"><div className="lp-float"><Paper /></div></div>
+        <ul className="lp-proof">
+          <li className="lp-sell"><b>{CENA}&nbsp;Kč</b><span>celá příprava, kurz jinde <s>až {KURZ}&nbsp;Kč</s></span></li>
+          <li><b>{NAN_DESITKY}+</b><span>testů nanečisto s&nbsp;rozborem</span></li>
+          <li><b>15&nbsp;min</b><span>denně stačí</span></li>
+        </ul>
       </section>
 
       <section className="lp-sec">
