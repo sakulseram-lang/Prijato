@@ -10,7 +10,8 @@ import { CJN6 } from './n06';
 import { CJN7 } from './n07';
 import { CJN8 } from './n08';
 import { CJN9 } from './n09';
+import { CJN10 } from './n10';
 
-const BASE = [CJ_VSTUP, CJN1, CJN2, CJN3, CJN4, CJN5, CJN6, CJN7, CJN8, CJN9];
+const BASE = [CJ_VSTUP, CJN1, CJN2, CJN3, CJN4, CJN5, CJN6, CJN7, CJN8, CJN9, CJN10];
 
 export const CJ_JPZ: Record<string, TestDef> = Object.fromEntries(BASE.map((t) => [t.key, t]));
