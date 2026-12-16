@@ -10,6 +10,8 @@ type Kraj = { key: string; name: string; rows: { typ: string; pozn: string; od: 
 const KRAJE = skoly as Kraj[];
 const START = '/test/vstup';
 const START_TXT = 'Vyzkoušet vstupní test zdarma';
+const CENA = '790'; // matika i čeština, jednou do přijímaček
+const KURZ = '17\u00a0000'; // komplexní kurz na přijímačky jinde
 
 /** Zapne animace jen tam, kde je chce prohlížeč i člověk (bez JS a s omezeným pohybem je vše vidět hned). */
 function useMotionOk() {
@@ -32,8 +34,8 @@ function useSeen<T extends Element>(margin = '0px 0px -20% 0px') {
 }
 
 /* ---------- 1. Úvod: opravený test červenou propiskou ---------- */
-const Strike = () => (
-  <svg className="lp-strike" aria-hidden="true" viewBox="0 0 100 40" preserveAspectRatio="none"><path pathLength={1} d="M4 33 C 30 24, 66 14, 97 5" /></svg>
+const Strike = ({ flat }: { flat?: boolean }) => (
+  <svg className="lp-strike" aria-hidden="true" viewBox="0 0 100 40" preserveAspectRatio="none"><path d={flat ? 'M1 25 C 30 23, 68 22, 99 19' : 'M4 33 C 30 24, 66 14, 97 5'} /></svg>
 );
 function Paper() {
   return (
@@ -207,6 +209,29 @@ function Skoly() {
   );
 }
 
+/* ---------- Cena: kurz přeškrtnutý propiskou ---------- */
+function Deal() {
+  const [ref, seen] = useSeen<HTMLDivElement>('0px 0px -25% 0px');
+  const motion = useMotionOk();
+  return (
+    <div ref={ref} className={`lp-deal${motion ? ' lp-anim' : ''}${seen ? ' is-in' : ''}`}>
+      <div className="lp-deal-row">
+        <span>Komplexní kurz na přijímačky</span>
+        <span className="lp-deal-old" aria-label={`až ${KURZ} Kč, přeškrtnuto`}>až {KURZ} Kč<Strike flat /></span>
+      </div>
+      <div className="lp-deal-row lp-deal-us">
+        <span>Přijato: matika i&nbsp;čeština do přijímaček</span>
+        <span className="lp-hand lp-deal-new">{CENA} Kč</span>
+      </div>
+      <ul>
+        <li><Check />Nikam nedojíždíte, dítě se učí doma, kdy se mu to hodí</li>
+        <li><Check />Nic nedoplácíte, ani za další testy nanečisto</li>
+        <li><Check />Platíte jednou, žádné předplatné</li>
+      </ul>
+    </div>
+  );
+}
+
 /* ---------- 5. Účet rodiče ---------- */
 const DNY: [string, boolean][] = [['Po', true], ['Út', true], ['St', false], ['Čt', true], ['Pá', true], ['So', false], ['Ne', true]];
 function Rodic() {
@@ -269,6 +294,7 @@ export function Landing() {
           <div className="lp-cta-box" ref={hero}>
             <Link className="lp-btn" href={START}>{START_TXT}</Link>
             <span className="lp-sell">Stačí e-mail, platební kartu nechceme. {left}</span>
+            <span className="lp-sell lp-hero-price">Celá příprava pak stojí <b>{CENA} Kč</b>. Kurz na přijímačky až {KURZ} Kč.</span>
             <Link className="lp-link" href="/prehled">Nebo si nejdřív projděte lekci zdarma</Link>
           </div>
         </div>
@@ -336,15 +362,16 @@ export function Landing() {
       <section className="lp-sec lp-sell" id="cena">
         <div className="lp-in lp-split lp-top">
           <div className="lp-head">
-            <h2>Celá příprava za zlomek ceny doučování</h2>
-            <p>Platíte jednou a&nbsp;přístup máte až do přijímaček. Nic se samo neobnovuje. Lekce, testy nanečisto, denní procvičování i&nbsp;účet pro rodiče jsou v&nbsp;jednom.</p>
-            <p>Když vám Přijato nesedne, vrátíme peníze.</p>
+            <h2>Kurz na přijímačky stojí až {KURZ} Kč. Přijato {CENA} Kč.</h2>
+            <p>Za jednu platbu dostanete všechno: lekce z&nbsp;matiky i&nbsp;češtiny, testy nanečisto bez omezení, denní procvičování a&nbsp;účet pro rodiče. Přístup máte až do přijímaček.</p>
+            <Deal />
             <div className="lp-row"><Link className="lp-btn" href={START}>{START_TXT}</Link><Link className="lp-link" href="/cenik">Ceník a&nbsp;balíčky</Link></div>
           </div>
           <div className="lp-yt">
             <h3>Proč platit, když jsou videa na YouTube zdarma?</h3>
             <p>Pusťte si je taky. Video ale neví, že vaše dítě ztrácí body zrovna v&nbsp;procentech, a&nbsp;za týden se ho na ně nezeptá.</p>
             <p><b>Přijato to ví a&nbsp;zeptá se.</b></p>
+            <p>A&nbsp;když vám Přijato nesedne, vrátíme peníze.</p>
           </div>
         </div>
       </section>
