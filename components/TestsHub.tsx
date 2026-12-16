@@ -4,7 +4,6 @@ import { TESTS } from '@/lib/content';
 import { NAN, CZ_NAN, CZ_TEST_KEYS, nextCzKey, nextMathKey } from '@/lib/nextTests';
 import { useProgress, type Progress, type TestResult } from '@/lib/client/progress';
 import { useAccess } from '@/lib/client/access';
-import { LockBanner } from '@/components/LockBanner';
 import { GoalStrip } from '@/components/GoalStrip';
 const MATH = { col: '#6D4AFF', tint: 'light-dark(#ECE8FF,#2A2152)' }, CZ = { col: '#DC2626', tint: 'light-dark(#FDECEC,#3A1616)' };
 const nextNan = (p: Progress) => NAN.find(([k]) => k === nextMathKey(p))!;
@@ -53,7 +52,6 @@ export function TestsHub() {
         <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 760 }}>Testy nanečisto z matematiky a češtiny a souhrnný test. Přesně podle Cermatu, na čas a s podrobným rozborem. Výsledky z tvého vstupního testu se zapíšou sem.</p></div>
 
       <GoalStrip />
-      <LockBanner subject="ma" />
       {!vs.length && !(ac.ready && ac.ma && ac.cz && ac.loggedIn) && (
         <section className="card" style={{ padding: 20, display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center', background: 'linear-gradient(135deg,#E7F7EC,#fff 70%)', border: '2px solid #16A34A' }}>
           <span style={{ fontSize: 30 }}>🎁</span>
