@@ -2,7 +2,7 @@
 // Rozbor po testu: port z prototypu (cermatAnalysis, adviceFor, nextSteps, goalBox). Texty i výpočty jsou stejné.
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { MATH_MODULES, LESSON_META, TESTS } from '@/lib/content';
+import { MATH_MODULES, CZECH_MODULES, LESSON_META, CZ_META, TESTS } from '@/lib/content';
 import prereq from '@/content/data/prereq.json';
 import { dayNo } from '@/lib/engine/leitner';
 import { dailyPlan8 } from '@/lib/engine/daily';
@@ -12,9 +12,12 @@ import { LESSON_IDS } from '@/components/DailyPractice';
 const PREREQ = prereq as Record<string, string[]>;
 const preAll = (id: string, seen = new Set<string>()): Set<string> => { (PREREQ[id] || []).forEach((p) => { if (!seen.has(p)) { seen.add(p); preAll(p, seen); } }); return seen; };
 const MMATH = MATH_MODULES.slice(0, 4);
-const lesInfo = (id: string) => { const m = MMATH.find((x) => x.num === id.split('.')[0]); const l = m?.les.find((x) => x[0] === id);
-  return { name: l ? l[1] : LESSON_META[id]?.name ?? id, col: m?.c ?? '#6D4AFF', mod: m?.name ?? '', ok: !!LESSON_META[id] }; };
-const lname = (id: string) => `${id} ${lesInfo(id).name}`;
+const lesInfo = (id: string) => {
+  if (id.startsWith('c')) { const cid = id.slice(1), m = CZECH_MODULES.find((x) => x.num === cid.split('.')[0]);
+    return { num: cid, name: CZ_META[cid]?.name ?? m?.les.find((x) => x[0] === cid)?.[1] ?? cid, col: m?.c ?? '#6D4AFF', mod: m?.name ?? cid, ok: !!CZ_META[cid], href: `/cestina/lekce/${cid}` }; }
+  const m = MMATH.find((x) => x.num === id.split('.')[0]); const l = m?.les.find((x) => x[0] === id);
+  return { num: id, name: l ? l[1] : LESSON_META[id]?.name ?? id, col: m?.c ?? '#6D4AFF', mod: m?.name ?? id, ok: !!LESSON_META[id], href: `/lekce/${id}` }; };
+const lname = (id: string) => `${lesInfo(id).num} ${lesInfo(id).name}`;
 const joinA = (a: string[]) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' a ' + a[a.length - 1]);
 const utek = (n: number) => (n === 1 ? 'Utekl ti v ní 1 bod' : n < 5 ? `Utekly ti v ní ${n} body` : `Uteklo ti v ní ${n} bodů`);
 const mss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
@@ -42,7 +45,7 @@ function Advice({ r, pct }: { r: TestResult; pct: number }) {
   const order = weak.slice().sort((a, b) => depth[a.id] - depth[b.id] || dependents(b.id).length - dependents(a.id).length || b.lost - a.lost);
   const roots = order.filter((x) => depth[x.id] === 0), later = order.filter((x) => depth[x.id] > 0);
   const okIds = Object.values(LS).filter((x) => x.got === x.max).map((x) => x.id);
-  const btn = (id: string, pri: boolean) => (lesInfo(id).ok ? <Link className={`btn ${pri ? 'pri' : ''}`} href={`/lekce/${id}`}>Otevřít lekci →</Link> : <span className="pill" style={{ background: 'var(--soft)', color: 'var(--muted)' }}>lekce se připravuje</span>);
+  const btn = (id: string, pri: boolean) => (lesInfo(id).ok ? <Link className={`btn ${pri ? 'pri' : ''}`} href={lesInfo(id).href}>Otevřít lekci →</Link> : <span className="pill" style={{ background: 'var(--soft)', color: 'var(--muted)' }}>lekce se připravuje</span>);
   const why = (x: { id: string; lost: number }) => { const d = dependents(x.id), m = x.id[0];
     if (d.length) return `${utek(x.lost)} a stojí na ní i ${joinA(d.map(lname))}, kde jsi taky chyboval. Dokud tohle nezvládneš, nemá smysl trénovat to, co na tom stojí.`;
     if (m === '1' || m === '2') return `${utek(x.lost)}. Je to základ, který potřebuješ v celém testu, i ve slovních úlohách a geometrii.`;
@@ -114,7 +117,7 @@ function NextSteps({ r }: { r: TestResult }) {
   return (
     <section className="card ancard nsbox"><div className="anhead"><h2>Co teď?</h2><span className="small muted">Tři kroky, které ti body přinesou nejrychleji.</span></div>
       <div className="nsgrid">
-        {card('📚', '#6D4AFF', '1 · Lekce', les ? `Začni lekcí ${les} ${lesInfo(les).name}` : 'Projdi lekce', les ? 'Tady ti v testu uteklo nejvíc bodů a ostatní na tom staví. Krátký výklad, vyřešené příklady a mini-test.' : 'Krátké lekce s výkladem, vyřešenými příklady a mini-testem.', les ? `/lekce/${les}` : '/prehled', les ? 'Otevřít lekci →' : 'Na lekce →', true)}
+        {card('📚', '#6D4AFF', '1 · Lekce', les ? `Začni lekcí ${lname(les)}` : 'Projdi lekce', les ? 'Tady ti v testu uteklo nejvíc bodů a ostatní na tom staví. Krátký výklad, vyřešené příklady a mini-test.' : 'Krátké lekce s výkladem, vyřešenými příklady a mini-testem.', les ? lesInfo(les).href : '/prehled', les ? 'Otevřít lekci →' : 'Na lekce →', true)}
         {card('🔥', '#D97706', '2 · Každý den 15 minut', 'Denní procvičování', `Algoritmus už ví, co ti nejde. Co jsi měl dobře, dostane těžší příklady, co špatně, začne u lehkých.${names.length ? ' Dnes ti dá hlavně: ' + names.join(', ') + '.' : ''}`, '/denni', 'Začít dnešní dávku →')}
         {card('📝', '#0F9F8F', '3 · Za 2 týdny', 'Další test nanečisto', `${TESTS[nxKey]?.name ?? 'Test nanečisto'} ukáže, o kolik ses zlepšil. Stejná obtížnost a rozbor jako teď.`, `/test/${nxKey}`, 'Začít test →')}
       </div></section>
@@ -126,7 +129,7 @@ export function TestAnalysis({ testKey, r }: { testKey: string; r: TestResult })
   const R = r.rows, hasT = R.some((x) => x.sec > 0), pct = Math.round((r.got / r.max) * 100);
   const TX: Record<string, number> = {}; test.tasks.forEach((t) => { TX[t.id] = (t as unknown as { tx?: number }).tx ?? t.pts * BUDGET; });
   const A: Record<string, { n: string; got: number; max: number; sec: number; tx: number }> = {};
-  R.forEach((x) => { const n = lname(x.les); const a = (A[n] ||= { n, got: 0, max: 0, sec: 0, tx: 0 }); a.got += x.got; a.max += x.max; a.sec += x.sec || 0; a.tx += TX[x.id] || x.max * BUDGET; });
+  R.forEach((x) => { const n = lesInfo(x.les).mod; const a = (A[n] ||= { n, got: 0, max: 0, sec: 0, tx: 0 }); a.got += x.got; a.max += x.max; a.sec += x.sec || 0; a.tx += TX[x.id] || x.max * BUDGET; });
   const areas = Object.values(A).sort((a, b) => b.max - b.got - (a.max - a.got) || a.got / a.max - b.got / b.max);
   const strong = areas.filter((a) => a.got === a.max).map((a) => a.n), weakA = areas.filter((a) => a.got / a.max < 0.5);
   const ADV = queueOf(r);
@@ -153,7 +156,7 @@ export function TestAnalysis({ testKey, r }: { testKey: string; r: TestResult })
   for (let w = 0; w < Math.min(weeks, 6); w++) {
     const a = new Date(start.getTime() + w * 7 * 864e5), b = new Date(a.getTime() + 6 * 864e5), items: React.ReactNode[] = [], wk: string[] = [];
     for (let i = 0; i < queue.length && wk.length < 2;) { const id = queue[i]; if ((ADV.pre[id] || []).every((q) => DONE.has(q))) { queue.splice(i, 1); wk.push(id); } else i++; }
-    wk.forEach((id) => { DONE.add(id); items.push(<span key={id}>lekce <b>{id} {lesInfo(id).name}</b> + její mini-test</span>); });
+    wk.forEach((id) => { DONE.add(id); items.push(<span key={id}>lekce <b>{lname(id)}</b> + její mini-test</span>); });
     if (!items.length) items.push('opakování podle algoritmu, nic nového');
     if (w % 2 === 1) { items.push(<span key="t"><b>{TESTS[NAN[nan % 3]]?.name ?? 'Test nanečisto'}</b> na čas (70 min)</span>); nan++; }
     plan.push(<li key={w}><span className="small muted" style={{ minWidth: 110 }}>{w + 1}. týden · {dfm(a)}–{dfm(b)}</span><span>{items.flatMap((x, k) => (k ? [' · ', x] : [x]))}</span></li>);
