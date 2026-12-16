@@ -34,12 +34,14 @@ export function PracticeHub() {
         <div className="dninfo"><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 12px' }}><b style={{ fontSize: 20 }}>Matematika</b><span className="small muted">8 příkladů denně · 🔥 {st} {dnyw(st)} v řadě</span><span className="pill" style={{ ...((doneMa) ? { background: 'var(--okT)', color: 'var(--ok)' } : { background: 'var(--blueT)', color: 'var(--blueD)' }) }}>{(doneMa) ? 'Dnes hotovo ✓' : lockedMa && !p.today ? 'Prvních 8 zdarma' : 'Dnes 8 zadání'}</span></div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}><span className="small">Dnes pro tebe:</span>{Object.entries(counts).map(([w, c]) => <span key={w} className="pill" style={{ background: WHYC[w][0], color: WHYC[w][1] }}>{c}× {w}</span>)}<span className="small muted">{[...new Set(plan.map((x) => lessonName(x.id)))].slice(0, 3).join(' · ')}</span></div></div>
         <Link className="btn pri big" href="/denni">{lockedMa ? (p.today ? '🔒 Co v tom je →' : 'Vyzkoušet 8 příkladů zdarma →') : (doneMa) ? 'Dnes máš hotovo: zobrazit řešení' : 'Začít dnešní dávku →'}</Link>
+        {doneMa && !lockedMa && <Link className="btn big" href="/denni?dopredu=1" title="Další dávka, jako by byl zítřek. Série dní se nezvýší.">Opakovat dopředu →</Link>}
       </section>
       <section className="card dncard">
         <span className="ticon" style={{ background: '#DC2626', width: 44, height: 44, fontSize: 22 }}>📖</span>
         <div className="dninfo"><div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '6px 12px' }}><b style={{ fontSize: 20 }}>Čeština</b><span className="small muted">8 příkladů denně · 🔥 {st} {dnyw(st)} v řadě</span><span className="pill" style={{ ...((doneCj) ? { background: 'var(--okT)', color: 'var(--ok)' } : { background: 'var(--blueT)', color: 'var(--blueD)' }) }}>{(doneCj) ? 'Dnes hotovo ✓' : lockedCz && !p.todayCj ? 'Prvních 8 zdarma' : 'Dnes 8 zadání'}</span></div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}><span className="small">Dnes pro tebe:</span>{Object.entries(countsCj).map(([w, c]) => <span key={w} className="pill" style={{ background: WHYC[w][0], color: WHYC[w][1] }}>{c}× {w}</span>)}<span className="small muted">{[...new Set(planCj.map((x) => lessonName(x.id)))].slice(0, 3).join(' · ')}</span></div></div>
         <Link className="btn pri big" href="/denni-cj">{lockedCz ? (p.todayCj ? '🔒 Co v tom je →' : 'Vyzkoušet 8 příkladů zdarma →') : (doneCj) ? 'Dnes máš hotovo: zobrazit řešení' : 'Začít dnešní dávku →'}</Link>
+        {doneCj && !lockedCz && <Link className="btn big" href="/denni-cj?dopredu=1" title="Další dávka, jako by byl zítřek. Série dní se nezvýší.">Opakovat dopředu →</Link>}
       </section>
 
       <section className="card" style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 12 }}>
