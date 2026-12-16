@@ -2,11 +2,11 @@
 import fs from 'node:fs';
 const out = new URL('../supabase/templates/', import.meta.url);
 const P = '#6D4AFF', G = '#16A34A', INK = '#1B1440', MUTED = '#5B5877';
-const URL_ = '{{ .ConfirmationURL }}';
+const link = (type) => `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=${type}`; // ověření na serveru, funguje v každém prohlížeči
 
 const perk = (ic, b, t) => `<tr><td width="40" valign="top" style="padding:0 0 12px;font-size:22px;line-height:26px">${ic}</td><td valign="top" style="padding:0 0 12px;font:15px/22px Arial,Helvetica,sans-serif;color:${INK}"><b>${b}</b><br><span style="color:${MUTED}">${t}</span></td></tr>`;
 
-const page = ({ pre, h, lead, cta, perks, note }) => `<!DOCTYPE html>
+const page = ({ pre, h, lead, cta, perks, note, type }) => { const URL_ = link(type); return `<!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Přijato</title></head>
 <body style="margin:0;padding:0;background:#F4F2FB">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#F4F2FB">${pre}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
@@ -27,7 +27,7 @@ const page = ({ pre, h, lead, cta, perks, note }) => `<!DOCTYPE html>
 </td></tr>
 <tr><td align="center" style="padding:18px 12px 0;font:12px/18px Arial,Helvetica,sans-serif;color:#8A87A3"><b style="color:${MUTED}">Přijato</b> · příprava na přijímačky z matematiky a češtiny<br>Tenhle e-mail jsi dostal, protože někdo zadal tvůj e-mail v Přijatu. Pokud jsi to nebyl ty, nic nedělej.</td></tr>
 </table></td></tr></table></body></html>
-`;
+`; };
 
 const PERKS = perk('📊', 'Vstupní test z matematiky s rozborem', 'zjistíš, kde ztrácíš body a jestli bys teď dosáhl na svou školu')
   + perk('🗓️', 'Plán na míru', 'co se učit dřív a co až potom')
@@ -36,10 +36,10 @@ const PERKS = perk('📊', 'Vstupní test z matematiky s rozborem', 'zjistíš, 
 const NOTE = 'Odkaz platí 1 hodinu a jde použít jen jednou. Heslo nepotřebuješ.';
 
 const T = {
-  confirmation: { subject: 'Potvrď e-mail a otevři Přijato zdarma', pre: 'Jedno kliknutí a máš zdarma vstupní test z matematiky s rozborem.', h: 'Vítej v Přijatu! 👋', lead: 'Stačí jedno kliknutí a jsi uvnitř. Bez hesla a bez platební karty.', cta: 'Potvrdit e-mail a začít zdarma →', perks: PERKS, note: NOTE },
-  magic_link: { subject: 'Tvůj odkaz do Přijata', pre: 'Klikni a pokračuj tam, kde jsi skončil.', h: 'Tvůj přihlašovací odkaz', lead: 'Klikni na tlačítko a vrátíš se přímo do Přijata. Všechno, co jsi už udělal, na tebe čeká.', cta: 'Otevřít Přijato →', perks: '', note: NOTE },
-  email_change: { subject: 'Potvrď nový e-mail v Přijatu', pre: 'Potvrď změnu e-mailu u svého účtu.', h: 'Potvrď nový e-mail', lead: 'Chceš u účtu v Přijatu změnit e-mail. Potvrď to kliknutím. Pokrok i výsledky testů ti zůstanou.', cta: 'Potvrdit nový e-mail →', perks: '', note: 'Pokud jsi změnu nežádal, tento e-mail ignoruj a e-mail u účtu zůstane stejný.' },
-  recovery: { subject: 'Nastav si nové heslo do Přijata', pre: 'Odkaz na nastavení nového hesla.', h: 'Nové heslo', lead: 'Klikni na tlačítko a nastav si nové heslo. Pokrok i výsledky testů ti zůstanou.', cta: 'Nastavit nové heslo →', perks: '', note: 'Pokud jsi o nové heslo nežádal, tento e-mail ignoruj. Heslo zůstane stejné.' },
+  confirmation: { type: 'signup', subject: 'Potvrď e-mail a otevři Přijato zdarma', pre: 'Jedno kliknutí a máš zdarma vstupní test z matematiky s rozborem.', h: 'Vítej v Přijatu! 👋', lead: 'Stačí jedno kliknutí a jsi uvnitř. Bez hesla a bez platební karty.', cta: 'Potvrdit e-mail a začít zdarma →', perks: PERKS, note: NOTE },
+  magic_link: { type: 'magiclink', subject: 'Tvůj odkaz do Přijata', pre: 'Klikni a pokračuj tam, kde jsi skončil.', h: 'Tvůj přihlašovací odkaz', lead: 'Klikni na tlačítko a vrátíš se přímo do Přijata. Všechno, co jsi už udělal, na tebe čeká.', cta: 'Otevřít Přijato →', perks: '', note: NOTE },
+  email_change: { type: 'email_change', subject: 'Potvrď nový e-mail v Přijatu', pre: 'Potvrď změnu e-mailu u svého účtu.', h: 'Potvrď nový e-mail', lead: 'Chceš u účtu v Přijatu změnit e-mail. Potvrď to kliknutím. Pokrok i výsledky testů ti zůstanou.', cta: 'Potvrdit nový e-mail →', perks: '', note: 'Pokud jsi změnu nežádal, tento e-mail ignoruj a e-mail u účtu zůstane stejný.' },
+  recovery: { type: 'recovery', subject: 'Nastav si nové heslo do Přijata', pre: 'Odkaz na nastavení nového hesla.', h: 'Nové heslo', lead: 'Klikni na tlačítko a nastav si nové heslo. Pokrok i výsledky testů ti zůstanou.', cta: 'Nastavit nové heslo →', perks: '', note: 'Pokud jsi o nové heslo nežádal, tento e-mail ignoruj. Heslo zůstane stejné.' },
 };
 const meta = {};
 for (const [k, v] of Object.entries(T)) { fs.writeFileSync(new URL(`${k}.html`, out), page(v)); meta[k] = v.subject; }
