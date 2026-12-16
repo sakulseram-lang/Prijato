@@ -73,7 +73,7 @@ export const CJN1 = test('cjn1', '1', 'Test nanečisto z češtiny 1', 'Podle 2.
   yn('13', 'c3.6', 'Rozhodni o každém větném celku, zda je v něm správně zapsána interpunkce (ANO), nebo ne (NE).', [
     ['Nakonec musel zůstat doma, kvůli zranění ačkoli se na zápas těšil.', 'N', 'Čárka patří před ačkoli: …doma kvůli zranění, ačkoli se…'],
     ['Učitelka nás pochválila, protože jsme jednak uklidili třídu, jednak zalili květiny.', 'A', 'Před druhým „jednak“ se píše čárka, před „protože“ také.'],
-    ['Náš soused Petr, vášnivý rybář o víkendech vstává ve čtyři ráno.', 'N', 'Přístavek „vášnivý rybář“ musí být oddělen z obou stran: …rybář, o víkendech…'],
+    ['Náš soused Petr, vášnivý rybář o víkendech vstává ve čtyři ráno.', 'N', 'Vložené „vášnivý rybář“ (blíže vysvětluje, kdo je Petr) musí být odděleno čárkami z obou stran: …rybář, o víkendech…'],
     ['Před začátkem koncertu, který se konal v aule, vystoupil ředitel.', 'A', 'Vložená vedlejší věta je oddělena z obou stran.'],
   ]),
   txt('14.1', 'c2.7', `${vt('Výchozí text k úloze 14', 'Ředitelka poděkovala žákům ***** sbírku pro útulek. Jejich třídní učitelce, ••••• chřipkou, poslala přání brzkého uzdravení.')}Napiš náležitý spisovný tvar slova <b>organizující</b>, který patří na první vynechané místo (*****).`, ['organizujícím'], 'Poděkovala (komu?) žákům <b>organizujícím</b> – 3. pád množného čísla.'),

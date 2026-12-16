@@ -21,6 +21,7 @@ export const vt = (title: string, t: string) => `<div style="font-weight:800;fon
 /** Básnický text: verše oddělené „/“ nebo novým řádkem, sloky prázdným řádkem. */
 export const verse = (t: string) => t.trim().split(/\n\s*\n/).map((s) => s.trim().split('\n').map((x) => x.trim()).join('<br>')).join('<br><br>');
 export const odst = (...ps: string[]) => ps.map((p, i) => `<b>(${i + 1})</b> ${p}`).join('<br>');
+export const tbl = (rows: string[][]) => `<table style="border-collapse:collapse;margin:6px 0;font-size:14px">${rows.map((r, i) => `<tr>${r.map((c) => `<${i ? "td" : "th"} style="border:1px solid var(--line,#ccc);padding:3px 8px">${c}</${i ? "td" : "th"}>`).join("")}</tr>`).join("")}</table>`;
 
 type Opt = string;
 /** Úloha s výběrem A–D (pořadí možností zůstává, jako v testu). */
