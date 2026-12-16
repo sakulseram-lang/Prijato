@@ -15,18 +15,20 @@ function layout({ pre, h, lead, cta, url, note }: Parts): string {
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#EFECFA">${esc(pre)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFECFA"><tr><td align="center" style="padding:32px 12px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px">
-<tr><td bgcolor="${P}" style="background:${P};border-radius:20px 20px 0 0;padding:30px 32px 28px">
- <div style="font:800 32px/1 Arial,Helvetica,sans-serif;color:#FFFFFF;letter-spacing:-1px">P<span style="color:#4ADE80;font-size:23px;vertical-align:3px">&#10003;</span>řijato</div>
- <div style="font:14px/20px Arial,Helvetica,sans-serif;color:#DDD6FF;padding-top:6px">Cermat tě nezaskočí.</div>
+<tr><td bgcolor="${P}" style="background:${P};background-image:linear-gradient(135deg,#5B3BF0 0%,#7C5CFF 55%,#A78BFA 100%);border-radius:24px 24px 0 0;padding:34px 32px 38px">
+ <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+  <td valign="middle"><div style="font:800 34px/1 Arial,Helvetica,sans-serif;color:#FFFFFF;letter-spacing:-1px">P<span style="color:#4ADE80;font-size:25px;vertical-align:3px">&#10003;</span>řijato</div><div style="font:14px/20px Arial,Helvetica,sans-serif;color:#E4DEFF;padding-top:8px">Cermat tě nezaskočí.</div></td>
+  <td width="76" align="right" valign="middle"><div style="width:64px;height:64px;background:#FFFFFF;background:rgba(255,255,255,.2);border-radius:32px;text-align:center;font:800 34px/64px Arial,Helvetica,sans-serif;color:#FFFFFF">&#10003;</div></td>
+ </tr></table>
 </td></tr>
-<tr><td style="background:#FFFFFF;border-radius:0 0 20px 20px;padding:36px 32px 32px">
- <h1 style="margin:0 0 14px;font:800 26px/1.25 Arial,Helvetica,sans-serif;color:${INK}">${h}</h1>
- <p style="margin:0 0 28px;font:16px/26px Arial,Helvetica,sans-serif;color:${MUTED}">${lead}</p>
- <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 30px"><tr><td align="center" bgcolor="${P}" style="background:${P};border-radius:12px"><a href="${u}" style="display:inline-block;padding:16px 32px;font:700 16px/1 Arial,Helvetica,sans-serif;color:#FFFFFF;text-decoration:none;border-radius:12px">${esc(cta)}</a></td></tr></table>
+<tr><td style="background:#FFFFFF;border-radius:0 0 24px 24px;padding:36px 32px 34px;border-bottom:1px solid #E6E0FA">
+ <h1 style="margin:0 0 14px;font:800 30px/1.2 Arial,Helvetica,sans-serif;color:${INK};letter-spacing:-.5px">${h}</h1>
+ <p style="margin:0 0 30px;font:17px/27px Arial,Helvetica,sans-serif;color:${MUTED}">${lead}</p>
+ <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 34px"><tr><td align="center" bgcolor="${P}" style="background:${P};background-image:linear-gradient(135deg,#6D4AFF,#8B5CF6);border-radius:14px;box-shadow:0 8px 20px rgba(109,74,255,.35)"><a href="${u}" style="display:inline-block;padding:18px 34px;font:800 17px/1 Arial,Helvetica,sans-serif;color:#FFFFFF;text-decoration:none;border-radius:14px">${esc(cta)}</a></td></tr></table>
  <p style="margin:0;font:13px/20px Arial,Helvetica,sans-serif;color:#8A87A3">${note}</p>
- <p style="margin:14px 0 0;font:13px/20px Arial,Helvetica,sans-serif;color:#8A87A3">Tlačítko nefunguje? Vlož tento odkaz do prohlížeče:<br><a href="${u}" style="color:${P};word-break:break-all">${u}</a></p>
+ <p style="margin:14px 0 0;font:12px/19px Arial,Helvetica,sans-serif;color:#A5A2BB">Tlačítko nefunguje? Vlož tento odkaz do prohlížeče:<br><a href="${u}" style="color:${P};word-break:break-all">${u}</a></p>
 </td></tr>
-<tr><td align="center" style="padding:20px 12px 0;font:12px/18px Arial,Helvetica,sans-serif;color:#8A87A3">Přijato není oficiální aplikace Cermatu (CZVV).</td></tr>
+<tr><td align="center" style="padding:22px 12px 0;font:12px/18px Arial,Helvetica,sans-serif;color:#8A87A3"><b style="color:${P}">Přijato</b> · příprava na přijímačky z matematiky a češtiny<br><br>Přijato není oficiální aplikace Cermatu (CZVV).</td></tr>
 </table></td></tr></table></body></html>
 `;
 }
