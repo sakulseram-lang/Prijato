@@ -8,10 +8,8 @@ import { CJN4 } from './n04';
 import { CJN5 } from './n05';
 import { CJN6 } from './n06';
 import { CJN7 } from './n07';
-import { remix } from './remix';
+import { CJN8 } from './n08';
 
-const BASE = [CJ_VSTUP, CJN1, CJN2, CJN3, CJN4, CJN5, CJN6, CJN7];
-/** Testy 8–30 jsou složené z bloků (výchozí text + úlohy) testů výše. */
-const MIX = remix(BASE, 8, 30);
+const BASE = [CJ_VSTUP, CJN1, CJN2, CJN3, CJN4, CJN5, CJN6, CJN7, CJN8];
 
-export const CJ_JPZ: Record<string, TestDef> = Object.fromEntries([...BASE, ...MIX].map((t) => [t.key, t]));
+export const CJ_JPZ: Record<string, TestDef> = Object.fromEntries(BASE.map((t) => [t.key, t]));
