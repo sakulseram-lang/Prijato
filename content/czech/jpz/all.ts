@@ -4,5 +4,6 @@ import { CJ_VSTUP } from './vstup';
 import { CJN1 } from './n01';
 import { CJN2 } from './n02';
 import { CJN3 } from './n03';
+import { CJN4 } from './n04';
 
-export const CJ_JPZ: Record<string, TestDef> = Object.fromEntries([CJ_VSTUP, CJN1, CJN2, CJN3].map((t) => [t.key, t]));
+export const CJ_JPZ: Record<string, TestDef> = Object.fromEntries([CJ_VSTUP, CJN1, CJN2, CJN3, CJN4].map((t) => [t.key, t]));
