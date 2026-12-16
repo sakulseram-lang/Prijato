@@ -16,7 +16,8 @@ import { CJN12 } from './n12';
 import { CJN13 } from './n13';
 import { CJN14 } from './n14';
 import { CJN15 } from './n15';
+import { CJN16 } from './n16';
 
-const BASE = [CJ_VSTUP, CJN1, CJN2, CJN3, CJN4, CJN5, CJN6, CJN7, CJN8, CJN9, CJN10, CJN11, CJN12, CJN13, CJN14, CJN15];
+const BASE = [CJ_VSTUP, CJN1, CJN2, CJN3, CJN4, CJN5, CJN6, CJN7, CJN8, CJN9, CJN10, CJN11, CJN12, CJN13, CJN14, CJN15, CJN16];
 
 export const CJ_JPZ: Record<string, TestDef> = Object.fromEntries(BASE.map((t) => [t.key, t]));
