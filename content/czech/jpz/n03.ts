@@ -100,7 +100,7 @@ export const CJN3 = test('cjn3', '3', 'Test nanečisto z češtiny 3', 'Podle 2.
   ]),
   txt('19.1', 'c3.2', `${HRAD()}Vypiš z druhé části TEXTU 1 <b>příslovečné určení místa</b>. (Jen tento větný člen.)`, ['u nás'], 'Hrál (kde?) <b>u nás</b>.'),
   txt('19.2', 'c3.2', `${HRAD()}Vypiš z druhé části TEXTU 1 <b>příslovečné určení času</b>. (Jen tento větný člen.)`, ['jednou'], 'Hrál (kdy?) <b>jednou</b>.'),
-  mc('20', 'c4.3', `${HRAD(DEF)}Které tvrzení o slovních spojeních zapsaných v TEXTU 1 velkými písmeny je pravdivé? (Řeš podle definice v TEXTU 2.)`,
+  mc('20', 'c4.5', `${HRAD(DEF)}Které tvrzení o slovních spojeních zapsaných v TEXTU 1 velkými písmeny je pravdivé? (Řeš podle definice v TEXTU 2.)`,
     ['Pouze jedno z těchto spojení je sousloví, a to mladý rytíř.', 'Pouze jedno z těchto spojení je sousloví, a to zlatý hřeb.', 'Obě spojení, mladý rytíř i zlatý hřeb, jsou sousloví.', 'Ani mladý rytíř, ani zlatý hřeb nejsou sousloví.'], 'B',
     '<b>Zlatý hřeb</b> (= vrchol programu) je ustálené spojení, „zlatý hřebík“ by význam změnil. „Mladý rytíř“ je volné spojení: lze říct i „mladičký rytíř“.'),
   mc('21', 'c4.1', `${HRAD()}Které tvrzení o slovech podtržených v TEXTU 1 <b>není</b> pravdivé?`,
