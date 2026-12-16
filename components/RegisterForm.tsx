@@ -27,7 +27,7 @@ export function RegisterForm({ next, onTab, onDone }: { next?: string; onTab?: (
     const { data, error } = await supabaseBrowser().auth.signUp({
       email: String(f.get('email')).trim(), password: String(f.get('password')),
       options: {
-        emailRedirectTo: `${location.origin}/auth/callback`,
+        emailRedirectTo: `${location.origin}${next || '/ucet'}`, // e-mail vrátí člověka na stránku, odkud přišel
         data: { role, name: String(f.get('name')).trim(), under_15: role === 'zak' && f.get('under15') === 'on', news_opt_in: f.get('news') === 'on', accepted_terms_version: TERMS_VERSION },
       },
     });

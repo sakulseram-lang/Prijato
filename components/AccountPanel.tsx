@@ -65,7 +65,11 @@ export function AccountPanel({ me, links, invites, plan }: { me: Me; links: Link
     e.preventDefault(); const v = String(new FormData(e.currentTarget).get('email')).trim();
     const { error } = await sb.rpc('invite_by_email', { p_email: v });
     if (error) fail(error.message.includes('Moc pozvánek') ? 'Poslal jsi moc pozvánek. Zkus to zítra.' : 'Zadej platný e-mail.');
-    else done('Pozvánka je uložená. Jakmile se druhá strana přihlásí s tímto e-mailem, uvidí ji ve svém účtu.');
+    else {
+      const sent = await fetch('/api/pozvanka-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: v }) })
+        .then((r) => r.json()).then((d) => !!d.ok).catch(() => false);
+      done('Pozvánka je uložená. Jakmile se druhá strana přihlásí s tímto e-mailem, uvidí ji ve svém účtu.' + (sent ? ' Poslali jsme jí i e-mail.' : ''));
+    }
   }
   async function saveName() {
     const { data: { user } } = await sb.auth.getUser();
@@ -76,7 +80,7 @@ export function AccountPanel({ me, links, invites, plan }: { me: Me; links: Link
   async function saveEmail() {
     const v = email.trim();
     if (v === me.email) return setMsg({ ok: false, t: 'To je stejný e-mail jako teď.' });
-    const { error } = await sb.auth.updateUser({ email: v }, { emailRedirectTo: `${location.origin}/auth/callback` });
+    const { error } = await sb.auth.updateUser({ email: v }, { emailRedirectTo: `${location.origin}/ucet` });
     if (error) fail('E-mail se nepodařilo změnit. Zkontroluj, že je platný.');
     else setMsg({ ok: true, t: 'Poslali jsme potvrzovací odkaz. E-mail se změní, až na něj klikneš.' });
   }

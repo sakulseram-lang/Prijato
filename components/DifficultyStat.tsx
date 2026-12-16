@@ -13,14 +13,15 @@ export const avgDifficulty = (by: Record<Level, { n: number; ok: number }>): num
   return Math.round((LEVELS.reduce((s, l) => s + LEVEL_WEIGHT[l] * by[l].ok, 0) / (3 * n)) * 100);
 };
 
-export function DifficultyStat() {
+export function DifficultyStat({ subject = 'ma' }: { subject?: 'ma' | 'cj' } = {}) {
   const p = useProgress();
-  const z = { n: 0, ok: 0 }, by: Record<Level, { n: number; ok: number }> = { L: p.byLevel?.L ?? z, S: p.byLevel?.S ?? z, T: p.byLevel?.T ?? z };
+  const src = subject === 'cj' ? p.byLevelCj : p.byLevel;
+  const z = { n: 0, ok: 0 }, by: Record<Level, { n: number; ok: number }> = { L: src?.L ?? z, S: src?.S ?? z, T: src?.T ?? z };
   const pct = avgDifficulty(by), total = LEVELS.reduce((s, l) => s + by[l].n, 0), good = LEVELS.reduce((s, l) => s + by[l].ok, 0);
   const col = pct == null ? 'var(--muted)' : pct < 50 ? LEVEL_COLOR.L[2] : pct < 84 ? LEVEL_COLOR.S[2] : LEVEL_COLOR.T[2];
   return (
     <section className="card pkc">
-      <div className="anhead"><h2>Průměrná obtížnost (matematika)</h2><b style={{ color: 'var(--ok)', fontSize: 16 }}>Čím vyšší procento, tím lepší.</b></div>
+      <div className="anhead"><h2>Průměrná obtížnost ({subject === 'cj' ? 'čeština' : 'matematika'})</h2><b style={{ color: 'var(--ok)', fontSize: 16 }}>Čím vyšší procento, tím lepší.</b></div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px 32px', alignItems: 'center' }}>
         <div style={{ minWidth: 150 }}>
           <div style={{ fontSize: 48, fontWeight: 800, lineHeight: 1, color: col }}>{pct == null ? '–' : `${pct} %`}</div>

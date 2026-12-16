@@ -26,9 +26,16 @@ export function TestFunnel({ test }: { test: TestDef }) {
   useEffect(() => {
     const hasGoal = pRef.current.goal.schools.length > 0 || !!pRef.current.goal.points;
     if (!authConfigured()) { setLogged(true); setStep(hasGoal ? 3 : 1); return; } // bez Supabase účet nepožadujeme
-    supabaseBrowser().auth.getUser().then(({ data }) => {
+    const sb = supabaseBrowser();
+    sb.auth.getUser().then(async ({ data }) => {
       const ok = !!data.user; setLogged(ok);
-      setStep(!hasGoal ? 1 : ok ? 3 : 2); // už vybraný cíl nepřeskakujeme jen u nově příchozích
+      let has = hasGoal;
+      if (ok && !has) { // pokrok ze serveru se může načítat ještě po nás, zeptáme se přímo, ať nevracíme na už vyplněný cíl
+        const { data: row } = await sb.from('progress').select('data').eq('user_id', data.user!.id).maybeSingle();
+        const g = (row?.data as { goal?: { schools?: string[]; points?: number | null } } | null)?.goal;
+        has = !!g && ((g.schools?.length ?? 0) > 0 || !!g.points);
+      }
+      setStep(!has ? 1 : ok ? 3 : 2);
     });
   }, []);
 

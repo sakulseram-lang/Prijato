@@ -53,7 +53,7 @@ function describe(it: Item) {
   const h = it.h, t = it.t, z = it.z;
   if (z) { // čeština: výběr z možností, vysvětlení je u úlohy
     const letter = (k: number) => String.fromCharCode(65 + k);
-    return { h, t, q: z.q, img: undefined as string | undefined, unit: undefined as string | undefined, kind: 'mc' as const, isFrac: false, isExpr: false, opts: z.o, correct: `${letter(z.c)}) ${z.o[z.c]}`, solution: `<p style="margin:6px 0 0">${z.why}</p>`, shown: (val: string) => `${letter(Number(val))}) ${z.o[Number(val)] ?? ''}`, lvl: undefined as Level | undefined };
+    return { h, t, q: z.q, img: undefined as string | undefined, unit: undefined as string | undefined, kind: 'mc' as const, isFrac: false, isExpr: false, opts: z.o, correct: `${letter(z.c)}) ${z.o[z.c]}`, solution: `<p style="margin:6px 0 0">${z.why}</p>`, shown: (val: string) => `${letter(Number(val))}) ${z.o[Number(val)] ?? ''}`, lvl: z.lvl as Level | undefined };
   }
   const q = h ? h.q : t!.q, img = h ? h.img : t!.img, unit = h ? h.u : t!.u;
   const kind = h?.typ ?? 'num', isFrac = h ? h.frac : !!t!.frac, isExpr = h ? kind === 'expr' : !!t?.ex;
@@ -67,12 +67,19 @@ const resultHtml = (d: ReturnType<typeof describe>, cz = false) => `<b>${cz ? 'V
 const escH = (t: string) => t.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
 
 /** Denní procvičování: 8 příkladů z matematiky (subject ma) nebo 8 z češtiny (subject cj). Každý předmět má svou dávku. */
-export function DailyPractice({ preview, subject = 'ma', trial, lockedView }: { preview?: string; subject?: Subject; trial?: boolean; lockedView?: ReactNode } = {}) {
+export function DailyPractice({ preview, subject = 'ma', trial, lockedView, ahead = false }: { preview?: string; subject?: Subject; trial?: boolean; lockedView?: ReactNode; ahead?: boolean } = {}) {
   const cz = subject === 'cj';
   const ids = cz ? CZ_IDS : LESSON_IDS;
   const sid = (x: string) => (cz ? x.slice(1) : x); // čeština má v klíči předponu c
   const p = useProgress();
-  const batch = cz ? p.todayCj : p.today;
+  const real = dayNo();
+  const todayBatch = cz ? p.todayCj : p.today;
+  const aheadBatch = cz ? p.aheadCj : p.aheadMa;
+  // „Opakovat dopředu“: až je dnešek hotový, jde procvičovat, jako by byl další den. Streak se nezvyšuje.
+  const aheadOn = ahead && !preview && !!todayBatch && todayBatch.day === real && todayBatch.done;
+  const [nextFrom, setNextFrom] = useState<number | null>(null); // den, na který žák po dokončení šel ještě o den dál
+  const aheadCur = aheadBatch && aheadBatch.base === real && (nextFrom === null || aheadBatch.day === nextFrom) ? aheadBatch : undefined;
+  const batch = aheadOn ? aheadCur : todayBatch;
   const [mounted, setMounted] = useState(false);
   const [items, setItems] = useState<Item[] | null>(null);
   const [hist, setHist] = useState<Hist[]>([]);
@@ -83,7 +90,9 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView }: { 
   const [closed, setClosed] = useState(false); // dnešní dávka je hotová: nové příklady už nejdou
   const input = useRef<HTMLInputElement>(null);
   const loaded = useRef(false);
-  const today = dayNo();
+  const lastAhead = aheadBatch && aheadBatch.base === real ? aheadBatch.day : real;
+  const today = aheadOn ? (batch ? batch.day : nextFrom ?? lastAhead + 1) : real; // den, podle kterého se plánuje a počítají termíny
+  const aheadArg = aheadOn ? today : undefined;
 
   useEffect(() => setMounted(true), []); // pokrok se načte z prohlížeče až po připojení stránky
   useEffect(() => {
@@ -104,13 +113,13 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView }: { 
     const plan = dailyPlan8(ids, p.skills, p.steps, today, undefined, cz ? {} : PREREQ);
     const finish = (list: Item[]) => {
       markSeen(list.flatMap((x) => (x.h ? [x.h.key] : x.z ? [x.z.key] : [])));
-      saveToday({ day: today, items: list, hist: [], done: false }, subject);
+      saveToday({ day: today, items: list, hist: [], done: false, ...(aheadOn ? { base: real } : {}) }, subject, aheadOn);
       setItems(list);
     };
     if (!cz) { finish(plan.map((x) => makeItem(x, p.skills[x.id]?.lvl ?? 'L', seen))); return; }
     // čeština: dnešní úlohy vybere server (po kontrole balíčku); bez odpovědi serveru se dávka nesestaví
     const seenKeys = [...seen];
-    fetch('/api/denni-cj', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: plan.map((x) => ({ id: x.id, seen: seenKeys.filter((k) => k.startsWith(`${x.id}:`)) })) }) })
+    fetch('/api/denni-cj', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: plan.map((x) => ({ id: x.id, lvl: p.skills[x.id]?.lvl ?? 'L', seen: seenKeys.filter((k) => k.startsWith(`${x.id}:`)) })) }) })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((j: { items: (CzTask | null)[] }) => finish(plan.flatMap((x, k) => (j.items[k] ? [{ ...x, z: j.items[k] } as Item] : []))))
       .catch(() => { loaded.current = false; setItems([]); });
@@ -118,7 +127,7 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView }: { 
   useEffect(() => { if (!fb && view === null) input.current?.focus(); }, [i, fb, items, view]);
 
   // Bez balíčku je zdarma jedna dávka 8 příkladů. Když už byla dávka z dřívějšího dne, zbytek je v balíčku.
-  if (trial && lockedView && batch && batch.day !== dayNo()) return <>{lockedView}</>;
+  if (trial && lockedView && todayBatch && todayBatch.day !== real) return <>{lockedView}</>;
   if (!items) return <p className="muted">Načítám dnešní dávku…</p>;
   const n = items.length;
   const streak = streakLength(p.streak, today);
@@ -134,7 +143,7 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView }: { 
       <b className="sg" style={{ fontSize: 18 }}>Dnešní dávka</b>
       <div className="grid4">{items.map((x, k) => {
         const done = k < answered, cur = review === null && !finished && k === i;
-        const lv = x.h?.uroven;
+        const lv = x.h?.uroven ?? x.z?.lvl;
         const inner = <>{k + 1}<small style={{ fontSize: 10, fontWeight: 800, color: lv && !done && !cur ? LEVEL_COLOR[lv][1] : undefined, opacity: lv ? 1 : 0.6 }}>{lv ?? '–'}</small></>;
         const cls = `cell ${done ? (res[k] ? 'g' : 'r') : cur ? 'cur' : ''}${review === k ? ' cur' : ''}`;
         const sty = { flexDirection: 'column' as const, lineHeight: 1.1 };
@@ -156,11 +165,11 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView }: { 
         <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Jak algoritmus vybírá příklady</summary>
         <ul style={{ margin: '8px 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
           <li><b>Co ti nejde,</b> dostaneš častěji. Co už umíš, jen občas zopakuješ.</li>
-          <li><b>Návaznost:</b> nejdřív si ověří základy (třeba výrazy), teprve pak rovnice a až potom slovní úlohy.</li>
+          <li><b>Návaznost:</b> {cz ? 'u češtiny se lekce vybírají podle toho, co ti nejde.' : 'nejdřív si ověří základy (třeba výrazy), teprve pak rovnice a až potom slovní úlohy.'}</li>
           <li><b>Obtížnost stoupá.</b> Začínáš na lehkých příkladech a jdeš až na nejtěžší (3 úrovně):</li>
-          <li style={{ listStyle: 'none', marginLeft: -4 }}><b style={{ color: LEVEL_COLOR.L[1] }}>Lehká (L):</b> jeden krok, jednoduchá čísla.</li>
-          <li style={{ listStyle: 'none', marginLeft: -4 }}><b style={{ color: LEVEL_COLOR.S[1] }}>Střední (S):</b> 2 až 3 kroky, desetinná a záporná čísla.</li>
-          <li style={{ listStyle: 'none', marginLeft: -4 }}><b style={{ color: LEVEL_COLOR.T[1] }}>Těžká (T):</b> víc kroků a chyták jako u přijímaček.</li>
+          <li style={{ listStyle: 'none', marginLeft: -4 }}><b style={{ color: LEVEL_COLOR.L[1] }}>Lehká (L):</b> {cz ? 'jedno pravidlo, jasný případ.' : 'jeden krok, jednoduchá čísla.'}</li>
+          <li style={{ listStyle: 'none', marginLeft: -4 }}><b style={{ color: LEVEL_COLOR.S[1] }}>Střední (S):</b> {cz ? 'víc pravidel dohromady, méně zřejmý případ.' : '2 až 3 kroky, desetinná a záporná čísla.'}</li>
+          <li style={{ listStyle: 'none', marginLeft: -4 }}><b style={{ color: LEVEL_COLOR.T[1] }}>Těžká (T):</b> {cz ? 'chyták a výjimky jako u přijímaček.' : 'víc kroků a chyták jako u přijímaček.'}</li>
           <li><b>Výš:</b> 3 správné po sobě. Další skok nejdřív po 2 dnech.</li>
           <li><b>Níž:</b> 2 špatné po sobě. Dávka má vždy 8 příkladů.</li>
         </ul>
@@ -198,6 +207,9 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView }: { 
     );
   }
 
+  const goFurther = () => { // další den dopředu: čistý začátek s plánem na následující den
+    loaded.current = false; setNextFrom(today + 1); setItems(null); setHist([]); setI(0); setFb(null); setVal(''); setView(null); setClosed(false);
+  };
   if (finished) {
     const ok = res.filter(Boolean).length;
     return (
@@ -205,9 +217,9 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView }: { 
         <section className="card" style={{ padding: 28, marginTop: 16, display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center' }}>
           <Donut pct={n ? ok / n : 0} />
           <div style={{ flex: 1, minWidth: 260, display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <h1 style={{ margin: 0, fontSize: 32 }}>{preview ? 'Ukázka hotová!' : 'Dnes máš hotovo!'} {ok} z {n}</h1>
-            {!preview && <span className="pill" style={{ alignSelf: 'flex-start', background: 'var(--warnT)', color: 'var(--warn)', fontSize: 17, fontWeight: 800, padding: '8px 16px' }}>🔥 {streak} {days(streak)} v řadě</span>}
-            <p className="muted" style={{ margin: 0 }}>{preview ? 'V ukázce se nic neukládá. Skutečná dávka se řídí tím, co ti jde a co ne.' : 'Víc příkladů dnes nejde. Aplikace si zapamatovala, co ti šlo a co ne, a zítra dostaneš znovu hlavně to, co ti dnes nešlo. Příklady a správná řešení si můžeš projít níž.'}</p>
+            <h1 style={{ margin: 0, fontSize: 32 }}>{preview ? 'Ukázka hotová!' : aheadOn ? 'Dopředu hotovo!' : 'Dnes máš hotovo!'} {ok} z {n}</h1>
+            {!preview && !aheadOn && <span className="pill" style={{ alignSelf: 'flex-start', background: 'var(--warnT)', color: 'var(--warn)', fontSize: 17, fontWeight: 800, padding: '8px 16px' }}>🔥 {streak} {days(streak)} v řadě</span>}
+            <p className="muted" style={{ margin: 0 }}>{preview ? 'V ukázce se nic neukládá. Skutečná dávka se řídí tím, co ti jde a co ne.' : aheadOn ? 'Tuhle dávku jsi procvičil dopředu, jako by byl další den. Termíny opakování se posunuly, ale série dní se nezvýšila. Zítra přijde normální dávka.' : 'Víc příkladů dnes nejde. Aplikace si zapamatovala, co ti šlo a co ne, a zítra dostaneš znovu hlavně to, co ti dnes nešlo. Příklady a správná řešení si můžeš projít níž.'}</p>
             {trial && (
               <div className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 8, border: '2px solid var(--blue,#2563EB)' }}>
                 <b className="sg" style={{ fontSize: 19 }}>{n - ok > 0 ? `Algoritmus zaznamenal ${n - ok} ${n - ok === 1 ? 'chybu' : n - ok < 5 ? 'chyby' : 'chyb'}.` : 'Všechno správně, super začátek!'}</b>
@@ -215,7 +227,7 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView }: { 
                 <div className="navrow" style={{ justifyContent: 'flex-start' }}><Link className="btn pri big" href="/cenik">Odemknout celý balíček →</Link></div>
               </div>
             )}
-            <div className="navrow" style={{ justifyContent: 'flex-start' }}><Link className="btn pri" href="/procvicovani">Zpět na procvičování</Link><Link className="btn" href={cz ? "/cestina" : "/prehled"}>Do lekcí</Link></div>
+            <div className="navrow" style={{ justifyContent: 'flex-start' }}>{aheadOn && !trial && <button className="btn pri" onClick={goFurther}>Opakovat ještě o den dopředu →</button>}<Link className={aheadOn ? 'btn' : 'btn pri'} href="/procvicovani">Zpět na procvičování</Link><Link className="btn" href={cz ? "/cestina" : "/prehled"}>Do lekcí</Link></div>
           </div>
         </section>
         <section className="card" style={{ padding: 24, marginTop: 16, display: 'grid', gap: 12 }}>
@@ -251,7 +263,7 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView }: { 
     else if (h) ok = checkAnswer({ a: h.a, frac: h.frac }, v) && (!h.frac || v.includes('/')); // zlomek se zadává jako zlomek
     else ok = checkAnswer(t!, v) || (!!t!.frac && parseNum(v) != null && Math.abs((parseNum(v) as number) - t!.a) < 1e-9);
     let note: string | undefined;
-    if (h) { // co se stalo s úrovní: vždy to řekneme, ať je pravidlo vidět
+    if (h || it.z?.lvl) { // co se stalo s úrovní: vždy to řekneme, ať je pravidlo vidět
       const before = p.skills[id], was = (before?.lvl ?? 'L') as Level, after = updateLevel(before, ok, today);
       if (after.lvl !== was) note = LEVELS.indexOf(after.lvl) > LEVELS.indexOf(was) ? `⬆ Úroveň se zvyšuje: další příklady z této lekce budou ${LEVEL_NAME[after.lvl]}.` : `⬇ Úroveň se snižuje: další příklady z této lekce budou ${LEVEL_NAME[after.lvl]}.`;
       else if (!ok) note = was === 'L' ? 'Jsi na nejlehčí úrovni. Projdi si postup a zkus další příklad.' : `Úroveň ${LEVEL_NAME[was]}: ještě jedna chyba po sobě a příště dostaneš lehčí příklad.`;
@@ -260,10 +272,10 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView }: { 
     }
     const nh = [...hist, { val: v, ok }];
     if (!preview) {
-      recordSkill(id, ok, true, h?.uroven, subject);
+      recordSkill(id, ok, true, h?.uroven ?? it.z?.lvl, subject, aheadArg);
       const last = nh.length >= n;
-      if (last) finishDaily(); // poslední odpověď: den je splněný, i kdyby žák stránku hned zavřel
-      saveToday({ day: today, items, hist: nh, done: last }, subject);
+      if (last && !aheadOn) finishDaily(); // poslední odpověď: den je splněný, i kdyby žák stránku hned zavřel
+      saveToday({ day: today, items, hist: nh, done: last, ...(aheadOn ? { base: real } : {}) }, subject, aheadOn);
     }
     setHist(nh); setFb({ ok, val: v, note });
   };
