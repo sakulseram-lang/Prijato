@@ -1,8 +1,9 @@
-import { StaticPage } from '@/components/StaticPage';
-import d from '@/content/generated/domu.json';
+import { Landing } from '@/components/Landing';
 
-export const metadata = { title: 'Přijato – příprava na přijímačky' };
+export const metadata = {
+  title: 'Přijato – příprava na přijímačky z matiky a češtiny',
+  description: 'Online příprava na přijímačky na střední. Vstupní test zdarma ukáže, kde dítě ztrácí body, a denní procvičování vrací hlavně to, co mu nejde.',
+};
 export default function Home() {
-  const krj = d.krj as Record<string, string>;
-  return <StaticPage html={d.pre + krj['ČR'] + d.post} krj={krj} />;
+  return <Landing />;
 }
