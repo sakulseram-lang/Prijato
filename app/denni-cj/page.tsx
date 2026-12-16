@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 export default async function Page({ searchParams }: { searchParams?: Promise<{ dopredu?: string }> }) {
   const ahead = (await searchParams)?.dopredu === '1';
   const access = await canNeed('cz');
-  if (access.needsLogin) return <EmailGate title="Zadej e-mail a vyzkoušej 8 příkladů z češtiny zdarma" lead="Algoritmus ti vybere 8 příkladů z češtiny a ukáže, co ti nejde. Bez hesla a bez karty." next="/denni-cj" />;
+  if (access.needsLogin) return <EmailGate title="Zadej e-mail a vyzkoušej 8 příkladů z češtiny zdarma" lead="Vyzkoušej 8 příkladů z různých oblastí češtiny k přijímačkám. U každého uvidíš vysvětlení. Bez hesla a bez karty." next="/denni-cj" />;
   const locked = (
     <LockedArea eyebrow="Denní procvičování z češtiny" title="Každý den 8 příkladů z češtiny"
       lead="Pravopis, větné členy, slovní druhy a další. Algoritmus hlídá, co ti dělá potíže, a vrací ti to, dokud to nebudeš umět."

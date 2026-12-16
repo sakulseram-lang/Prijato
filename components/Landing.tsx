@@ -131,7 +131,7 @@ const STOPS = [
     free: 'Oba vstupní testy jsou zdarma, stačí e-mail.', href: START, cta: START_TXT },
   { id: 'denni', tab: 'Procvičování', img: '/img/app/denni.jpg', alt: 'Denní procvičování na telefonu: příklad z algebraických výrazů a dnešní dávka osmi příkladů s úrovní obtížnosti.',
     h: 'Každý den 8 příkladů z matiky a 8 z češtiny', p: 'Co dítěti nejde, se vrací častěji. Obtížnost roste od lehkých příkladů po těžké, jaké bývají u přijímaček. Celé to zabere kolem 15 minut denně.',
-    free: 'Prvních 8 příkladů vyzkoušíte zdarma.', href: '/denni/ukazka/1.4', cta: 'Vyzkoušet ukázku' },
+    free: 'Zdarma vyzkoušíte 8 příkladů z matiky a 8 z češtiny.', href: '/procvicovani', cta: 'Vybrat předmět a vyzkoušet' },
   { id: 'pokrok', tab: 'Statistiky', img: '/img/app/pokrok.jpg', alt: 'Můj pokrok na telefonu: počet testů, poslední a nejlepší výsledek, zlepšení o 14,7 bodu a graf bodového vývoje.',
     h: 'Statistiky, ze kterých poznáte, jestli to stačí', p: 'Body z každého testu, témata, ve kterých se zlepšuje, úlohy, kde ztrácí čas, a kolik bodů chybí na vybranou školu. Totéž vidíte ve svém účtu rodiče.',
     free: 'Ukázku si prohlédnete i bez účtu.', href: '/pokrok', cta: 'Prohlédnout ukázku statistik' },
@@ -279,7 +279,7 @@ function Rodic() {
 
 /* ---------- 6. Časté otázky ---------- */
 const FAQ: [string, string][] = [
-  ['Co přesně je zdarma?', 'Vstupní test z matiky i z češtiny s celým rozborem, první lekce z každého modulu i s mini-testem, prvních 8 příkladů denního procvičování a ukázka statistik. Stačí e-mail, platební kartu nechceme.'],
+  ['Co přesně je zdarma?', 'Vstupní test z matiky i z češtiny s celým rozborem, první lekce z každého modulu i s mini-testem, 8 příkladů denního procvičování z každého předmětu a ukázka statistik. Stačí e-mail, platební kartu nechceme.'],
   ['Kolik času příprava denně zabere?', 'Kolem 15 minut. Jedna lekce trvá zhruba 10 minut, k tomu denní procvičování. Test nanečisto si dítě napíše, kdy se to hodí.'],
   ['Co když dítě něčemu nerozumí?', 'U každé chyby uvidí vysvětlení krok za krokem. Když to nestačí, projde si lekci znovu nebo si zopakuje kartičky k ní.'],
   ['Na jakou školu má moje dítě?', 'Dítě si zadá až 3 školy, kam se hlásí. Ke všem školám v Česku máme body z přijímaček 2026. Po každém testu nanečisto uvidíte, na kterou by teď dosáhlo a kolik bodů mu do které chybí.'],

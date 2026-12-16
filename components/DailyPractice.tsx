@@ -12,7 +12,9 @@ import type { CzTask } from '@/lib/engine/cz-pick';
 import type { Subject } from '@/lib/client/progress';
 import { PREREQ } from '@/lib/engine/daily';
 import { finishDaily, markSeen, recordSkill, saveToday, useProgress } from '@/lib/client/progress';
-import { hasDaily, vyber } from '@/lib/daily/registry';
+import { ZADANI, hasDaily, vyber } from '@/lib/daily/registry';
+import { generate } from '@/lib/daily/core';
+import { SHOWCASE_CZ, SHOWCASE_MA, pickShowcase } from '@/lib/daily/showcase';
 import { LEVELS, LEVEL_COLOR, LEVEL_NAME, type Hotove, type Level } from '@/lib/daily/types';
 import { updateLevel } from '@/lib/engine/level';
 
@@ -76,7 +78,7 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView, ahea
   const todayBatch = cz ? p.todayCj : p.today;
   const aheadBatch = cz ? p.aheadCj : p.aheadMa;
   // „Opakovat dopředu“: až je dnešek hotový, jde procvičovat, jako by byl další den. Streak se nezvyšuje.
-  const aheadOn = ahead && !preview && !!todayBatch && todayBatch.day === real && todayBatch.done;
+  const aheadOn = ahead && !preview && !trial && !!todayBatch && todayBatch.day === real && todayBatch.done;
   const [nextFrom, setNextFrom] = useState<number | null>(null); // den, na který žák po dokončení šel ještě o den dál
   const aheadCur = aheadBatch && aheadBatch.base === real && (nextFrom === null || aheadBatch.day === nextFrom) ? aheadBatch : undefined;
   const batch = aheadOn ? aheadCur : todayBatch;
@@ -94,9 +96,12 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView, ahea
   const today = aheadOn ? (batch ? batch.day : nextFrom ?? lastAhead + 1) : real; // den, podle kterého se plánuje a počítají termíny
   const aheadArg = aheadOn ? today : undefined;
 
+  // Bez balíčku je zdarma jedna dávka 8 příkladů. Když už byla dávka z dřívějšího dne, zbytek je v balíčku.
+  const locked = !!(trial && lockedView && todayBatch && todayBatch.day !== real);
   useEffect(() => setMounted(true), []); // pokrok se načte z prohlížeče až po připojení stránky
   useEffect(() => {
     if (!mounted || loaded.current) return;
+    if (locked) return; // bez balíčku je zdarma jen jedna dávka: další den se nová nesestaví (jinak by přepsala zámek)
     loaded.current = true;
     const seen = new Set(Object.keys(p.seen ?? {}));
     if (preview) { // ukázka: celá lekce na všech třech úrovních, nic se neukládá
@@ -110,24 +115,33 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView, ahea
       setClosed(batch.done || batch.hist.length >= it.length);
       return;
     }
-    const plan = dailyPlan8(ids, p.skills, p.steps, today, undefined, cz ? {} : PREREQ);
     const finish = (list: Item[]) => {
       markSeen(list.flatMap((x) => (x.h ? [x.h.key] : x.z ? [x.z.key] : [])));
       saveToday({ day: today, items: list, hist: [], done: false, ...(aheadOn ? { base: real } : {}) }, subject, aheadOn);
       setItems(list);
     };
-    if (!cz) { finish(plan.map((x) => makeItem(x, p.skills[x.id]?.lvl ?? 'L', seen))); return; }
+    // Bez balíčku: jedna ukázková dávka, 8 příkladů náhodně z ukázkové sady (chytáky a různé typy úloh).
+    if (trial && !cz) {
+      finish(pickShowcase(SHOWCASE_MA).flatMap((zid) => {
+        const z = ZADANI.find((x) => x.id === zid), h = z && generate(z, Math.floor(rnd() * 2 ** 31));
+        return z && h ? [{ id: z.lekce, why: 'nové', h } as Item] : [];
+      }));
+      return;
+    }
+    const plan: { x: PlanItem; lvl: Level }[] = trial
+      ? pickShowcase(SHOWCASE_CZ).map(([l, u]) => ({ x: { id: `c${l}`, why: 'nové' as const }, lvl: u }))
+      : dailyPlan8(ids, p.skills, p.steps, today, undefined, cz ? {} : PREREQ).map((x) => ({ x, lvl: (p.skills[x.id]?.lvl ?? 'L') as Level }));
+    if (!cz) { finish(plan.map(({ x, lvl }) => makeItem(x, lvl, seen))); return; }
     // čeština: dnešní úlohy vybere server (po kontrole balíčku); bez odpovědi serveru se dávka nesestaví
     const seenKeys = [...seen];
-    fetch('/api/denni-cj', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: plan.map((x) => ({ id: x.id, lvl: p.skills[x.id]?.lvl ?? 'L', seen: seenKeys.filter((k) => k.startsWith(`${x.id}:`)) })) }) })
+    fetch('/api/denni-cj', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: plan.map(({ x, lvl }) => ({ id: x.id, lvl, seen: seenKeys.filter((k) => k.startsWith(`${x.id}:`)) })) }) })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((j: { items: (CzTask | null)[] }) => finish(plan.flatMap((x, k) => (j.items[k] ? [{ ...x, z: j.items[k] } as Item] : []))))
+      .then((j: { items: (CzTask | null)[] }) => finish(plan.flatMap(({ x }, k) => (j.items[k] ? [{ ...x, z: j.items[k] } as Item] : []))))
       .catch(() => { loaded.current = false; setItems([]); });
   }, [mounted, p, preview, today]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (!fb && view === null) input.current?.focus(); }, [i, fb, items, view]);
 
-  // Bez balíčku je zdarma jedna dávka 8 příkladů. Když už byla dávka z dřívějšího dne, zbytek je v balíčku.
-  if (trial && lockedView && todayBatch && todayBatch.day !== real) return <>{lockedView}</>;
+  if (locked) return <>{lockedView}</>;
   if (!items) return <p className="muted">Načítám dnešní dávku…</p>;
   const n = items.length;
   const streak = streakLength(p.streak, today);
@@ -219,7 +233,7 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView, ahea
           <div style={{ flex: 1, minWidth: 260, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h1 style={{ margin: 0, fontSize: 32 }}>{preview ? 'Ukázka hotová!' : aheadOn ? 'Dopředu hotovo!' : 'Dnes máš hotovo!'} {ok} z {n}</h1>
             {!preview && !aheadOn && <span className="pill" style={{ alignSelf: 'flex-start', background: 'var(--warnT)', color: 'var(--warn)', fontSize: 17, fontWeight: 800, padding: '8px 16px' }}>🔥 {streak} {days(streak)} v řadě</span>}
-            <p className="muted" style={{ margin: 0 }}>{preview ? 'V ukázce se nic neukládá. Skutečná dávka se řídí tím, co ti jde a co ne.' : aheadOn ? 'Tuhle dávku jsi procvičil dopředu, jako by byl další den. Termíny opakování se posunuly, ale série dní se nezvýšila. Zítra přijde normální dávka.' : 'Víc příkladů dnes nejde. Aplikace si zapamatovala, co ti šlo a co ne, a zítra dostaneš znovu hlavně to, co ti dnes nešlo. Příklady a správná řešení si můžeš projít níž.'}</p>
+            <p className="muted" style={{ margin: 0 }}>{preview ? 'V ukázce se nic neukládá. Skutečná dávka se řídí tím, co ti jde a co ne.' : aheadOn ? 'Tuhle dávku jsi procvičil dopředu, jako by byl další den. Termíny opakování se posunuly, ale série dní se nezvýšila. Zítra přijde normální dávka.' : trial ? 'To byla ukázková dávka zdarma: příklady z různých témat přijímaček, i s chytáky. Příklady a správná řešení si můžeš projít níž.' : 'Víc příkladů dnes nejde. Aplikace si zapamatovala, co ti šlo a co ne, a zítra dostaneš znovu hlavně to, co ti dnes nešlo. Příklady a správná řešení si můžeš projít níž.'}</p>
             {trial && (
               <div className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 8, border: '2px solid var(--blue,#2563EB)' }}>
                 <b className="sg" style={{ fontSize: 19 }}>{n - ok > 0 ? `Algoritmus zaznamenal ${n - ok} ${n - ok === 1 ? 'chybu' : n - ok < 5 ? 'chyby' : 'chyb'}.` : 'Všechno správně, super začátek!'}</b>
