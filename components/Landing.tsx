@@ -99,8 +99,8 @@ const STOPS = [
     h: 'Ke každé chybě vysvětlení krok za krokem', p: 'Na konci lekce je mini-test. Když dítě odpoví špatně, hned vidí, kde se spletlo a jak to spočítat správně. Čísla se pokaždé vygenerují nová, takže se výsledky nedají naučit nazpaměť.',
     free: 'Mini-testy k lekcím zdarma jsou zdarma taky.', href: '/mini/1.1', cta: 'Zkusit mini-test' },
   { id: 'test', tab: 'Vstupní test', img: '/img/app/test.jpg', alt: 'Test nanečisto z matiky na telefonu: běžící časomíra, první úloha a přehled všech úloh testu.',
-    h: 'Vstupní test jako u přijímaček', p: '16 úloh z matiky, 70 minut, bez kalkulačky a se stejným bodováním jako u Cermatu. Časomíra běží jako u ostrého testu. Hned po odevzdání uvidíte body a rozbor každé úlohy.',
-    free: 'Vstupní test je zdarma, stačí e-mail.', href: START, cta: START_TXT },
+    h: 'Vstupní test jako u přijímaček', p: 'Z matiky 16 úloh na 70 minut, z češtiny 30 úloh na 60 minut. Stejné bodování jako u Cermatu a časomíra jako u ostrého testu. Hned po odevzdání uvidíte body a rozbor každé úlohy.',
+    free: 'Oba vstupní testy jsou zdarma, stačí e-mail.', href: START, cta: START_TXT },
   { id: 'denni', tab: 'Procvičování', img: '/img/app/denni.jpg', alt: 'Denní procvičování na telefonu: příklad z algebraických výrazů a dnešní dávka osmi příkladů s úrovní obtížnosti.',
     h: 'Každý den 8 příkladů z matiky a 8 z češtiny', p: 'Co dítěti nejde, se vrací častěji. Obtížnost roste od lehkých příkladů po těžké, jaké bývají u přijímaček. Celé to zabere kolem 15 minut denně.',
     free: 'Prvních 8 příkladů vyzkoušíte zdarma.', href: '/denni/ukazka/1.4', cta: 'Vyzkoušet ukázku' },
@@ -228,7 +228,7 @@ function Rodic() {
 
 /* ---------- 6. Časté otázky ---------- */
 const FAQ: [string, string][] = [
-  ['Co přesně je zdarma?', 'Vstupní test z matiky s celým rozborem, první lekce z každého modulu i s mini-testem, prvních 8 příkladů denního procvičování a ukázka statistik. Stačí e-mail, platební kartu nechceme.'],
+  ['Co přesně je zdarma?', 'Vstupní test z matiky i z češtiny s celým rozborem, první lekce z každého modulu i s mini-testem, prvních 8 příkladů denního procvičování a ukázka statistik. Stačí e-mail, platební kartu nechceme.'],
   ['Kolik času příprava denně zabere?', 'Kolem 15 minut. Jedna lekce trvá zhruba 10 minut, k tomu denní procvičování. Test nanečisto si dítě napíše, kdy se to hodí.'],
   ['Co když dítě něčemu nerozumí?', 'U každé chyby uvidí vysvětlení krok za krokem. Když to nestačí, projde si lekci znovu nebo si zopakuje kartičky k ní.'],
   ['Na jakou školu má moje dítě?', 'Dítě si zadá až 3 školy, kam se hlásí. Ke všem školám v Česku máme body z přijímaček 2026. Po každém testu nanečisto uvidíte, na kterou by teď dosáhlo a kolik bodů mu do které chybí.'],
@@ -265,7 +265,7 @@ export function Landing() {
       <section className="lp-hero">
         <div className="lp-hero-tx">
           <h1>Cermat vaše dítě nezaskočí.</h1>
-          <p className="lp-lead">Online příprava na přijímačky z&nbsp;matiky a&nbsp;češtiny. Vstupní test ukáže, kde vaše dítě ztrácí body, a&nbsp;denní procvičování pak vrací hlavně to, co mu nejde.</p>
+          <p className="lp-lead">Online příprava na přijímačky na střední. Vstupní test z&nbsp;matiky a&nbsp;češtiny ukáže, kde vaše dítě ztrácí body, a&nbsp;denní procvičování pak vrací hlavně to, co mu nejde.</p>
           <div className="lp-cta-box" ref={hero}>
             <Link className="lp-btn" href={START}>{START_TXT}</Link>
             <span className="lp-sell">Stačí e-mail, platební kartu nechceme. {left}</span>
@@ -358,7 +358,7 @@ export function Landing() {
 
       <section className="lp-end" ref={end}>
         <div className="lp-in">
-          <div><h2>{days ? <>Do přijímaček zbývá {days}&nbsp;{dniText(days)}.</> : 'Začněte vstupním testem.'}</h2><p>Vstupní test zabere 70 minut a&nbsp;nic nestojí.</p></div>
+          <div><h2>{days ? <>Do přijímaček zbývá {days}&nbsp;{dniText(days)}.</> : 'Začněte vstupním testem.'}</h2><p>Vstupní test z&nbsp;matiky zabere 70 minut, z&nbsp;češtiny 60. A&nbsp;nic nestojí.</p></div>
           <Link className="lp-btn lp-btn-w" href={START}>{START_TXT}</Link>
         </div>
       </section>
