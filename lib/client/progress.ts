@@ -28,6 +28,7 @@ export type Progress = {
   streak: Streak | undefined;
   results: Record<string, TestResult[]>; // podle klíče testu, nejnovější první
   goal: Goal;
+  byLevelCj?: Record<Level, { n: number; ok: number }>; // totéž pro češtinu
   byLevel: Record<Level, { n: number; ok: number }>; // generovaná zadání podle úrovně: kolik jich bylo a kolik správně
   seen: Record<string, number>; // otisk zadání → číslo dne, kdy se ukázalo (30 dní se neopakuje)
   log: Record<string, { n: number; ok: number }>; // denní procvičování po dnech (číslo dne): kolik příkladů a kolik správně
@@ -74,9 +75,10 @@ export function recordSkill(lessonId: string, ok: boolean, daily = false, level?
   const day = log[today] ?? { n: 0, ok: 0 };
   let sk = updateSkill(p.skills[lessonId] ?? newSkill(today), ok, today);
   if (level) sk = { ...sk, ...updateLevel(sk, ok, today) }; // úroveň L/S/T se mění jen u generovaných zadání
-  const bl = { ...EMPTY.byLevel, ...(p.byLevel ?? {}) };
+  const blKey = subject === 'cj' ? 'byLevelCj' : 'byLevel';
+  const bl = { ...EMPTY.byLevel, ...(p[blKey] ?? {}) };
   if (level && daily) bl[level] = { n: bl[level].n + 1, ok: bl[level].ok + (ok ? 1 : 0) };
-  write({ ...p, byLevel: bl, [logKey]: daily && ahead === undefined ? { ...log, [today]: { n: day.n + 1, ok: day.ok + (ok ? 1 : 0) } } : log, skills: { ...p.skills, [lessonId]: sk } });
+  write({ ...p, [blKey]: bl, [logKey]: daily && ahead === undefined ? { ...log, [today]: { n: day.n + 1, ok: day.ok + (ok ? 1 : 0) } } : log, skills: { ...p.skills, [lessonId]: sk } });
 }
 /** Zapamatuje si, která zadání se dnes ukázala, ať se do 30 dní neopakují. Starší záznamy maže. */
 export function markSeen(keys: string[]) {

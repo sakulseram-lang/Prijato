@@ -53,7 +53,7 @@ function describe(it: Item) {
   const h = it.h, t = it.t, z = it.z;
   if (z) { // čeština: výběr z možností, vysvětlení je u úlohy
     const letter = (k: number) => String.fromCharCode(65 + k);
-    return { h, t, q: z.q, img: undefined as string | undefined, unit: undefined as string | undefined, kind: 'mc' as const, isFrac: false, isExpr: false, opts: z.o, correct: `${letter(z.c)}) ${z.o[z.c]}`, solution: `<p style="margin:6px 0 0">${z.why}</p>`, shown: (val: string) => `${letter(Number(val))}) ${z.o[Number(val)] ?? ''}`, lvl: undefined as Level | undefined };
+    return { h, t, q: z.q, img: undefined as string | undefined, unit: undefined as string | undefined, kind: 'mc' as const, isFrac: false, isExpr: false, opts: z.o, correct: `${letter(z.c)}) ${z.o[z.c]}`, solution: `<p style="margin:6px 0 0">${z.why}</p>`, shown: (val: string) => `${letter(Number(val))}) ${z.o[Number(val)] ?? ''}`, lvl: z.lvl as Level | undefined };
   }
   const q = h ? h.q : t!.q, img = h ? h.img : t!.img, unit = h ? h.u : t!.u;
   const kind = h?.typ ?? 'num', isFrac = h ? h.frac : !!t!.frac, isExpr = h ? kind === 'expr' : !!t?.ex;
@@ -119,7 +119,7 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView, ahea
     if (!cz) { finish(plan.map((x) => makeItem(x, p.skills[x.id]?.lvl ?? 'L', seen))); return; }
     // čeština: dnešní úlohy vybere server (po kontrole balíčku); bez odpovědi serveru se dávka nesestaví
     const seenKeys = [...seen];
-    fetch('/api/denni-cj', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: plan.map((x) => ({ id: x.id, seen: seenKeys.filter((k) => k.startsWith(`${x.id}:`)) })) }) })
+    fetch('/api/denni-cj', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: plan.map((x) => ({ id: x.id, lvl: p.skills[x.id]?.lvl ?? 'L', seen: seenKeys.filter((k) => k.startsWith(`${x.id}:`)) })) }) })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((j: { items: (CzTask | null)[] }) => finish(plan.flatMap((x, k) => (j.items[k] ? [{ ...x, z: j.items[k] } as Item] : []))))
       .catch(() => { loaded.current = false; setItems([]); });
@@ -143,7 +143,7 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView, ahea
       <b className="sg" style={{ fontSize: 18 }}>Dnešní dávka</b>
       <div className="grid4">{items.map((x, k) => {
         const done = k < answered, cur = review === null && !finished && k === i;
-        const lv = x.h?.uroven;
+        const lv = x.h?.uroven ?? x.z?.lvl;
         const inner = <>{k + 1}<small style={{ fontSize: 10, fontWeight: 800, color: lv && !done && !cur ? LEVEL_COLOR[lv][1] : undefined, opacity: lv ? 1 : 0.6 }}>{lv ?? '–'}</small></>;
         const cls = `cell ${done ? (res[k] ? 'g' : 'r') : cur ? 'cur' : ''}${review === k ? ' cur' : ''}`;
         const sty = { flexDirection: 'column' as const, lineHeight: 1.1 };
@@ -165,11 +165,11 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView, ahea
         <summary style={{ cursor: 'pointer', fontWeight: 700 }}>Jak algoritmus vybírá příklady</summary>
         <ul style={{ margin: '8px 0 0', paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 6 }}>
           <li><b>Co ti nejde,</b> dostaneš častěji. Co už umíš, jen občas zopakuješ.</li>
-          <li><b>Návaznost:</b> nejdřív si ověří základy (třeba výrazy), teprve pak rovnice a až potom slovní úlohy.</li>
+          <li><b>Návaznost:</b> {cz ? 'u češtiny se lekce vybírají podle toho, co ti nejde.' : 'nejdřív si ověří základy (třeba výrazy), teprve pak rovnice a až potom slovní úlohy.'}</li>
           <li><b>Obtížnost stoupá.</b> Začínáš na lehkých příkladech a jdeš až na nejtěžší (3 úrovně):</li>
-          <li style={{ listStyle: 'none', marginLeft: -4 }}><b style={{ color: LEVEL_COLOR.L[1] }}>Lehká (L):</b> jeden krok, jednoduchá čísla.</li>
-          <li style={{ listStyle: 'none', marginLeft: -4 }}><b style={{ color: LEVEL_COLOR.S[1] }}>Střední (S):</b> 2 až 3 kroky, desetinná a záporná čísla.</li>
-          <li style={{ listStyle: 'none', marginLeft: -4 }}><b style={{ color: LEVEL_COLOR.T[1] }}>Těžká (T):</b> víc kroků a chyták jako u přijímaček.</li>
+          <li style={{ listStyle: 'none', marginLeft: -4 }}><b style={{ color: LEVEL_COLOR.L[1] }}>Lehká (L):</b> {cz ? 'jedno pravidlo, jasný případ.' : 'jeden krok, jednoduchá čísla.'}</li>
+          <li style={{ listStyle: 'none', marginLeft: -4 }}><b style={{ color: LEVEL_COLOR.S[1] }}>Střední (S):</b> {cz ? 'víc pravidel dohromady, méně zřejmý případ.' : '2 až 3 kroky, desetinná a záporná čísla.'}</li>
+          <li style={{ listStyle: 'none', marginLeft: -4 }}><b style={{ color: LEVEL_COLOR.T[1] }}>Těžká (T):</b> {cz ? 'chyták a výjimky jako u přijímaček.' : 'víc kroků a chyták jako u přijímaček.'}</li>
           <li><b>Výš:</b> 3 správné po sobě. Další skok nejdřív po 2 dnech.</li>
           <li><b>Níž:</b> 2 špatné po sobě. Dávka má vždy 8 příkladů.</li>
         </ul>
@@ -263,7 +263,7 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView, ahea
     else if (h) ok = checkAnswer({ a: h.a, frac: h.frac }, v) && (!h.frac || v.includes('/')); // zlomek se zadává jako zlomek
     else ok = checkAnswer(t!, v) || (!!t!.frac && parseNum(v) != null && Math.abs((parseNum(v) as number) - t!.a) < 1e-9);
     let note: string | undefined;
-    if (h) { // co se stalo s úrovní: vždy to řekneme, ať je pravidlo vidět
+    if (h || it.z?.lvl) { // co se stalo s úrovní: vždy to řekneme, ať je pravidlo vidět
       const before = p.skills[id], was = (before?.lvl ?? 'L') as Level, after = updateLevel(before, ok, today);
       if (after.lvl !== was) note = LEVELS.indexOf(after.lvl) > LEVELS.indexOf(was) ? `⬆ Úroveň se zvyšuje: další příklady z této lekce budou ${LEVEL_NAME[after.lvl]}.` : `⬇ Úroveň se snižuje: další příklady z této lekce budou ${LEVEL_NAME[after.lvl]}.`;
       else if (!ok) note = was === 'L' ? 'Jsi na nejlehčí úrovni. Projdi si postup a zkus další příklad.' : `Úroveň ${LEVEL_NAME[was]}: ještě jedna chyba po sobě a příště dostaneš lehčí příklad.`;
@@ -272,7 +272,7 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView, ahea
     }
     const nh = [...hist, { val: v, ok }];
     if (!preview) {
-      recordSkill(id, ok, true, h?.uroven, subject, aheadArg);
+      recordSkill(id, ok, true, h?.uroven ?? it.z?.lvl, subject, aheadArg);
       const last = nh.length >= n;
       if (last && !aheadOn) finishDaily(); // poslední odpověď: den je splněný, i kdyby žák stránku hned zavřel
       saveToday({ day: today, items, hist: nh, done: last, ...(aheadOn ? { base: real } : {}) }, subject, aheadOn);

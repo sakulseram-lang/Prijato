@@ -1,4 +1,4 @@
-export type CzQ = { q: string; o: string[]; c: number; why: string };
+export type CzQ = { q: string; o: string[]; c: number; why: string; lvl?: 'L' | 'S' | 'T' }; // lvl: úroveň (lehká, střední, těžká); bez ní se úloha bere jako univerzální
 export type CzStep = { title: string; heading: string; html: string; examples: { typ: string; q: string; z: string; s: [string, string][]; r: string }[] };
 export type CzCard = [string, string, string]; // otázka, odpověď, vysvětlení (HTML z našeho obsahu)
 export type CzLesson = { id: string; name: string; steps: CzStep[]; bank: CzQ[]; cards: CzCard[] };
