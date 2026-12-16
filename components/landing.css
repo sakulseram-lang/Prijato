@@ -46,6 +46,7 @@ html[data-komplet] .lp .lp-sell{display:none!important}
 .lp-lead{font-size:clamp(19px,1.7vw,22px);line-height:1.5;color:var(--mute);max-width:25em}
 .lp-cta-box{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
 .lp-cta-box>span{font-size:16px;color:var(--mute)}
+.lp-hero-price b{color:var(--ink)}
 .lp-hero-vis{display:flex;align-items:center;justify-content:center;background:var(--vio);padding:clamp(40px,5vw,64px) clamp(18px,4vw,52px) clamp(48px,6vw,72px);overflow:hidden}
 @media (max-width:699px){.lp-cta-box .lp-btn{align-self:stretch}}
 @media (min-width:960px){
@@ -65,20 +66,19 @@ html[data-komplet] .lp .lp-sell{display:none!important}
 .lp-item-a{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 20px}
 .lp-bad{position:relative;display:inline-block;margin:0 6px;font-size:32px;line-height:1.1;color:#2447B8}
 .lp-strike{position:absolute;left:-.3em;top:-4%;width:calc(100% + .6em);height:108%;overflow:visible}
-.lp-strike path{fill:none;stroke:var(--red);stroke-width:3.4;stroke-linecap:round;vector-effect:non-scaling-stroke;stroke-dasharray:1;stroke-dashoffset:0}
+.lp-strike path{fill:none;stroke:var(--red);stroke-width:3.4;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .lp-fix{font-size:34px;line-height:1.1;color:var(--red)}
 .lp-why{font-size:24px;line-height:1.15;color:var(--red)}
 /* Jediný „předvedený“ pohyb: učitel opraví test. Výchozí stav je hotová oprava, animace začíná od prázdna
    a běží rovnou z CSS (bez čekání na JS, takže hotový papír neproblikne). */
 @media (prefers-reduced-motion:no-preference){
   .lp-paper{animation:lp-drop .7s cubic-bezier(.2,.8,.2,1) backwards}
-  .lp-strike path{animation:lp-draw .35s ease-out backwards;animation-delay:calc(.9s + var(--i) * .6s)}
+  .lp-paper .lp-strike{animation:lp-write .35s ease-out backwards;animation-delay:calc(.9s + var(--i) * .6s)}
   .lp-fix{animation:lp-write .4s steps(6) backwards;animation-delay:calc(1.2s + var(--i) * .6s)}
   .lp-why{animation:lp-write .5s steps(12) backwards;animation-delay:calc(1.35s + var(--i) * .6s)}
   .lp-stamp{animation:lp-stamp .35s cubic-bezier(.3,1.6,.5,1) backwards;animation-delay:3s}
 }
 @keyframes lp-drop{from{opacity:0;transform:translateY(36px) rotate(-5deg)}}
-@keyframes lp-draw{from{stroke-dashoffset:1}}
 @keyframes lp-write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 @keyframes lp-stamp{from{opacity:0;transform:scale(1.8) rotate(-12deg)}}
 
@@ -180,6 +180,23 @@ html[data-komplet] .lp .lp-sell{display:none!important}
 .lp-yt{display:flex;flex-direction:column;gap:14px;padding-top:26px;border-top:4px solid var(--ink)}
 .lp-yt p{color:var(--mute)}.lp-yt p b{color:var(--ink)}
 
+/* Cena: kurz přeškrtnutý propiskou, vedle naše cena rukou */
+.lp-deal{width:100%;max-width:560px;margin:6px 0 10px;padding:22px clamp(18px,3vw,28px) 18px;background:#fff;border:2px solid var(--ink);box-shadow:12px 14px 0 var(--lav)}
+.lp-deal-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.lp-deal-row>span:first-child{color:var(--mute);font-size:17px}
+.lp-deal-us{padding-top:12px}
+.lp-deal-us>span:first-child{color:var(--ink);font-weight:700}
+.lp-deal-old{flex:none;position:relative;font-size:clamp(26px,3.4vw,34px);font-weight:800;letter-spacing:-.02em;color:var(--mute);white-space:nowrap}
+.lp-deal-new{flex:none;font-size:clamp(52px,7vw,72px);line-height:.9;color:var(--red);white-space:nowrap}
+.lp-deal ul{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:17px}
+.lp-deal li{display:flex;align-items:flex-start;gap:10px}
+.lp-deal li svg{flex:none;margin-top:4px}
+/* Bez JS a s omezeným pohybem je vidět rovnou hotová oprava. */
+.lp-deal.lp-anim .lp-strike{transition:clip-path .4s ease-out .2s}
+.lp-deal.lp-anim:not(.is-in) .lp-strike{clip-path:inset(0 100% 0 0);transition:none}
+.lp-deal.lp-anim .lp-deal-new{transition:clip-path .45s steps(8) .65s}
+.lp-deal.lp-anim:not(.is-in) .lp-deal-new{clip-path:inset(0 100% 0 0);transition:none}
+
 /* Otázky */
 .lp-faq{border-bottom:1px solid #CFCBE0}
 .lp-faq details{border-top:1px solid #CFCBE0}
@@ -201,3 +218,27 @@ html[data-komplet] .lp .lp-sell{display:none!important}
   .lp-dock.on{transform:none;visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
   .lp-dock .lp-btn{width:100%;min-height:52px}
 }
+
+/* Výběr předmětu před vstupním testem */
+.lp-pick{width:min(520px,calc(100% - 32px));max-width:none;margin:auto;padding:0;border:2px solid var(--ink);border-radius:16px;background:#fff;color:var(--ink);box-shadow:14px 16px 0 var(--vio2)}
+.lp-pick::backdrop{background:rgba(27,20,64,.55)}
+.lp-pick-in{display:flex;flex-direction:column;gap:14px;padding:24px clamp(20px,4vw,28px) 26px}
+.lp-pick-head{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.lp-pick h2{font-size:clamp(26px,3vw,32px)}
+.lp-pick p{color:var(--mute);font-size:17px}
+.lp-pick-x{min-height:44px;padding:0 4px;border:0;background:none;color:#5536E0;font:inherit;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.lp-pick-opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.lp-pick-opts a{display:flex;flex-direction:column;gap:4px;min-height:96px;justify-content:center;padding:16px 18px;border:2px solid var(--ink);border-radius:12px;color:var(--ink);text-decoration:none;transition:background .15s,color .15s}
+.lp-pick-opts a:hover{background:var(--vio);border-color:var(--vio);color:#fff}
+.lp-pick-opts b{font-size:22px;letter-spacing:-.01em}
+.lp-pick-opts span{font-size:16px;opacity:.8}
+.lp-pick[open]{animation:lp-pop .22s cubic-bezier(.2,.8,.2,1)}
+@keyframes lp-pop{from{opacity:0;transform:translateY(16px)}}
+@media (max-width:699px){
+  /* Na telefonu vyjede zespodu, tlačítka jsou pod palcem. */
+  .lp-pick{width:100%;margin:auto 0 0;border-width:2px 0 0;border-radius:20px 20px 0 0;box-shadow:none;padding-bottom:env(safe-area-inset-bottom)}
+  .lp-pick-opts{grid-template-columns:1fr}
+  .lp-pick-opts a{min-height:76px}
+  .lp-pick[open]{animation:lp-sheet .28s cubic-bezier(.2,.8,.2,1)}
+}
+@keyframes lp-sheet{from{transform:translateY(100%)}}

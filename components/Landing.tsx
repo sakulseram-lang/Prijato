@@ -1,7 +1,8 @@
 'use client';
 // Úvodní stránka pro rodiče (vykání). Obrázky v /img/app jsou skutečné obrazovky aplikace na telefonu.
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { NAN, CZ_NAN } from '@/lib/nextTests';
 import { useDaysToJpz, dniText } from '@/components/Countdown';
 import skoly from '@/content/generated/domu-skoly.json';
 import './landing.css';
@@ -10,6 +11,33 @@ type Kraj = { key: string; name: string; rows: { typ: string; pozn: string; od: 
 const KRAJE = skoly as Kraj[];
 const START = '/test/vstup';
 const START_TXT = 'Vyzkoušet vstupní test zdarma';
+// Celé testy nanečisto s rozborem (bez vstupních): počítá se z obsahu, ať text sedí i po přidání dalších.
+const NAN_MA = NAN.length, NAN_CZ = CZ_NAN.length, NAN_DESITKY = Math.floor((NAN_MA + NAN_CZ - 1) / 10) * 10;
+const NAN_TXT = `přes ${NAN_DESITKY} testů nanečisto s\u00a0rozborem`;
+
+/* Tlačítko na vstupní test: nejdřív se vybírá matika, nebo čeština (bez JS vede rovnou na matiku). */
+const PickCtx = createContext<() => void>(() => {});
+function StartLink({ className, tabIndex, children = START_TXT }: { className: string; tabIndex?: number; children?: React.ReactNode }) {
+  const open = useContext(PickCtx);
+  return <a className={className} href={START} tabIndex={tabIndex} onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); open(); }}>{children}</a>;
+}
+function Pick({ dlg }: { dlg: React.RefObject<HTMLDialogElement | null> }) {
+  const close = () => dlg.current?.close();
+  return (
+    <dialog ref={dlg} className="lp-pick" aria-labelledby="lp-pick-h" onClick={(e) => e.target === e.currentTarget && close()}>
+      <div className="lp-pick-in">
+        <div className="lp-pick-head"><h2 id="lp-pick-h">Z&nbsp;čeho začnete?</h2><button type="button" className="lp-pick-x" onClick={close} aria-label="Zavřít">Zavřít</button></div>
+        <p>Vstupní test je zdarma z&nbsp;obou předmětů. Druhý můžete napsat kdykoli potom.</p>
+        <div className="lp-pick-opts">
+          <Link href="/test/vstup" onClick={close}><b>Matematika</b><span>16 úloh, 70 minut</span></Link>
+          <Link href="/test/cjvstup" onClick={close}><b>Čeština</b><span>30 úloh, 60 minut</span></Link>
+        </div>
+      </div>
+    </dialog>
+  );
+}
+const CENA = '790'; // matika i čeština, jednou do přijímaček
+const KURZ = '17\u00a0000'; // komplexní kurz na přijímačky jinde
 
 /** Zapne animace jen tam, kde je chce prohlížeč i člověk (bez JS a s omezeným pohybem je vše vidět hned). */
 function useMotionOk() {
@@ -32,8 +60,8 @@ function useSeen<T extends Element>(margin = '0px 0px -20% 0px') {
 }
 
 /* ---------- 1. Úvod: opravený test červenou propiskou ---------- */
-const Strike = () => (
-  <svg className="lp-strike" aria-hidden="true" viewBox="0 0 100 40" preserveAspectRatio="none"><path pathLength={1} d="M4 33 C 30 24, 66 14, 97 5" /></svg>
+const Strike = ({ flat }: { flat?: boolean }) => (
+  <svg className="lp-strike" aria-hidden="true" viewBox="0 0 100 40" preserveAspectRatio="none"><path d={flat ? 'M1 25 C 30 23, 68 22, 99 19' : 'M4 33 C 30 24, 66 14, 97 5'} /></svg>
 );
 function Paper() {
   return (
@@ -99,11 +127,11 @@ const STOPS = [
     h: 'Ke každé chybě vysvětlení krok za krokem', p: 'Na konci lekce je mini-test. Když dítě odpoví špatně, hned vidí, kde se spletlo a jak to spočítat správně. Čísla se pokaždé vygenerují nová, takže se výsledky nedají naučit nazpaměť.',
     free: 'Mini-testy k lekcím zdarma jsou zdarma taky.', href: '/mini/1.1', cta: 'Zkusit mini-test' },
   { id: 'test', tab: 'Vstupní test', img: '/img/app/test.jpg', alt: 'Test nanečisto z matiky na telefonu: běžící časomíra, první úloha a přehled všech úloh testu.',
-    h: 'Vstupní test jako u přijímaček', p: 'Z matiky 16 úloh na 70 minut, z češtiny 30 úloh na 60 minut. Stejné bodování jako u Cermatu a časomíra jako u ostrého testu. Hned po odevzdání uvidíte body a rozbor každé úlohy.',
+    h: 'Vstupní test jako u přijímaček', p: `Z matiky 16 úloh na 70 minut, z češtiny 30 úloh na 60 minut. Stejné bodování jako u Cermatu a časomíra jako u ostrého testu. Hned po odevzdání uvidíte body a rozbor každé úlohy. Pak na něj navazuje ${NAN_TXT}: ${NAN_MA} z matiky a ${NAN_CZ} z češtiny.`,
     free: 'Oba vstupní testy jsou zdarma, stačí e-mail.', href: START, cta: START_TXT },
   { id: 'denni', tab: 'Procvičování', img: '/img/app/denni.jpg', alt: 'Denní procvičování na telefonu: příklad z algebraických výrazů a dnešní dávka osmi příkladů s úrovní obtížnosti.',
     h: 'Každý den 8 příkladů z matiky a 8 z češtiny', p: 'Co dítěti nejde, se vrací častěji. Obtížnost roste od lehkých příkladů po těžké, jaké bývají u přijímaček. Celé to zabere kolem 15 minut denně.',
-    free: 'Prvních 8 příkladů vyzkoušíte zdarma.', href: '/denni/ukazka/1.4', cta: 'Vyzkoušet ukázku' },
+    free: 'Zdarma vyzkoušíte 8 příkladů z matiky a 8 z češtiny.', href: '/procvicovani', cta: 'Vybrat předmět a vyzkoušet' },
   { id: 'pokrok', tab: 'Statistiky', img: '/img/app/pokrok.jpg', alt: 'Můj pokrok na telefonu: počet testů, poslední a nejlepší výsledek, zlepšení o 14,7 bodu a graf bodového vývoje.',
     h: 'Statistiky, ze kterých poznáte, jestli to stačí', p: 'Body z každého testu, témata, ve kterých se zlepšuje, úlohy, kde ztrácí čas, a kolik bodů chybí na vybranou školu. Totéž vidíte ve svém účtu rodiče.',
     free: 'Ukázku si prohlédnete i bez účtu.', href: '/pokrok', cta: 'Prohlédnout ukázku statistik' },
@@ -161,7 +189,7 @@ function Tour() {
                 <h3>{s.h}</h3>
                 <p>{s.p}</p>
                 <p className="lp-free"><Check />{s.free}</p>
-                <Link className="lp-link" href={s.href}>{s.cta}</Link>
+                {s.href === START ? <StartLink className="lp-link" /> : <Link className="lp-link" href={s.href}>{s.cta}</Link>}
               </div>
             </article>
           ))}
@@ -207,6 +235,29 @@ function Skoly() {
   );
 }
 
+/* ---------- Cena: kurz přeškrtnutý propiskou ---------- */
+function Deal() {
+  const [ref, seen] = useSeen<HTMLDivElement>('0px 0px -25% 0px');
+  const motion = useMotionOk();
+  return (
+    <div ref={ref} className={`lp-deal${motion ? ' lp-anim' : ''}${seen ? ' is-in' : ''}`}>
+      <div className="lp-deal-row">
+        <span>Komplexní kurz na přijímačky</span>
+        <span className="lp-deal-old" aria-label={`až ${KURZ} Kč, přeškrtnuto`}>až {KURZ} Kč<Strike flat /></span>
+      </div>
+      <div className="lp-deal-row lp-deal-us">
+        <span>Přijato: matika i&nbsp;čeština do přijímaček</span>
+        <span className="lp-hand lp-deal-new">{CENA} Kč</span>
+      </div>
+      <ul>
+        <li><Check />Nikam nedojíždíte, dítě se učí doma, kdy se mu to hodí</li>
+        <li><Check />Nic nedoplácíte, ani za další testy nanečisto</li>
+        <li><Check />Platíte jednou, žádné předplatné</li>
+      </ul>
+    </div>
+  );
+}
+
 /* ---------- 5. Účet rodiče ---------- */
 const DNY: [string, boolean][] = [['Po', true], ['Út', true], ['St', false], ['Čt', true], ['Pá', true], ['So', false], ['Ne', true]];
 function Rodic() {
@@ -228,7 +279,7 @@ function Rodic() {
 
 /* ---------- 6. Časté otázky ---------- */
 const FAQ: [string, string][] = [
-  ['Co přesně je zdarma?', 'Vstupní test z matiky i z češtiny s celým rozborem, první lekce z každého modulu i s mini-testem, prvních 8 příkladů denního procvičování a ukázka statistik. Stačí e-mail, platební kartu nechceme.'],
+  ['Co přesně je zdarma?', 'Vstupní test z matiky i z češtiny s celým rozborem, první lekce z každého modulu i s mini-testem, 8 příkladů denního procvičování z každého předmětu a ukázka statistik. Stačí e-mail, platební kartu nechceme.'],
   ['Kolik času příprava denně zabere?', 'Kolem 15 minut. Jedna lekce trvá zhruba 10 minut, k tomu denní procvičování. Test nanečisto si dítě napíše, kdy se to hodí.'],
   ['Co když dítě něčemu nerozumí?', 'U každé chyby uvidí vysvětlení krok za krokem. Když to nestačí, projde si lekci znovu nebo si zopakuje kartičky k ní.'],
   ['Na jakou školu má moje dítě?', 'Dítě si zadá až 3 školy, kam se hlásí. Ke všem školám v Česku máme body z přijímaček 2026. Po každém testu nanečisto uvidíte, na kterou by teď dosáhlo a kolik bodů mu do které chybí.'],
@@ -244,6 +295,8 @@ export function Landing() {
   const hero = useRef<HTMLDivElement>(null);
   const end = useRef<HTMLElement>(null);
   const [bar, setBar] = useState(false);
+  const dlg = useRef<HTMLDialogElement>(null);
+  const openPick = () => dlg.current?.showModal();
   useEffect(() => {
     // Na telefonu se po odscrollování z úvodu objeví dole tlačítko na vstupní test. U závěrečné výzvy zmizí.
     const vis = { hero: true, end: false };
@@ -258,6 +311,7 @@ export function Landing() {
   const left = days ? <>Do přijímaček zbývá {days}&nbsp;{dniText(days)}.</> : null;
 
   return (
+    <PickCtx.Provider value={openPick}>
     <div className="lp">
       {/* Písmo pro „papír s testem“: patkové jako tištěný test, ručně psané jako červená propiska. */}
       <link rel="stylesheet" precedence="default" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=STIX+Two+Text:wght@400;700&display=swap" />
@@ -267,8 +321,9 @@ export function Landing() {
           <h1>Cermat vaše dítě nezaskočí.</h1>
           <p className="lp-lead">Online příprava na přijímačky na střední. Vstupní test z&nbsp;matiky a&nbsp;češtiny ukáže, kde vaše dítě ztrácí body, a&nbsp;denní procvičování pak vrací hlavně to, co mu nejde.</p>
           <div className="lp-cta-box" ref={hero}>
-            <Link className="lp-btn" href={START}>{START_TXT}</Link>
+            <StartLink className="lp-btn" />
             <span className="lp-sell">Stačí e-mail, platební kartu nechceme. {left}</span>
+            <span className="lp-sell lp-hero-price">Celá příprava pak stojí <b>{CENA} Kč</b>. Kurz na přijímačky až {KURZ} Kč.</span>
             <Link className="lp-link" href="/prehled">Nebo si nejdřív projděte lekci zdarma</Link>
           </div>
         </div>
@@ -336,15 +391,16 @@ export function Landing() {
       <section className="lp-sec lp-sell" id="cena">
         <div className="lp-in lp-split lp-top">
           <div className="lp-head">
-            <h2>Celá příprava za zlomek ceny doučování</h2>
-            <p>Platíte jednou a&nbsp;přístup máte až do přijímaček. Nic se samo neobnovuje. Lekce, testy nanečisto, denní procvičování i&nbsp;účet pro rodiče jsou v&nbsp;jednom.</p>
-            <p>Když vám Přijato nesedne, vrátíme peníze.</p>
-            <div className="lp-row"><Link className="lp-btn" href={START}>{START_TXT}</Link><Link className="lp-link" href="/cenik">Ceník a&nbsp;balíčky</Link></div>
+            <h2>Kurz na přijímačky stojí až {KURZ} Kč. Přijato {CENA} Kč.</h2>
+            <p>Za jednu platbu dostanete všechno: lekce z&nbsp;matiky i&nbsp;češtiny, {NAN_TXT}, denní procvičování a&nbsp;účet pro rodiče. Přístup máte až do přijímaček.</p>
+            <Deal />
+            <div className="lp-row"><StartLink className="lp-btn" /><Link className="lp-link" href="/cenik">Ceník a&nbsp;balíčky</Link></div>
           </div>
           <div className="lp-yt">
             <h3>Proč platit, když jsou videa na YouTube zdarma?</h3>
             <p>Pusťte si je taky. Video ale neví, že vaše dítě ztrácí body zrovna v&nbsp;procentech, a&nbsp;za týden se ho na ně nezeptá.</p>
             <p><b>Přijato to ví a&nbsp;zeptá se.</b></p>
+            <p>A&nbsp;když vám Přijato nesedne, vrátíme peníze.</p>
           </div>
         </div>
       </section>
@@ -359,13 +415,15 @@ export function Landing() {
       <section className="lp-end" ref={end}>
         <div className="lp-in">
           <div><h2>{days ? <>Do přijímaček zbývá {days}&nbsp;{dniText(days)}.</> : 'Začněte vstupním testem.'}</h2><p>Vstupní test z&nbsp;matiky zabere 70 minut, z&nbsp;češtiny 60. A&nbsp;nic nestojí.</p></div>
-          <Link className="lp-btn lp-btn-w" href={START}>{START_TXT}</Link>
+          <StartLink className="lp-btn lp-btn-w" />
         </div>
       </section>
 
       <div className={`lp-dock${bar ? ' on' : ''}`} aria-hidden={!bar}>
-        <Link className="lp-btn" href={START} tabIndex={bar ? 0 : -1}>{START_TXT}</Link>
+        <StartLink className="lp-btn" tabIndex={bar ? 0 : -1} />
       </div>
+      <Pick dlg={dlg} />
     </div>
+    </PickCtx.Provider>
   );
 }
