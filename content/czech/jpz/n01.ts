@@ -1,0 +1,141 @@
+// Test nanečisto z češtiny 1. Stavba, typy úloh a bodování podle JPZ 2026, 2. řádný termín (Cermat). Texty jsou naše.
+import { bq, match, mc, multi, odst, ord, test, txt, verse, vt, yn, zsd } from './kit';
+
+const BALADA = vt('Výchozí text k úlohám 2–4', `${odst(
+  verse('U mlýna hraje muzika,\nje pouť a velký den,\nsešla se celá vesnice,\ni stařec vyšel ven.'),
+  verse('Mlynářka Bára, pyšná dívka,\nna lávce nad tůní stojí\na volá: „Kdo mě má rád,\nať se vody nebojí!“'),
+  verse('Pak prsten z prstu stáhne\na hodí ho do hlubin:\n„Kdo mi ho vrátí, tomu dám\nsvou ruku – a s ní mlýn!“'),
+  verse('Chlapci se dívají do vody,\ntam černá tůně zeje,\nnikdo z nich nehne ani brvou,\njen vítr ve vrbách věje.'),
+  verse('Tu Vojta, tkalcův chudý syn,\nbez váhání skočí z hráze\na lidé na břehu ztuhnou strachy\njak postavy na obraze.'),
+  verse('Dlouho je ticho. Náhle hladinou\nprorazí Vojtova hlava,\nv ruce se mu prsten blyští\na celá ves volá sláva!'),
+  verse('Bára se usmívá a čeká,\nco Vojta řekne jí,\non prsten k nohám jí položí\na mlčky odchází – sám, bez ní.'),
+)}<p class="small muted" style="margin:6px 0 0">(Báseň napsaná pro tento test.)</p>`);
+
+const LOVCI = vt('Výchozí text k úlohám 7–11', `${odst(
+  'Před zhruba třiceti tisíci lety se pod Pavlovskými vrchy na jižní Moravě usadili lovci mamutů. Krajina tehdy vypadala jinak než dnes: byla to chladná step¹, po níž se pohybovala stáda mamutů, sobů a koní, takže tu měli bohatá loviště. Obydlí si budovali na místech chráněných před větrem, <u>aby přečkali dlouhé a mrazivé zimy</u>. Jedno z největších sídlišť se nacházelo u Dolních Věstonic, další, o něco menší, u Pavlova.',
+  'Lovci mamutů nebyli jen <b>zdatní</b> lovci, ale i zruční výrobci. Z kamene vyráběli nože a hroty oštěpů, ŘEZBÁŘI VYTVÁŘELI DLÁTEM Z KOSTÍ A KLŮ DROBNÉ SOŠKY. Nejslavnějším nálezem je tzv. Věstonická venuše, soška ženy vysoká asi 11 centimetrů. Byla nalezena roku 1925 a na rozdíl od většiny podobných sošek není z kosti ani z kamene, ale z pálené hlíny.',
+  'Lovci mamutů pohřbívali své mrtvé a do hrobů jim <b>často</b> dávali šperky z mušlí či zvířecích zubů. Z nálezů v hrobech lze usuzovat, že <b>věřili</b> v nějakou formu posmrtného života. Když se na konci doby ledové podnebí oteplilo, mamuti <b>postupně</b> vymřeli a lidé se museli přizpůsobit nové krajině.',
+)}<p class="small muted" style="margin:6px 0 0">¹ step = rozlehlá travnatá krajina bez lesů · kel (2. pád množného čísla klů) = dlouhý zub mamuta</p>`);
+
+const ULICE = (t: string) => vt('Výchozí text k úlohám 19–24', `<b>TEXT 1</b><br>${t}<br><br><b>TEXT 2</b><br>Příslovce typu A vyjadřuje nějaký stav a vyskytuje se pouze ve větách bez podmětu (hlavně se slovesem být), např. <i>Bude mi smutno.</i><br>Příslovce typu B vyjadřuje nějakou okolnost a vyskytuje se i ve větách s podmětem (vyjádřeným i nevyjádřeným), např. <i>Budu v práci dlouho.</i>`);
+const PSI = ULICE(odst(
+  'Toho listopadového rána roku 1998 bylo MLHAVO. Pan Kratochvíl vstal v sedm hodin a hned po snídani vyrazil do útulku na kraji města, aby si odvezl štěně, které si jeho dcera včera večer vybrala na internetu. Před vraty útulku stál ošetřovatel pan Malý.<br>„Dobrý den,“ zavolal na něj pan Kratochvíl, „jdu si pro to štěně.“',
+  'Ošetřovatel vypadal dost rozladěně: „Pro štěně? Tak to vám přeju pevné nervy. Pracuji tady patnáct let, ale dneska mám poprvé chuť dát výpověď!“ Pak nasedl na kolo a odjel.',
+  'Pan Kratochvíl zůstal stát jako opařený. Nakonec <b>se</b> odhodlal vejít dovnitř. V kanceláři seděla mladá dobrovolnice <b>se</b> sešitem v ruce. „Dobrý den, jsem Kratochvíl. Rád bych <b>se</b> podíval na…“<br>„Ano, vím,“ řekla <b>se</b> smutným úsměvem. „Pojďte <b>se</b> mnou.“',
+  'Na konci chodby byla řada kotců, které se tu říkalo hlučná ulička. U posledního kotce stála ošetřovatelka Jana. Dobrovolnice ukázala rukou: „Je tamhle VZADU.“<br>Pan Kratochvíl se podíval tím směrem. V kotci ležel obrovský šedivý pes, který vypadal nejméně na dvanáct let. Upřel na něj unavený pohled.<br><u>„Vy dvě si ze mě děláte legraci!“</u> zahřměl pan Kratochvíl. „Na fotce byl malinký!“<br>„Tu fotku jsme dali na web před deseti lety,“ pokrčila rameny dobrovolnice. „A prosím, odvezte si ho ještě dopoledne. Odpoledne tu bude veterinář.“<br>„Je to hodnej pes,“ ozvala se Jana. „Akorát toho moc sežere.“',
+));
+
+const MEGA = vt('Výchozí text k úlohám 25–28', 'Ve světových oceánech se ještě před 3,6 miliony let proháněl obří žralok. Vědci mu dali jméno megalodon, což v řečtině znamená velký zub. Zuby jsou totiž téměř vše, co se z něj dochovalo: kostra žraloků je chrupavčitá a zkamení jen výjimečně. Největší nalezené zuby měří přes 17 centimetrů, tedy zhruba trojnásobek zubů dnešního žraloka bílého.<br>Podle starších odhadů mohl megalodon dorůstat až 18 metrů. Studie z roku 2024 však ukazuje, že jeho tělo bylo štíhlejší, než se předpokládalo. Odborníci se domnívají, že ***** štíhlé tělo a dlouhé ploutve byl megalodon rychlým plavcem. Patrně lovil velryby a velké ryby. Dosud není jisté, proč vyhynul (zřejmě kvůli ochlazení oceánů).<br>K největším známým pravěkým rybám patří i Leedsichthys, jehož ostatky se poprvé našly v Anglii v 19. století. Tato obří ryba žila zhruba před 165 miliony let.');
+
+const FORMY = ['bratry', 'dědovi', 'rybníka', 'lovci', 'kamarádi', 'učitele'];
+
+export const CJN1 = test('cjn1', '1', 'Test nanečisto z češtiny 1', 'Podle 2. řádného termínu 2026.', [
+  mc('1', 'c1.1', `${vt('Výchozí text k úloze 1', 'Když se v létě objevil na našich mýtinách vzácný motýl, přilákalo to sem desítky fotografů.')}Které z následujících tvrzení je pravdivé?`,
+    ['Výchozí text je zapsán pravopisně správně.', 'Text obsahuje chybu: místo <i>mýtinách</i> má být <i>mítinách</i>.', 'Text obsahuje chybu: místo <i>přilákalo</i> má být <i>přilákali</i>.', 'Text obsahuje chybu: místo <i>desítky</i> má být <i>desýtky</i>.'], 'A',
+    'Text je bez chyby. <b>Mýtina</b> je příbuzné s vyjmenovaným mýt (mýtit les). Podmětem je „to“, proto <b>přilákalo</b>. Deset → desítky.'),
+  mc('2', 'c5.4', `${BALADA}Které z následujících tvrzení odpovídá výchozímu textu?`,
+    ['Bára slíbila svou ruku i mlýn tomu, kdo jí z tůně vrátí prsten.', 'Vojta skočil do vody až poté, co ho Bára vyzvala jménem.', 'Lidé na břehu se smáli, když Vojta skočil z hráze.', 'Vojta si za vrácený prsten od Báry vyžádal mlýn.'], 'A',
+    '„Kdo mi ho vrátí, tomu dám svou ruku – a s ní mlýn!“ Ostatní tvrzení v textu nejsou: Bára nikoho nejmenovala, lidé ztuhli strachy a Vojta odešel bez ní.'),
+  mc('3', 'c5.4', `${BALADA}Které z následujících tvrzení odpovídá páté části výchozího textu?`,
+    ['Zatímco Vojta se projevil jako bojácný, lidé na břehu byli hrůzostrašní.', 'Zatímco Vojta se projevil jako nebojácný, lidé na břehu byli hrůzostrašní.', 'Zatímco Vojta se projevil jako bojácný, lidé na břehu byli vyděšení.', 'Zatímco Vojta se projevil jako nebojácný, lidé na břehu byli vyděšení.'], 'D',
+    'Vojta skočí „bez váhání“ – je nebojácný. Lidé „ztuhnou strachy“ – jsou vyděšení. Hrůzostrašný je ten, kdo strach nahání, ne ten, kdo ho má.'),
+  mc('4', 'c5.3', `${BALADA}Které z následujících tvrzení o výchozím textu je pravdivé?`,
+    ['Nejde o poezii, ale o drama, které má znaky epiky.', 'Jde o poezii, která nemá znaky epiky.', 'Jde o poezii, která má znaky epiky.', 'Nejde o poezii, ale o drama, které nemá znaky epiky.'], 'C',
+    'Text je ve verších (poezie) a vypráví příběh s dějem a postavami (epika). Je to balada.'),
+  match('5', 'c2.6', 'Přiřaď k jednotlivým větám (5.1–5.3) odpovídající tvrzení (A–E). Každá věta obsahuje přísudek slovesný vyjádřený jedním slovesným tvarem. Žádnou možnost nepřiřazuj víckrát.', [
+    ['Všechny přihlášky budou pečlivě posouzeny odbornou komisí.', 'D', '<b>budou posouzeny</b> – budoucí čas, trpný rod (přihlášky samy nic nedělají, posoudí je někdo jiný).'],
+    ['Po té dlouhé a vyčerpávající cestě už nikdy nikam necestoval.', 'A', '<b>necestoval</b> – minulý čas, činný rod.'],
+    ['Výstava byla kvůli opravám budovy přesunuta na podzim.', 'B', '<b>byla přesunuta</b> – minulý čas, trpný rod.'],
+  ], ['Tato věta obsahuje sloveso v minulém čase a činném rodě.', 'Tato věta obsahuje sloveso v minulém čase a trpném rodě.', 'Tato věta obsahuje sloveso v budoucím čase a činném rodě.', 'Tato věta obsahuje sloveso v budoucím čase a trpném rodě.', 'Tato věta obsahuje sloveso v přítomném čase a činném rodě.']),
+  multi('6', 'c2.7', `${vt('Výchozí text k úloze 6', 'zahrádkář · vokno · kuchtík · zakoktat · mlíko · kravata · zbystřit · zejtra · škytat · plešatět · kocour · zívat')}Vypiš z textu tři slova, která jsou vždy (v jakémkoli kontextu) nespisovná.`, ['vokno', 'mlíko', 'zejtra'], 3,
+    'Nespisovné jsou <b>vokno</b> (okno), <b>mlíko</b> (mléko) a <b>zejtra</b> (zítra). Kuchtík nebo plešatět jsou citově zabarvená, ale spisovná slova.'),
+  yn('7', 'c6.1', `${LOVCI}Rozhodni o každém tvrzení, zda z textu jednoznačně vyplývá (ANO), nebo ne (NE).`, [
+    ['Sídliště u Pavlova bylo větší než sídliště u Dolních Věstonic.', 'N', 'Naopak: u Pavlova bylo sídliště „o něco menší“.'],
+    ['Věstonická venuše je vysoká asi 11 centimetrů a je vyrobena z pálené hlíny.', 'A', 'Obojí je ve druhé části textu.'],
+    ['Lovci mamutů dávali svým mrtvým do hrobů šperky.', 'A', '„do hrobů jim často dávali šperky z mušlí či zvířecích zubů“'],
+    ['Mamuti vymřeli, protože je lovci mamutů vyhubili.', 'N', 'Text spojuje vymření s oteplením podnebí, o vyhubení lovci nemluví.'],
+  ]),
+  multi('8', 'c4.6', `${LOVCI}Vypiš z první části textu dvě ohebná slova, která jsou příbuzná se slovem <b>lovit</b>. (Vlastní jména neposuzuj.)`, ['lovci', 'loviště'], 2,
+    '<b>lovci</b> (kdo loví) a <b>loviště</b> (kde se loví) mají stejný kořen lov-.'),
+  mc('9', 'c4.2', `${LOVCI}Ve které možnosti je dvojice slov, která v kontextu textu <b>nejsou</b> synonyma? (První slovo je v textu vyznačeno tučně.)`,
+    ['zdatní – schopní', 'často – mnohdy', 'věřili – důvěřovali', 'postupně – pozvolna'], 'C',
+    'Věřit v posmrtný život neznamená důvěřovat mu. Ostatní dvojice mají v textu stejný význam.'),
+  mc('10', 'c3.4', `${LOVCI}Co vyjadřuje věta podtržená v textu?`,
+    ['za jakých podmínek si lovci budovali obydlí na místech chráněných před větrem', 'okolnost, navzdory které si lovci budovali obydlí na chráněných místech', 'za jakým účelem si lovci budovali obydlí na místech chráněných před větrem', 'příčinu, kvůli níž si lovci budovali obydlí na chráněných místech'], 'C',
+    '<b>aby</b> přečkali zimy – proč? za jakým účelem? Je to vedlejší věta účelová.'),
+  mc('11', 'c4.3', `${LOVCI}Ve které možnosti je vztah mezi slovním spojením a slovem nejpodobnější vztahu ve dvojici <b>DLÁTO – SOŠKA</b>? (Slova posuzuj ve významu, v jakém jsou užita ve větě zapsané v textu velkými písmeny.)`,
+    ['kovářské kladivo – železo', 'vysavač – úklid', 'pletací jehlice – svetr', 'papírová krabice – papír'], 'C',
+    'Nástrojem vznikne výrobek: dlátem soška, jehlicemi svetr. Železo a papír jsou materiál, úklid je činnost.'),
+  zsd('12', 'Vypiš z každé věty základní skladební dvojici. (Piš pravopisně správně.)', [
+    ['Zraněný nabídku záchranářů, kteří dorazili až po hodině, odmítl.', ['zraněný'], ['odmítl'], 'Kdo odmítl? <b>zraněný</b> – přídavné jméno tu stojí jako podstatné jméno. Přísudek <b>odmítl</b>.'],
+    ['Na sraz u školy přišli nejen spolužáci z naší třídy, ale i jejich sourozenci.', ['spolužáci, sourozenci', 'spolužáci a sourozenci', 'nejen spolužáci, ale i sourozenci', 'spolužáci, ale i sourozenci', 'spolužáci sourozenci'], ['přišli'], 'Podmět je několikanásobný: <b>spolužáci, sourozenci</b>. Přísudek <b>přišli</b>.'],
+  ]),
+  yn('13', 'c3.6', 'Rozhodni o každém větném celku, zda je v něm správně zapsána interpunkce (ANO), nebo ne (NE).', [
+    ['Nakonec musel zůstat doma, kvůli zranění ačkoli se na zápas těšil.', 'N', 'Čárka patří před ačkoli: …doma kvůli zranění, ačkoli se…'],
+    ['Učitelka nás pochválila, protože jsme jednak uklidili třídu, jednak zalili květiny.', 'A', 'Před druhým „jednak“ se píše čárka, před „protože“ také.'],
+    ['Náš soused Petr, vášnivý rybář o víkendech vstává ve čtyři ráno.', 'N', 'Přístavek „vášnivý rybář“ musí být oddělen z obou stran: …rybář, o víkendech…'],
+    ['Před začátkem koncertu, který se konal v aule, vystoupil ředitel.', 'A', 'Vložená vedlejší věta je oddělena z obou stran.'],
+  ]),
+  txt('14.1', 'c2.7', `${vt('Výchozí text k úloze 14', 'Ředitelka poděkovala žákům ***** sbírku pro útulek. Jejich třídní učitelce, ••••• chřipkou, poslala přání brzkého uzdravení.')}Napiš náležitý spisovný tvar slova <b>organizující</b>, který patří na první vynechané místo (*****).`, ['organizujícím'], 'Poděkovala (komu?) žákům <b>organizujícím</b> – 3. pád množného čísla.'),
+  txt('14.2', 'c2.7', `${vt('Výchozí text k úloze 14', 'Ředitelka poděkovala žákům ***** sbírku pro útulek. Jejich třídní učitelce, ••••• chřipkou, poslala přání brzkého uzdravení.')}Napiš náležitý spisovný tvar slova <b>nemocný</b>, který patří na druhé vynechané místo (•••••).`, ['nemocné'], 'Učitelce (jaké?) <b>nemocné</b> – 3. pád ženského rodu.'),
+  ord('15', 'Seřaď jednotlivé části textu (A–F) tak, aby byla dodržena textová návaznost.', [
+    '„Klid, hned ji najdeme,“ ujistila ho. Za necelou minutu se halou rozlehlo hlášení: „Malá Ema, jejíž bratr na ni čeká u přepážky číslo dvanáct, ať se prosím přihlásí u kteréhokoli zaměstnance letiště.“',
+    'Tomáš se na letišti otočil jen na okamžik, aby zkontroloval tabuli s odlety. Když se podíval zpátky, jeho mladší sestra Ema u kufrů nestála. Srdce mu na vteřinu vynechalo.',
+    '„Emo!“ vykřikl Tomáš a sevřel ji v náručí. „Kde jsi byla?“ Sestra se na něj klidně podívala: „Jenom jsem se šla podívat na letadla. Ty ses ztratil, ne já.“',
+    'Rozhlédl se po hale. Všude kolem proudily davy lidí s kufry a nikde neviděl Emin červený batoh. Rozběhl se k nejbližší přepážce.',
+    'Tomáš netrpělivě přešlapoval. Minuty se vlekly. Pak konečně zahlédl, jak k přepážce míří postarší pán a za ruku vede malou holčičku s červeným batohem.',
+    '„Prosím vás, ztratila se mi sestra. Je jí šest a má červený batoh,“ vyhrkl na ženu v uniformě. Ta okamžitě zvedla telefon a něco do něj rychle řekla.',
+  ], 'BDFAEC', 'Ema zmizí (B) → Tomáš ji hledá a běží k přepážce (D) → mluví se ženou v uniformě (F) → hlášení (A) → pán přivádí holčičku (E) → shledání (C).'),
+  mc('16', 'c3.6', '<b>Větný celek:</b> Výstava je doplněna dobovými fotografiemi a také ***** život v pravěku.<br>Kterou možnost je nutné doplnit na vynechané místo, aby byl větný celek gramaticky správný?',
+    ['rekonstrukce obydlí, díky nimž si lze představit', 'rekonstrukcemi obydlí, které je možné představit', 'rekonstrukce obydlí, které je možné představit', 'rekonstrukcemi obydlí, díky nimž si lze představit'], 'D',
+    'Doplněna (čím?) fotografiemi a <b>rekonstrukcemi</b> – 7. pád. A představit si lze <b>život</b>, ne obydlí: „díky nimž si lze představit život“.'),
+  mc('17', 'c6.7', `${vt('Pasáž z učebnice', 'Korálové útesy, jeden z nejbohatších ekosystémů planety, vznikají v teplých a mělkých mořích, kde teplota vody neklesá pod 20 °C. Většina útesů leží v hloubce do 50 m, protože korály potřebují ke svému růstu sluneční světlo. Útesy pokrývají méně než 1 % plochy oceánů, žije v nich však zhruba čtvrtina všech mořských druhů.')}${vt('Petrovy výpisky', 'Korálové útesy<br>• ekosystém<br>• teplá a mělká moře, voda min. 20 °C<br>• většinou v hloubce do 50 m<br>• méně než 1 % plochy oceánů<br>• čtvrtina všech druhů živočichů na Zemi')}Která možnost nejlépe vystihuje účel pasáže i Petrovy výpisky?`,
+    ['Účelem pasáže je pomocí příkladů vysvětlit termín ekosystém. Všechny výpisky odpovídají pasáži.', 'Účelem pasáže je stručně představit jeden ekosystém. Výpisky nejsou zcela přesné: poslední odrážka neodpovídá pasáži.', 'Účelem pasáže je stručně představit jeden ekosystém. Všechny výpisky odpovídají pasáži.', 'Účelem pasáže je pomocí příkladů vysvětlit termín ekosystém. Výpisky nejsou zcela přesné: poslední odrážka neodpovídá pasáži.'], 'B',
+    'Pasáž popisuje korálové útesy (jeden ekosystém). Čtvrtina se týká <b>mořských</b> druhů, ne všech druhů na Zemi.'),
+  multi('18', 'c1.7', `${vt('Výchozí text k úloze 18', 'Dinosauři, jedni z nejúspěšnějších živočichů v dějinách Země, fascinují lidi už po celá staletí. Také já jsem jim <u>propadl</u> už jako malý kluk.<br>Když jsem se loni dozvěděl, že do Brna přiveze cestovní výstava kostru tyranosaura, byl jsem nadšenný. Z knih jsem věděl, že tento dravec žil před více než šedesáti miliony let a že jeho první kosti objevily v roce 1902 američtí paleontologové. Jakmile jsem zjistil, že vstupenka pro žáky stojí 190 Kč, začal jsem si šetřit kapesné.<br>Výstava předčila mé očekávání. Kostra byla obrovská a zuby tyranosaura <u>měřily</u> přes patnáct centimetrů. V interaktyvní části jsem si vyzkoušel práci paleontologa a vlastnoručně jsem odkryl otisk pravěké přeslyčky.')}Najdi v textu čtyři slova zapsaná s pravopisnou chybou a napiš je správně (ve stejném tvaru). Podtržená slova jsou zapsána správně.`, ['nadšený', 'objevili', 'interaktivní', 'přesličky'], 4,
+    '<b>nadšený</b> (jedno n), <b>objevili</b> (paleontologové – mužský životný), <b>interaktivní</b> (v přejatých slovech ti), <b>přesličky</b> (přeslička, ne vyjmenované slovo). Zuby měřily – zub je rod mužský neživotný.'),
+  yn('19', 'c6.1', `${PSI}Rozhodni o každém tvrzení, zda z TEXTU 1 jednoznačně vyplývá (ANO), nebo ne (NE).`, [
+    ['V hlučné uličce byli v jednu chvíli nejméně tři lidé.', 'A', 'Pan Kratochvíl, dobrovolnice a ošetřovatelka Jana.'],
+    ['Ošetřovatel Malý pracoval v útulku déle než deset let.', 'A', '„Pracuji tady patnáct let.“'],
+    ['Pan Kratochvíl si stěžoval, že pes je na fotce menší, protože ho dobrovolnice fotila z dálky.', 'N', 'Fotka byla stará deset let, o fotografování z dálky text nemluví.'],
+    ['Ošetřovatel Malý dal v útulku výpověď.', 'N', 'Řekl jen, že má „chuť dát výpověď“.'],
+  ]),
+  txt('20.1', 'c3.2', `${PSI}Vypiš z druhé části TEXTU 1 <b>předmět vyjádřený podstatným jménem</b>. (Jen předmět, bez přívlastku.)`, ['nervy'], 'Přeju (co?) <b>nervy</b>. „Pevné“ je přívlastek, ten se nepíše.'),
+  txt('20.2', 'c3.2', `${PSI}Vypiš z druhé části TEXTU 1 <b>předmět vyjádřený zájmenem</b>.`, ['vám'], 'Přeju (komu?) <b>vám</b> – předmět ve 3. pádě.'),
+  mc('21', 'c2.4', `${PSI}Které tvrzení o příslovcích zapsaných v TEXTU 1 velkými písmeny je pravdivé? (Řeš podle definic v TEXTU 2.)`,
+    ['Mlhavo je příslovce typu B, vzadu je příslovce typu A.', 'Mlhavo i vzadu jsou příslovce typu A.', 'Mlhavo i vzadu jsou příslovce typu B.', 'Mlhavo je příslovce typu A, vzadu je příslovce typu B.'], 'D',
+    '„Bylo mlhavo“ – věta bez podmětu, vyjadřuje stav (typ A). „(Pes) je tamhle vzadu“ – věta má podmět, vzadu je okolnost místa (typ B).'),
+  mc('22', 'c6.1', `${PSI}Které tvrzení týkající se TEXTU 1 je pravdivé?`,
+    ['Z textu vyplývá, že pan Kratochvíl poprvé spatřil psa v listopadu 1998 mezi 7. hodinou ranní a polednem, a to den poté, co si ho dcera vybrala.', 'Z textu vyplývá, že pan Kratochvíl poprvé spatřil psa v listopadu 1998 mezi 7. hodinou ranní a polednem, a to tentýž den, kdy si ho dcera vybrala.', 'Pan Kratochvíl poprvé spatřil psa den poté, co si ho dcera vybrala, z textu však nevyplývá, že to bylo mezi 7. hodinou a polednem.', 'Pan Kratochvíl poprvé spatřil psa tentýž den, kdy si ho dcera vybrala, z textu však nevyplývá, že to bylo mezi 7. hodinou a polednem.'], 'A',
+    'Dcera vybírala „včera večer“, pan Kratochvíl vstal v sedm a dobrovolnice chce, aby si psa odvezl „ještě dopoledne“ – byl tedy v útulku mezi sedmou a polednem.'),
+  mc('23', 'c2.1', `${PSI}Ve třetí části TEXTU 1 je pětkrát tučně vyznačeno slovo <b>se</b>. Kolikrát je zde předložkou?`,
+    ['pouze jednou', 'celkem dvakrát', 'celkem třikrát', 'celkem čtyřikrát'], 'C',
+    'Předložka: <b>se</b> sešitem, <b>se</b> smutným úsměvem, <b>se</b> mnou (s kým, s čím). Zvratné se: odhodlal se, podíval se.'),
+  mc('24', 'c6.5', `${PSI}Které tvrzení nejlépe vystihuje promluvu podtrženou v TEXTU 1?`,
+    ['Pan Kratochvíl se obrací na jednu osobu; nepřímou řečí lze totéž říct např.: Pan Kratochvíl vykřikl, že si z něj dobrovolnice dělá legraci.', 'Pan Kratochvíl se obrací na jednu osobu; nepřímou řečí lze totéž říct např.: Pana Kratochvíla napadlo, že si z něj dobrovolnice dělá legraci.', 'Pan Kratochvíl se obrací na dvě osoby; nepřímou řečí lze totéž říct např.: Pan Kratochvíl vykřikl, že si z něj obě dělají legraci.', 'Pan Kratochvíl se obrací na dvě osoby; nepřímou řečí lze totéž říct např.: Pana Kratochvíla napadlo, že si z něj obě dělají legraci.'], 'C',
+    '„Vy <b>dvě</b>“ – oslovuje dobrovolnici i Janu. Promluvu řekl nahlas („zahřměl“), proto „vykřikl“, ne „napadlo ho“.'),
+  yn('25', 'c6.1', `${MEGA}Rozhodni o každém tvrzení, zda z textu jednoznačně vyplývá (ANO), nebo ne (NE).`, [
+    ['Největší nalezené zuby megalodona měří přes 17 centimetrů.', 'A', 'Přímo v textu.'],
+    ['Megalodon žil ve stejné době jako Leedsichthys.', 'N', 'Leedsichthys žil před 165 miliony let, o megalodonovi text říká jen, že žil ještě před 3,6 miliony let. Že žili současně, nevyplývá.'],
+    ['Podle studie z roku 2024 bylo tělo megalodona štíhlejší, než se předpokládalo.', 'A', 'Přímo v textu.'],
+    ['Zuby dnešního žraloka bílého jsou zhruba třikrát větší než zuby megalodona.', 'N', 'Naopak: zuby megalodona jsou trojnásobkem zubů žraloka bílého.'],
+  ]),
+  mc('26', 'c3.6', `${MEGA}Které tvrzení o vynechaném místě (*****) v textu je pravdivé?`,
+    ['Větný celek bude gramaticky správný, pokud doplníme <i>vzhledem k</i>.', 'Větný celek bude gramaticky správný, pokud doplníme <i>s ohledem na</i>.', 'Lze doplnit <i>vzhledem k</i> i <i>s ohledem na</i>, v obou případech bude větný celek správný.', 'Nelze doplnit ani <i>vzhledem k</i>, ani <i>s ohledem na</i>.'], 'B',
+    '„štíhlé tělo a dlouhé ploutve“ je 4. pád: s ohledem na (co?) tělo ✓. „Vzhledem k“ chce 3. pád (vzhledem ke štíhlému tělu).'),
+  mc('27', 'c2.4', `${MEGA}Ve kterém úseku textu <b>není</b> přídavné jméno skloňované podle vzoru <i>jarní</i>?`,
+    ['dnešního žraloka bílého', 'podle starších odhadů', 'proháněl obří žralok', 'kostra žraloků je chrupavčitá'], 'D',
+    'Dnešní, starší, obří – vzor jarní. <b>Chrupavčitý</b> se skloňuje podle vzoru mladý.'),
+  mc('28', 'c6.3', `${MEGA}<p><b>Tvrzení č. 1:</b> Text vysvětluje, proč se z megalodona dochovaly hlavně zuby.<br><b>Tvrzení č. 2:</b> Text vypráví příběh člověka, který objevil první zub megalodona.</p>Je některé z tvrzení pravdivé?`,
+    ['Pravdivé je pouze tvrzení č. 1.', 'Pravdivé je pouze tvrzení č. 2.', 'Pravdivé je každé z těchto tvrzení.', 'Pravdivé není žádné z těchto tvrzení.'], 'A',
+    'Text vysvětluje, že kostra je chrupavčitá a zkamení jen výjimečně (tvrzení 1 platí). O objeviteli zubu text nic neříká.'),
+  mc('29', 'c1.1', 'Která z následujících vět <b>není</b> zapsána pravopisně správně?',
+    ['Dynamit vynalezl švédský chemik.', 'Mimořádný talent mladé pianystky ocenila porota.', 'Synonyma jsou slova podobného významu.', 'Trenér zdůraznil význam fyzické přípravy.'], 'B',
+    'Správně <b>pianistky</b> (piano, -ista). Dynamit, synonymum a fyzický se píšou s y.'),
+  match('30', 'c2.2', 'Přiřaď k jednotlivým definicím (30.1–30.4) příklad (A–F), který patří na vynechané místo. Žádnou možnost nepřiřazuj víckrát.', [
+    ['U tvaru typu I (např. <i>kuřete</i>, *****) lze i bez kontextu určit, že jde o 2. pád čísla jednotného, nikoli o 4. pád čísla jednotného.', 'C', '<b>rybníka</b> – jen 2. pád (4. pád je rybník).'],
+    ['U tvaru typu II (např. <i>nádraží</i>, *****) nelze bez kontextu určit, o který tvar jde: může to být 2. i 4. pád čísla jednotného.', 'F', '<b>učitele</b> – bez učitele (2.) i vidím učitele (4.).'],
+    ['U tvaru typu III (např. <i>matce</i>, *****) lze i bez kontextu určit, že jde o číslo jednotné (3. či 6. pád), nikoli o 1. pád čísla množného.', 'B', '<b>dědovi</b> – 3. nebo 6. pád jednotného čísla; množné číslo je dědové.'],
+    ['U tvaru typu IV (např. <i>ruce</i>, *****) nelze bez kontextu určit, o který tvar jde: může to být číslo jednotné (3. či 6. pád) i 1. pád čísla množného.', 'D', '<b>lovci</b> – k lovci, o lovci (jednotné) i ti lovci (množné).'],
+  ], FORMY),
+]);

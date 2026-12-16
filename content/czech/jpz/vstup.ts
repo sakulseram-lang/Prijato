@@ -46,7 +46,7 @@ const FIG = ['Ty jsi mé slunce, jasný den,<br>ty jsi můj klid i krásný sen,
   'Měsíček svítí nad krajem,<br>pole se v rose koupou,<br>my dva jdem tiše domů<br>a hvězdy nad námi kroužou.',
   'Už zvony zvoní nad vsí k večeru,<br>já sedím sama u stolu k večeru<br>a čekám, kdy se vrátíš z hor,<br>kdy zaklepeš na náš starý dvůr.'];
 
-export const CJ_VSTUP = test('cjvstup', null, 'Vstupní test z češtiny', 'Vstupní test podle stavby JPZ 2026: 30 úloh, 50 bodů, 60 minut.', [
+export const CJ_VSTUP = test('cjvstup', null, 'Vstupní test z češtiny', 'Podle 1. řádného termínu 2026.', [
   mc('1', 'c1.2', `${vt('Výchozí text k úloze 1', T1)}Co je nutné udělat, aby byl výchozí text pravopisně správný?`,
     ['slovo <i>kamenný</i> opravit na <i>kamený</i>', 'slovo <i>mlynářovy</i> opravit na <i>mlynářovi</i>', 'slovo <i>turisti</i> opravit na <i>turisty</i>', 'slovo <i>bezohledné</i> opravit na <i>bezohlédné</i>'], 'C',
     'Před kým? <b>turisty</b> (7. pád množného čísla má koncovku -y). Kamenný má nn (kámen + -ný), mlynářovy chalupy je přivlastňovací přídavné jméno ženského rodu (-y).'),
@@ -154,5 +154,5 @@ export const CJ_VSTUP = test('cjvstup', null, 'Vstupní test z češtiny', 'Vstu
     ['Básnický prostředek typu II: opakování téhož slova či slov na samém konci po sobě jdoucích veršů. Vyskytuje se v úryvku *****.', 'F', 'Dva verše za sebou končí „<b>k večeru</b>“.'],
     ['Básnický prostředek typu III: opakování téhož slova či slov na samém začátku po sobě jdoucích veršů. Vyskytuje se v úryvku *****.', 'A', 'Dva verše za sebou začínají „<b>ty jsi</b>“ (anafora).'],
     ['Básnický prostředek typu IV: slovo či slova z konce jednoho verše se opakují na začátku hned následujícího verše. Vyskytuje se v úryvku *****.', 'D', '„…dolů <b>k řece</b>, / <b>k řece</b>, kde vrby stojí“.'],
-  ], FIG.map((f) => `<br>${f}`)),
+  ], FIG),
 ]);

@@ -54,11 +54,10 @@ export function zsd(id: string, q: string, items: [string, string[], string[], s
 }
 /** Přiřazování: každé tvrzení (např. 6.1) je zvlášť úloha s nabídkou A–E. */
 export function match(id: string, les: string, q: string, items: [string, string, string][], opts: Opt[], ptsEach = 1): TestTask[] {
-  const list = `<div style="margin:10px 0 0;display:grid;gap:4px">${opts.map((o, k) => `<div><b>${L[k]})</b> ${o}</div>`).join('')}</div>`;
   return items.map(([s, right, exp], k) => {
     const c = L.indexOf(right);
     if (c < 0 || c >= opts.length) throw new Error(`${id}.${k + 1}: špatná odpověď ${right}`);
-    return { id: `${id}.${k + 1}`, pts: ptsEach, type: 'mc' as const, topic: topic(les), les, q: `${q}${list}<p style="margin:12px 0 0;font-size:18px"><b>${id}.${k + 1}</b> ${s}</p>`, exp, o: opts.map((_, j) => L[j]), c };
+    return { id: `${id}.${k + 1}`, pts: ptsEach, type: 'mc' as const, topic: topic(les), les, q: `${q}<p style="margin:12px 0 0;font-size:18px"><b>${id}.${k + 1}</b> ${s}</p>`, exp, o: opts, c };
   });
 }
 /** Seřazení částí textu: odpověď jsou písmena v pořadí (např. CAFDBE). Body jen za úplně správné pořadí. */
