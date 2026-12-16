@@ -63,7 +63,8 @@ export function StaticPage({ html, krj }: { html: string; krj?: Record<string, s
 
   return (
     <>
-      <div ref={root} style={{ display: 'contents' }} dangerouslySetInnerHTML={{ __html: html }} />
+      {/* Skutečný obal (ne display: contents): podle něj Next po přechodu odroluje nahoru. Rozložení jako main.wrap. */}
+      <div ref={root} style={{ display: 'flex', flexDirection: 'column', gap: 24 }} dangerouslySetInnerHTML={{ __html: html }} />
       {video && (
         <div className="vmodal" role="dialog" aria-modal="true" aria-label="Ukázka Přijata" onClick={(e) => e.target === e.currentTarget && setVideo(false)}>
           <div className="vinner">

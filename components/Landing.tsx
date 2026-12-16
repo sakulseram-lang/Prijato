@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { NAN, CZ_NAN } from '@/lib/nextTests';
+import { PRICE, kc } from '@/lib/prices';
 import { useDaysToJpz, dniText } from '@/components/Countdown';
 import skoly from '@/content/generated/domu-skoly.json';
 import './landing.css';
@@ -36,7 +37,7 @@ function Pick({ dlg }: { dlg: React.RefObject<HTMLDialogElement | null> }) {
     </dialog>
   );
 }
-const CENA = '790'; // matika i čeština, jednou do přijímaček
+const CENA = kc(PRICE.komplet); // matika i čeština, jednou do přijímaček
 const KURZ = '17\u00a0000'; // komplexní kurz na přijímačky jinde
 
 /** Zapne animace jen tam, kde je chce prohlížeč i člověk (bez JS a s omezeným pohybem je vše vidět hned). */
@@ -254,6 +255,7 @@ function Deal() {
         <li><Check />Nic nedoplácíte, ani za další testy nanečisto</li>
         <li><Check />Platíte jednou, žádné předplatné</li>
       </ul>
+      <p className="lp-deal-one">{PRICE.ma === PRICE.cz ? <>Jen matika nebo jen čeština: {kc(PRICE.ma)}&nbsp;Kč.</> : <>Jen matika: {kc(PRICE.ma)}&nbsp;Kč, jen čeština: {kc(PRICE.cz)}&nbsp;Kč.</>}</p>
     </div>
   );
 }
@@ -394,7 +396,7 @@ export function Landing() {
             <h2>Kurz na přijímačky stojí až {KURZ} Kč. Přijato {CENA} Kč.</h2>
             <p>Za jednu platbu dostanete všechno: lekce z&nbsp;matiky i&nbsp;češtiny, {NAN_TXT}, denní procvičování a&nbsp;účet pro rodiče. Přístup máte až do přijímaček.</p>
             <Deal />
-            <div className="lp-row"><StartLink className="lp-btn" /><Link className="lp-link" href="/cenik">Ceník a&nbsp;balíčky</Link></div>
+            <div className="lp-row"><StartLink className="lp-btn" /><Link className="lp-link" href="/cenik#balicky">Porovnat balíčky</Link></div>
           </div>
           <div className="lp-yt">
             <h3>Proč platit, když jsou videa na YouTube zdarma?</h3>
