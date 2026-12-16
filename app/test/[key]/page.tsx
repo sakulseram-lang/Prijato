@@ -31,6 +31,6 @@ export default async function Page({ params }: { params: Promise<{ key: string }
     );
   }
   const test = stripAnswers(t); // správné odpovědi a postupy do prohlížeče nejdou; hodnotí server
-  if (t.key === 'vstup') return <TestFunnel test={test} />; // cíl → účet → start testu
+  if (t.key === 'vstup' || t.key.startsWith('cj')) return <TestFunnel test={test} />; // cíl → účet → start testu (vstupní test z matiky a testy z češtiny)
   return <TestRunner test={test} />;
 }

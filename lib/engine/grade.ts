@@ -4,7 +4,7 @@ import { exprEq, formatNum, parseNum } from './answers';
 export type TestTask = {
   id: string; pts: number; type: 'num' | 'expr' | 'txt' | 'xy' | 'self' | 'yn' | 'mc';
   topic: string; les: string; q: string; m?: string; img?: string; exp?: string; u?: string; disp?: string;
-  a?: number | string; cz?: boolean; cap?: boolean; tol?: number; ex?: string; fac?: boolean; acc?: string[]; x?: number; y?: number; o?: string[]; c?: number; tx?: number;
+  a?: number | string; ai?: string; cz?: boolean; cap?: boolean; tol?: number; ex?: string; fac?: boolean; acc?: string[]; x?: number; y?: number; o?: string[]; c?: number; tx?: number;
 };
 export type TestDef = { key: string; num: string | null; name: string; full: string; col: string; min: number; note: string; fixed: boolean; tasks: TestTask[] };
 /** Odpovědi: podle id úlohy; u xy jsou klíče `id|x` a `id|y`; u self je to počet bodů z vlastního hodnocení. */
@@ -55,7 +55,7 @@ export function gradeTask(t: TestTask, a: Answers): GradedRow {
 }
 
 /** Pole úlohy, která prozrazují správnou odpověď nebo postup. Do prohlížeče před odevzdáním nepatří. */
-export const ANSWER_FIELDS = ['a', 'c', 'x', 'y', 'ex', 'acc', 'disp', 'exp', 'tol', 'fac', 'cz', 'cap'] as const;
+export const ANSWER_FIELDS = ['a', 'c', 'x', 'y', 'ex', 'acc', 'disp', 'exp', 'tol', 'fac', 'cz', 'cap', 'ai'] as const;
 /** Úloha pro prohlížeč: zadání a možnosti ano, správná odpověď ne. */
 export function stripTask(t: TestTask): TestTask {
   const r: Record<string, unknown> = { ...t };

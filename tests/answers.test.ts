@@ -55,3 +55,19 @@ describe('formatNum', () => {
     expect(formatNum(0.1 + 0.2)).toBe('0,3');
   });
 });
+
+describe('zápis „na druhou“ jako x2', () => {
+  it('3x2 = 3x², x2 + 2x + 1 = x² + 2x + 1', () => {
+    expect(exprEq('3x2', '3x²')).toBe(true);
+    expect(exprEq('x2+2x+1', 'x^2+2x+1')).toBe(true);
+    expect(exprEq('(x+1)2', '(x+1)^2')).toBe(true);
+    expect(exprEq('3X2 - 2x', '3x² - 2x')).toBe(true);
+    expect(checkAnswer({ ex: '3x²' }, '3x2')).toBe(true);
+  });
+  it('jiné výrazy dál neprojdou', () => {
+    expect(exprEq('3x3', '3x²')).toBe(false);
+    expect(exprEq('3x', '3x²')).toBe(false);
+    expect(exprEq('x2y', 'x²y')).toBe(true);
+    expect(exprEq('x2', '2x')).toBe(true); // původní čtení (x·2) se nemění
+  });
+});

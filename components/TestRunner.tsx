@@ -44,7 +44,8 @@ export function TestRunner({ test, top, combo }: { test: TestDef; top?: React.Re
     const { rows, got } = res;
     const result: TestResult = { got, max, secs: Math.min(test.min * 60, Math.floor((Date.now() - t0.current) / 1000)), at: Date.now(), rows };
     saveResult(test.key, result);
-    if (test.fixed) recordTest(rows.filter((r) => LESSON_META[r.les]).map((r) => ({ les: r.les, ok: r.got === r.max }))); // vstupní test a testy nanečisto posouvají denní plán
+    const selfIds = T.filter((x) => x.type === 'self').map((x) => x.id); // konstrukce se do plánu započítají až po vlastním hodnocení (SelfRate)
+    if (test.fixed) recordTest(rows.filter((r) => LESSON_META[r.les] && !selfIds.includes(r.id)).map((r) => ({ les: r.les, ok: r.got === r.max }))); // vstupní test a testy nanečisto posouvají denní plán
     if (combo) combo.onFinish(result);
     else router.push(`/vysledky/${test.key}`);
   };
@@ -95,7 +96,7 @@ export function TestRunner({ test, top, combo }: { test: TestDef; top?: React.Re
     field = <div className="math"><input className="ans" style={t.type === 'expr' ? { minWidth: 'min(100%,380px)' } : undefined} autoComplete="off" autoCapitalize="off" spellCheck={false} inputMode={t.type === 'num' ? 'decimal' : 'text'} aria-label="Výsledek" value={a[t.id] ?? ''} onChange={(e) => set(t.id, e.target.value)} />{t.u && <span style={{ fontSize: 20 }}> {t.u}</span>}</div>;
   else if (t.type === 'xy')
     field = <div className="math" style={{ display: 'flex', flexWrap: 'wrap', gap: 16, fontSize: 20 }}>{(['x', 'y'] as const).map((v) => <label key={v} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>{v} = <input className="ans" style={{ width: 120 }} autoComplete="off" value={a[`${t.id}|${v}`] ?? ''} onChange={(e) => set(`${t.id}|${v}`, e.target.value)} /></label>)}</div>;
-  else if (t.type === 'self') field = <p className="muted">Konstrukci nakresli na papír. Po odevzdání testu ji porovnáš se správným postupem a sám si dáš body.</p>;
+  else if (t.type === 'self') field = <p className="muted">Konstrukci nakresli na papír. Hned po odevzdání testu uvidíš správné řešení a bodování a sám si dáš body.</p>;
   else if (t.type === 'yn')
     field = <div className="opts" style={{ gridTemplateColumns: 'repeat(2,minmax(0,140px))' }}>{([['A', 'ANO'], ['N', 'NE']] as const).map(([k, l]) => <label key={k} className="opt"><input type="radio" name="t" checked={a[t.id] === k} onChange={() => set(t.id, k)} />{l}</label>)}</div>;
   else

@@ -19,6 +19,8 @@ export type Progress = {
   today?: TodayBatch; // denní dávka z matiky
   todayCj?: TodayBatch; // denní dávka z češtiny
   logCj?: Record<string, { n: number; ok: number }>; // denní procvičování z češtiny po dnech
+  extra?: Record<string, { n: number; ok: number }>; // procvičování navíc z matiky po dnech (mini-testy, kartičky): kolik odpovědí a kolik správně
+  extraCj?: Record<string, { n: number; ok: number }>; // totéž z češtiny
   combined?: Combined[]; // souhrnné testy, nejnovější první
   steps: Record<string, number>; // počet dokončených kroků lekce
   scores: Record<string, number>; // nejlepší mini-test v %
@@ -75,6 +77,13 @@ export function recordSkill(lessonId: string, ok: boolean, daily = false, level?
   const bl = { ...EMPTY.byLevel, ...(p.byLevel ?? {}) };
   if (level && daily) bl[level] = { n: bl[level].n + 1, ok: bl[level].ok + (ok ? 1 : 0) };
   write({ ...p, byLevel: bl, [logKey]: daily ? { ...log, [today]: { n: day.n + 1, ok: day.ok + (ok ? 1 : 0) } } : log, skills: { ...p.skills, [lessonId]: sk } });
+}
+/** Procvičování navíc (mini-testy, kartičky) mimo denní dávku. Počítá se do Můj pokrok, na sérii dní nemá vliv. */
+export function recordExtra(subject: Subject, ok: boolean) {
+  const p = read(), today = dayNo(), key = subject === 'cj' ? 'extraCj' : 'extra';
+  const log = (p[key] ?? {}) as Record<string, { n: number; ok: number }>;
+  const day = log[today] ?? { n: 0, ok: 0 };
+  write({ ...p, [key]: { ...log, [today]: { n: day.n + 1, ok: day.ok + (ok ? 1 : 0) } } });
 }
 /** Zapamatuje si, která zadání se dnes ukázala, ať se do 30 dní neopakují. Starší záznamy maže. */
 export function markSeen(keys: string[]) {

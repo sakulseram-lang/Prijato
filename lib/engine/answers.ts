@@ -112,7 +112,10 @@ const SAMPLES = [
   { x: 0.35, y: 1.25, a: 3.2, b: 0.4 },
 ];
 
-export function exprEq(given: string, correct: string): boolean {
+/** Žák často píše „na druhou“ jako x2 (3x2 = 3x²). Přepíše písmeno či zavřenou závorku s dvojkou na mocninu. */
+export const squareNotation = (s: string): string => String(s).toLowerCase().replace(/([xyabnr)])\s*2(?![\d.,])/g, '$1^2');
+
+function exprEqRaw(given: string, correct: string): boolean {
   for (const v of SAMPLES) {
     const vars: Vars = { ...v, n: v.x * 0.7 + 0.31, r: v.y * 1.3 - 0.17 };
     const g = evalExpr(given, vars);
@@ -120,6 +123,11 @@ export function exprEq(given: string, correct: string): boolean {
     if (!isFinite(g) || Math.abs(g - c) > 1e-6 * Math.max(1, Math.abs(c))) return false;
   }
   return true;
+}
+
+/** Výrazy se porovnávají dosazením. Zápis x2 se uznává jako x na druhou (a zápis ² a ^2 také). */
+export function exprEq(given: string, correct: string): boolean {
+  return exprEqRaw(given, correct) || exprEqRaw(squareNotation(given), correct);
 }
 
 export function checkAnswer(t: AnswerSpec, value: string | null | undefined): boolean {

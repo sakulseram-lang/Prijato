@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { CzQ } from '@/content/czech/types';
-import { saveScore } from '@/lib/client/progress';
+import { recordExtra, saveScore } from '@/lib/client/progress';
 import { H } from '@/components/ui';
 
 const shuffle = <T,>(a: T[]) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; };
@@ -30,7 +30,7 @@ export function CzMini({ id, name, bank }: { id: string; name: string; bank: CzQ
     );
   }
   const q = qs[i];
-  const choose = (k: number) => { if (pick != null) return; setPick(k); setRes((r) => [...r, k === q.c]); };
+  const choose = (k: number) => { if (pick != null) return; setPick(k); setRes((r) => [...r, k === q.c]); recordExtra('cj', k === q.c); };
   const next = () => { if (i === qs.length - 1) saveScore('c' + id, Math.round(([...res].filter(Boolean).length / qs.length) * 100)); setI(i + 1); setPick(null); };
   return (
     <>

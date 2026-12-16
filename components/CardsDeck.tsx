@@ -2,11 +2,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { H } from '@/components/ui';
+import { recordExtra } from '@/lib/client/progress';
 import { back, current, isDone, mark, shuffle, startRound, toRepeat, type Item, type Round } from '@/lib/engine/deck';
 
 export type LessonOpt = { id: string; name: string; count: number };
 
-export function CardsDeck({ items, lessons, lessonId, lessonName, backHref }: { items: Item[]; lessons?: LessonOpt[]; lessonId?: string; lessonName?: string; backHref?: string }) {
+export function CardsDeck({ items, lessons, lessonId, lessonName, backHref, subject = 'ma' }: { items: Item[]; lessons?: LessonOpt[]; lessonId?: string; lessonName?: string; backHref?: string; subject?: 'ma' | 'cj' }) {
   const [lesson, setLesson] = useState('');             // '' = všechny lekce
   const [mixed, setMixed] = useState(false);
   const [round, setRound] = useState<Round>(() => startRound(items));
@@ -18,7 +19,7 @@ export function CardsDeck({ items, lessons, lessonId, lessonName, backHref }: { 
   const total = round.items.length;
   const it = current(round);
   const done = isDone(round);
-  const answer = useCallback((knew: boolean) => { setRound((r) => mark(r, knew)); setFlip(false); }, []);
+  const answer = useCallback((knew: boolean) => { setRound((r) => mark(r, knew)); setFlip(false); if (lessonId) recordExtra(subject, knew); }, [lessonId, subject]);
   const step = useCallback(() => { setRound((r) => back(r)); setFlip(false); }, []);
 
   useEffect(() => {
