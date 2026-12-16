@@ -1,0 +1,131 @@
+// Test nanečisto z češtiny 11. Stejná stavba jako test 7, nové texty a úlohy.
+import { match, mc, multi, ord, test, txt, verse, vt, yn } from './kit';
+
+const RYBNIK = vt('Výchozí text k úlohám 2–4', `${verse(`(1) Rybník spí pod mlhou šedou,
+rákosí si šeptá s ránem,
+kachny tiše za sebou jdou
+po hladině jako po skle.
+
+(2) Rybář sedí na lávce,
+čeká, až mu splávek klesne,
+a slunce, rudé jako jablko,
+vystoupá nad lesy.
+
+(3) Večer přijdou žáby zpívat,
+měsíc se do vody dívá,
+a kdo umí poslouchat,
+slyší, jak rybník usíná.`)}<p class="small muted" style="margin:6px 0 0">(Báseň napsaná pro tento test.)</p>`);
+
+const TUCNACI = vt('Výchozí text k úlohám 6–10', `<b>(1)</b> Tučňák císařský je největší ze všech tučňáků. Měří až 120 centimetrů a váží kolem 30 kilogramů. Žije v Antarktidě, kde v zimě klesá teplota pod minus 40 stupňů.<br><b>(2)</b> Samice snese jediné vejce a hned ho předá samci. <b>Ten</b> ho pak dva měsíce zahřívá pod kožním záhybem. Celou tu dobu nic nejí. Samci se při tom tisknou k sobě ve velkých skupinách a postupně se střídají uvnitř i na okraji. Samice mezitím loví v moři.<br><b>(3)</b> Když se mládě vylíhne, samice se vrátí a krmí ho. Hladový samec teprve tehdy odchází k moři. Tučňáci neumějí létat, ale jsou výborní plavci. Pod vodou vydrží až dvacet minut.<p class="small muted" style="margin:6px 0 0">(Text napsaný pro tento test.)</p>`);
+
+const DOPIS = vt('Výchozí text k úlohám 18–23', `Ahoj Báro,<br>tábor je super! Bydlím ve stanu s Klárou a Ninou. <u>Každé ráno nás budí vedoucí.</u> Včera jsme byli na celodenním výletě na zříceninu hradu. Cestou zpátky začalo pršet a promokli jsme až na kost. <u>Večer jsme se ale u ohně rychle usušili.</u><br>Zítra nás čeká noční hra. Trochu se bojím, ale Nina tvrdí, že to bude <b>legrace</b>. Prý loni někdo potkal v lese bílou paní. Já tomu nevěřím, ale stejně si vezmu baterku.<br>Jídlo je dobré, jen ta <b>kaše</b> k snídani se nedá jíst. Moc se těším, až ti všechno povím. Uvidíme se po prázdninách?<br>Měj se,<br>Eliška`);
+
+const PLAST = vt('Výchozí text k úlohám 25–28', 'Plastové lahve se rozkládají stovky let. Proto je důležité je třídit. Z vytříděného plastu se dá vyrobit nová lahev, ale také třeba fleecová mikina nebo lavička do parku. Česko patří v třídění odpadu k nejlepším v Evropě, přesto skončí mnoho plastu na skládkách. Myslím si, že bychom měli plasty nejen třídit, ale hlavně jich méně <b>kupovat</b>. Stačí nosit vlastní láhev na pití nebo tašku na nákup. Je to jednoduché a <b>prospěje</b> to přírodě.');
+
+export const CJN11 = test('cjn11', '11', 'Test nanečisto z češtiny 11', 'Stejná stavba jako u přijímaček.', [
+  mc('1', 'c1.1', 'Ve které možnosti jsou obě slova zapsána pravopisně správně?',
+    ['brzi – pýcha', 'mlít – bistrý', 'vysoký – zlobit', 'pisk – lyže'], 'C',
+    'Správně je <b>brzy</b>, <b>bystrý</b>, <b>pysk</b> (vyjmenovaná slova).'),
+  mc('2', 'c5.4', `${RYBNIK}Které tvrzení odpovídá výchozímu textu?`,
+    ['Rybář chytil velkou rybu.', 'Kachny plavou po rybníce za sebou.', 'Ráno nad rybníkem svítí měsíc.', 'Žáby zpívají celý den.'], 'B',
+    '„kachny tiše za sebou jdou po hladině“. Žáby zpívají večer, měsíc svítí večer.'),
+  mc('3', 'c2.4', `${RYBNIK}Které slovo je ve výchozím textu <b>přídavné jméno</b>?`,
+    ['tiše', 'šedou', 'za', 'usíná'], 'B',
+    'Mlhou (jakou?) <b>šedou</b>. Tiše je příslovce, za předložka, usíná sloveso.'),
+  mc('4', 'c5.2', `${RYBNIK}Ve kterém verši je <b>přirovnání</b>?`,
+    ['rákosí si šeptá s ránem', 'měsíc se do vody dívá', 'a slunce, rudé jako jablko,', 'slyší, jak rybník usíná'], 'C',
+    'Rudé <b>jako jablko</b>. Ostatní verše jsou zosobnění.'),
+  match('5', 'c3.3', 'Přiřaď k souvětím (5.1–5.3) odpovídající tvrzení (A–E). Žádnou možnost nepřiřazuj víckrát.', [
+    ['Když jsme přišli domů, máma už spala.', 'C', 'Vedlejší věta (kdy?) <b>když jsme přišli domů</b> – čas.'],
+    ['Půjčím ti kolo, abys nemusel chodit pěšky.', 'D', 'Půjčím (proč, za jakým účelem?) <b>abys nemusel…</b> – účel.'],
+    ['Sestra mi řekla, kde najdu klíče.', 'B', 'Řekla (co?) <b>kde najdu klíče</b> – předmětná.'],
+  ], ['Vedlejší věta je podmětná.', 'Vedlejší věta je předmětná.', 'Vedlejší věta je příslovečná časová.', 'Vedlejší věta je příslovečná účelová.', 'Souvětí nemá vedlejší větu.']),
+  yn('6', 'c6.1', `${TUCNACI}Rozhodni o každém tvrzení, zda z textu jednoznačně vyplývá (ANO), nebo ne (NE).`, [
+    ['Tučňák císařský může vážit kolem 30 kg.', 'A', '„váží kolem 30 kilogramů“'],
+    ['Vejce zahřívá samice.', 'N', 'Vejce zahřívá samec.'],
+    ['Samec během zahřívání vejce nic nejí.', 'A', '„Celou tu dobu nic nejí.“'],
+    ['Tučňáci umějí krátce létat.', 'N', 'Tučňáci neumějí létat.'],
+  ]),
+  mc('7', 'c6.5', `${TUCNACI}K čemu v textu odkazuje tučně vyznačené zájmeno <i>Ten</i>?`,
+    ['k vejci', 'k samci', 'k tučňákovi císařskému', 'ke kožnímu záhybu'], 'B',
+    'Samice předá vejce samci. <b>Ten</b> (samec) ho zahřívá.'),
+  mc('8', 'c2.6', `${TUCNACI}Které tvrzení o slovese <i>vydrží</i> z třetí části textu je pravdivé?`,
+    ['Je ve 3. osobě čísla jednotného a v čase přítomném.', 'Je ve 3. osobě čísla jednotného a v čase budoucím.', 'Je ve 3. osobě čísla množného a v čase přítomném.', 'Je ve 3. osobě čísla množného a v čase budoucím.'], 'D',
+    'Podmět jsou tučňáci (oni) → mn. č.; <b>vydržet</b> je dokonavé sloveso, tvar vydrží je budoucí čas.'),
+  mc('9', 'c4.3', `${TUCNACI}Které tvrzení je pravdivé?`,
+    ['Výraz pták je nadřazený výrazu tučňák.', 'Výraz tučňák je nadřazený výrazu pták.', 'Výrazy samec a samice jsou synonyma.', 'Výraz mládě je nadřazený výrazu tučňák.'], 'A',
+    'Tučňák je druh <b>ptáka</b>. Samec × samice jsou antonyma.'),
+  multi('10', 'c2.2', `${TUCNACI}Vypiš z druhé části textu tři podstatná jména <b>rodu ženského</b>. Piš je ve tvaru, v jakém jsou v textu.`, ['samice', 'dobu', 'skupinách'], 3,
+    '<b>samice</b>, <b>dobu</b> (doba), <b>skupinách</b> (skupina). Vejce a moře jsou rodu středního, samec a měsíc mužského.'),
+  yn('11', 'c1.5', 'Rozhodni o každém slově, zda je zapsáno pravopisně správně (ANO), nebo ne (NE).', [
+    ['zpěvák', 'A', 'Správně.'],
+    ['obějvit', 'N', 'Správně <b>objevit</b> (ob + jevit).'],
+    ['mněsíc', 'N', 'Správně <b>měsíc</b>.'],
+    ['rozumně', 'A', 'rozumný → rozumně (n + ě).'],
+  ]),
+  txt('12', 'c4.5', 'Doplň chybějící slovo do ustáleného spojení (1 slovo):<br>Celý den se nic nedařilo, zkrátka jsem dnes vstal levou *****.', ['nohou'], 'Vstát <b>levou nohou</b> = mít špatný den.'),
+  ord('13', 'Seřaď části textu (A–F) tak, aby byla dodržena textová návaznost.', [
+    'Pak dejte jablka do mísy, zasypte je cukrem a skořicí a promíchejte.',
+    'Nakonec štrúdl pečte asi 40 minut při 180 °C. Podávejte ho vlažný.',
+    'Na jablečný štrúdl budete potřebovat listové těsto, šest jablek, cukr, skořici a rozinky.',
+    'Do směsi přidejte hrst rozinek. Těsto rozválejte na tenký plát.',
+    'Nejprve jablka oloupejte a nastrouhejte nahrubo.',
+    'Jablečnou směs rozprostřete na těsto, zarolujte ho a položte na plech.',
+  ], 'CEADFB', 'Suroviny (C) → nejprve jablka (E) → mísa s cukrem (A) → rozinky, těsto (D) → zarolovat (F) → péct (B).'),
+  mc('14', 'c6.6', `${vt('Výchozí text k úloze 14', 'Hledá se kocour Mourek. Je šedý s bílou tlapkou, má zelené oči a červený obojek. Ztratil se v sobotu v Lipové ulici. Prosím, kdo ho uvidí, ať zavolá na číslo 777 123 456. Odměna jistá!')}Který slohový útvar výchozí text představuje?`,
+    ['oznámení', 'vypravování', 'pozvánka', 'úvaha'], 'A',
+    'Krátké sdělení s důležitými údaji (co, kde, kdy, kontakt) = <b>oznámení</b>.'),
+  mc('15', 'c3.3', 'Které z následujících souvětí je složeno ze <b>tří</b> vět?',
+    ['Když prší, zůstáváme doma.', 'Tomáš říkal, že přijde, ale nepřišel.', 'Ráno jsem vstal, nasnídal se a šel do školy.', 'Myslím si, že to zvládneš.'], 'B',
+    'Řekl / že přijde / ale nepřišel = 3 slovesa. C je jednoduchá věta s několikanásobným přísudkem (vstal, nasnídal se a šel), A a D mají dvě věty.'),
+  multi('16', 'c1.7', `${vt('Výchozí text k úloze 16', 'Minulou sobotu jsme s rodiči jely na hory. Bratr si zabalil lyže, ale zapoměl na rukavice. Na sjezdovce byli děti z celého okolí. Odpoledne jsme si dali horkou čokoládu a večer jsme usnuli jako mimina. Byl to krásný den, akorát mamka si zlomyla nehet.')}Najdi čtyři slova zapsaná s pravopisnou chybou a napiš je správně (ve stejném tvaru).`, ['jeli', 'zapomněl', 'byly', 'zlomila'], 4,
+    '<b>jeli</b> (my s rodiči), <b>zapomněl</b>, <b>byly</b> (děti), <b>zlomila</b> (lom – není vyjmenované).'),
+  txt('17.1', 'c4.6', 'Napiš <b>kořen</b> slova <b>nejvyšší</b>.', ['vyš', 'vys'], 'nej-<b>vyš</b>-ší (vysoký).'),
+  txt('17.2', 'c4.6', 'Napiš <b>předponu</b> slova <b>rozběhnout</b>.', ['roz', 'roz-'], '<b>roz</b>-běh-nou-t.'),
+  yn('18', 'c6.1', `${DOPIS}Rozhodni o každém tvrzení, zda z textu jednoznačně vyplývá (ANO), nebo ne (NE).`, [
+    ['Eliška bydlí na táboře ve stanu se dvěma dívkami.', 'A', 'S Klárou a Ninou.'],
+    ['Na výletě na zříceninu jim celý den svítilo slunce.', 'N', 'Cestou zpátky začalo pršet.'],
+    ['Eliška věří, že v lese straší bílá paní.', 'N', '„Já tomu nevěřím.“'],
+    ['Eliška si stěžuje na snídaňovou kaši.', 'A', '„kaše k snídani se nedá jíst“'],
+  ]),
+  multi('19', 'c3.2', `${DOPIS}Z prvního podtrženého úseku vypiš <b>předmět</b>, z druhého <b>příslovečné určení času</b> a <b>příslovečné určení místa</b>. Piš jednotlivá slova bez předložek.`, ['nás', 'večer', 'ohně'], 3,
+    'Budí (koho?) <b>nás</b>; usušili se (kdy?) <b>večer</b>, (kde?) u <b>ohně</b>.'),
+  mc('20', 'c4.2', `${DOPIS}Které slovo je v kontextu textu <b>synonymem</b> slova <i>legrace</i>?`,
+    ['nuda', 'zábava', 'strach', 'hádka'], 'B',
+    'Legrace = <b>zábava</b>.'),
+  mc('21', 'c6.5', `${DOPIS}Kdo podle textu tvrdí, že loni někdo potkal bílou paní?`,
+    ['Eliška', 'Bára', 'Nina', 'vedoucí'], 'C',
+    '„Nina tvrdí… Prý loni někdo potkal…“'),
+  mc('22', 'c2.3', `${DOPIS}Které podstatné jméno z textu je <b>pomnožné</b> (má jen tvary množného čísla)?`,
+    ['kaše', 'hra', 'prázdninách', 'tábor'], 'C',
+    '<b>Prázdniny</b> mají jen množné číslo (jedny prázdniny).'),
+  mc('23', 'c5.3', `${DOPIS}Které tvrzení o výchozím textu je pravdivé?`,
+    ['Jde o osobní dopis, pisatelka v něm používá běžné hovorové výrazy.', 'Jde o úřední dopis, pisatelka v něm používá jen spisovné výrazy.', 'Jde o pohádku vyprávěnou ve 3. osobě.', 'Jde o zprávu z novin.'], 'A',
+    'Oslovení, pozdrav a podpis kamarádce, výrazy jako <i>super</i> → <b>osobní dopis</b>.'),
+  mc('24', 'c3.6', 'Ve kterém souvětí je správně zapsána interpunkce?',
+    ['Pokud nebude pršet půjdeme na výlet.', 'Babička, která bydlí na vesnici, chová slepice.', 'Nevěděl jsem, co mám dělat a proto jsem mlčel.', 'Řekla, že přijde ale nakonec nepřišla.'], 'B',
+    'A: …pršet<b>,</b> půjdeme. C: …dělat<b>,</b> a proto. D: …přijde<b>,</b> ale.'),
+  yn('25', 'c6.1', `${PLAST}Rozhodni o každém tvrzení, zda z textu jednoznačně vyplývá (ANO), nebo ne (NE).`, [
+    ['Plastové lahve se rozkládají stovky let.', 'A', 'První věta textu.'],
+    ['Z vytříděného plastu lze vyrobit oblečení.', 'A', 'Fleecovou mikinu.'],
+    ['Česko patří v třídění odpadu k nejhorším v Evropě.', 'N', 'Patří k nejlepším.'],
+    ['Všechen plast v Česku se recykluje.', 'N', 'Mnoho plastu skončí na skládkách.'],
+  ]),
+  mc('26', 'c3.5', `${PLAST}Jaký je významový poměr mezi větami v souvětí <i>Česko patří v třídění odpadu k nejlepším v Evropě, přesto skončí mnoho plastu na skládkách</i>?`,
+    ['slučovací', 'odporovací', 'důsledkový', 'vylučovací'], 'B',
+    '<b>přesto</b> = proti očekávání → odporovací.'),
+  mc('27', 'c4.2', `${PLAST}Které tvrzení o slovech tučně vyznačených v textu je pravdivé?`,
+    ['Antonymem slova kupovat je slovo prodávat, synonymem slova prospěje je slovo pomůže.', 'Antonymem slova kupovat je slovo nakupovat, synonymem slova prospěje je slovo pomůže.', 'Antonymem slova kupovat je slovo prodávat, synonymem slova prospěje je slovo uškodí.', 'Antonymem slova kupovat je slovo nakupovat, synonymem slova prospěje je slovo uškodí.'], 'A',
+    'Kupovat × <b>prodávat</b>; prospěje = <b>pomůže</b>.'),
+  mc('28', 'c6.3', `${PLAST}Co je hlavním cílem textu?`,
+    ['pobavit čtenáře příběhem o lahvi', 'přesvědčit čtenáře, aby méně používal plasty', 'popsat výrobu fleecové mikiny', 'pozvat čtenáře na výstavu'], 'B',
+    'Autor říká „myslím si, že bychom měli… méně kupovat“ a radí, jak na to.'),
+  txt('29.1', 'c2.4', 'Napiš 2. stupeň přídavného jména <b>zlý</b>.', ['horší'], 'zlý – <b>horší</b> – nejhorší.'),
+  txt('29.2', 'c2.2', 'Napiš 7. pád množného čísla slova <b>oko</b> (část těla).', ['očima'], 'S <b>očima</b> (dvojné číslo).'),
+  match('30', 'c4.6', 'Přiřaď ke slovům (30.1–30.4) způsob, jakým vznikla (A–E). Žádnou možnost nepřiřazuj víckrát.', [
+    ['vodopád', 'B', 'voda + pád = <b>skládání</b>.'],
+    ['zahrádka', 'A', 'zahrada + přípona -ka = <b>odvozování</b>.'],
+    ['ZŠ', 'C', 'základní škola = <b>zkratka</b>.'],
+    ['ČEDOK', 'D', 'Čte se jako slovo = <b>zkratkové slovo</b>.'],
+  ], ['odvozování', 'skládání', 'zkratka (čte se po písmenech)', 'zkratkové slovo (čte se jako slovo)', 'přejímání z cizího jazyka']),
+]);
