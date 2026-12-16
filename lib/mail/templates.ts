@@ -1,5 +1,5 @@
 // E-maily mimo přihlášení (pozvánka rodič–dítě, potvrzení platby). Stejný vzhled jako šablony v supabase/templates/.
-const P = '#6D4AFF', G = '#16A34A', INK = '#1B1440', MUTED = '#5B5877';
+const P = '#6D4AFF', INK = '#1B1440', MUTED = '#5B5877';
 const SITE = () => (process.env.NEXT_PUBLIC_SITE_URL || 'https://prijato.eu').replace(/\/$/, '');
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -11,23 +11,22 @@ function layout({ pre, h, lead, cta, url, note }: Parts): string {
   const u = esc(url);
   return `<!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>Přijato</title></head>
-<body style="margin:0;padding:0;background:#F4F2FB">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#F4F2FB">${esc(pre)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F2FB"><tr><td align="center" style="padding:28px 12px">
+<body style="margin:0;padding:0;background:#EFECFA">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#EFECFA">${esc(pre)}&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#EFECFA"><tr><td align="center" style="padding:32px 12px">
 <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="width:100%;max-width:560px">
-<tr><td align="center" style="padding:0 0 18px"><span style="font:800 34px/1 Arial Black,Arial,Helvetica,sans-serif;color:${P};letter-spacing:-1px">P<span style="color:${G};font-size:24px;vertical-align:4px">&#10003;</span>řijato</span></td></tr>
-<tr><td style="background:#FFFFFF;border-radius:20px;border:1px solid #E6E2F5">
- <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
- <tr><td style="height:6px;background:${P};border-radius:20px 20px 0 0;font-size:0;line-height:0">&nbsp;</td></tr>
- <tr><td style="padding:32px 32px 8px;font-family:Arial,Helvetica,sans-serif">
-  <h1 style="margin:0 0 12px;font:800 26px/1.25 Arial,Helvetica,sans-serif;color:${INK}">${h}</h1>
-  <p style="margin:0 0 24px;font:16px/24px Arial,Helvetica,sans-serif;color:${MUTED}">${lead}</p>
-  <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 24px"><tr><td align="center" bgcolor="${P}" style="border-radius:14px"><a href="${u}" style="display:inline-block;padding:16px 30px;font:800 17px/1 Arial,Helvetica,sans-serif;color:#FFFFFF;text-decoration:none;border-radius:14px">${esc(cta)}</a></td></tr></table>
- </td></tr>
- <tr><td style="padding:12px 32px 30px;font:13px/20px Arial,Helvetica,sans-serif;color:#8A87A3">${note}<br><br>Tlačítko nefunguje? Vlož tento odkaz do prohlížeče:<br><a href="${u}" style="color:${P};word-break:break-all">${u}</a></td></tr>
- </table>
+<tr><td bgcolor="${P}" style="background:${P};border-radius:20px 20px 0 0;padding:30px 32px 28px">
+ <div style="font:800 32px/1 Arial,Helvetica,sans-serif;color:#FFFFFF;letter-spacing:-1px">P<span style="color:#4ADE80;font-size:23px;vertical-align:3px">&#10003;</span>řijato</div>
+ <div style="font:14px/20px Arial,Helvetica,sans-serif;color:#DDD6FF;padding-top:6px">Cermat tě nezaskočí.</div>
 </td></tr>
-<tr><td align="center" style="padding:18px 12px 0;font:12px/18px Arial,Helvetica,sans-serif;color:#8A87A3"><b style="color:${MUTED}">Přijato</b> · příprava na přijímačky z matematiky a češtiny<br>Přijato není oficiální aplikace Cermatu (CZVV).</td></tr>
+<tr><td style="background:#FFFFFF;border-radius:0 0 20px 20px;padding:36px 32px 32px">
+ <h1 style="margin:0 0 14px;font:800 26px/1.25 Arial,Helvetica,sans-serif;color:${INK}">${h}</h1>
+ <p style="margin:0 0 28px;font:16px/26px Arial,Helvetica,sans-serif;color:${MUTED}">${lead}</p>
+ <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 30px"><tr><td align="center" bgcolor="${P}" style="background:${P};border-radius:12px"><a href="${u}" style="display:inline-block;padding:16px 32px;font:700 16px/1 Arial,Helvetica,sans-serif;color:#FFFFFF;text-decoration:none;border-radius:12px">${esc(cta)}</a></td></tr></table>
+ <p style="margin:0;font:13px/20px Arial,Helvetica,sans-serif;color:#8A87A3">${note}</p>
+ <p style="margin:14px 0 0;font:13px/20px Arial,Helvetica,sans-serif;color:#8A87A3">Tlačítko nefunguje? Vlož tento odkaz do prohlížeče:<br><a href="${u}" style="color:${P};word-break:break-all">${u}</a></p>
+</td></tr>
+<tr><td align="center" style="padding:20px 12px 0;font:12px/18px Arial,Helvetica,sans-serif;color:#8A87A3">Přijato není oficiální aplikace Cermatu (CZVV).</td></tr>
 </table></td></tr></table></body></html>
 `;
 }
