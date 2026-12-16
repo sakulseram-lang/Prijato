@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { TESTS } from '@/lib/content';
-import { NAN, CZ_NAN, CZ_TEST_KEYS, nextCzKey, nextMathKey } from '@/lib/nextTests';
+import { NAN, CZ_NAN, nextCzKey, nextMathKey } from '@/lib/nextTests';
 import { useProgress, type Progress, type TestResult } from '@/lib/client/progress';
 import { useAccess } from '@/lib/client/access';
 import { GoalStrip } from '@/components/GoalStrip';
@@ -65,9 +65,7 @@ export function TestsHub() {
         <section className="card sjcard sjwide" style={sty(MATH)}><Head m />
           <Paid locked={lockedMa} title="Test nanečisto z matiky" lead="Přesně podle Cermatu: stejné typy úloh, obtížnost, bodování i 70 minut. Po odevzdání podrobný rozbor." next={nx} A={A} /></section>
         <section id="cestina" className="card sjcard sjwide" style={sty(CZ)}><Head m={false} />
-          <Paid locked={lockedCz} title="Test nanečisto z češtiny" lead={`Podle přijímaček z let 2021–2026: stejné typy úloh, chytáky, bodování i 60 minut. Po odevzdání rozbor každé úlohy.`} next={nxc} A={C} />
-          <details className="sjlockbox" style={{ marginTop: 12 }}><summary style={{ cursor: 'pointer' }}><b>📖 Kratší testy z modulů češtiny (20 minut)</b></summary>
-            <div style={{ display: 'grid', gap: 6, marginTop: 8 }}>{CZ_TEST_KEYS.map((k) => { const r = (p.results[k] ?? [])[0]; return <Link key={k} className="btn" href={`/test/${k}`} style={{ justifyContent: 'space-between' }}><span>{TESTS[k].full}</span><small>{r ? `${pc(r)} %` : 'nepsáno'}</small></Link>; })}</div></details></section>
+          <Paid locked={lockedCz} title="Test nanečisto z češtiny" lead={`Podle přijímaček z let 2021–2026: stejné typy úloh, chytáky, bodování i 60 minut. Po odevzdání rozbor každé úlohy.`} next={nxc} A={C} /></section>
       </div>
       <section className="card" style={{ padding: 24, display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
         <span className="ticon" style={{ background: '#0F9F8F', width: 44, height: 44, fontSize: 22 }}>🧪</span>
