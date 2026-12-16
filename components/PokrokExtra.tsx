@@ -2,7 +2,6 @@
 // Můj pokrok: testy z češtiny a souhrnné testy. Matematika i denní procvičování jsou v pk-html (z prototypu).
 import Link from 'next/link';
 import { TESTS } from '@/lib/content';
-import { dayNo } from '@/lib/engine/leitner';
 import { useProgress, type Progress, type TestResult } from '@/lib/client/progress';
 
 const pc = (a: { got: number; max: number }) => Math.round((a.got / a.max) * 100);
@@ -49,25 +48,6 @@ export function CombinedStats() {
       <div className="pastlist">{C.slice().reverse().map((x, k) => { const t = tot[C.length - 1 - k]; return (
         <Link key={x.c.at} className="pastrow" href={`/souhrnny-test/vysledek?at=${x.c.at}`}><span className="pastn"><b>Souhrnný test</b><span className="small muted">{new Date(x.c.at).toLocaleDateString('cs-CZ')} · matika {pc(x.m)} % · čeština {pc(x.j)} %</span></span><span className="pastbar"><i style={{ width: `${Math.max(3, t)}%`, background: cl(t) }} /></span><b className="pasts" style={{ color: cl(t) }}>{t} %</b></Link>); })}</div>
       <p className="small muted" style={{ margin: 0 }}>Body z těchto testů se počítají i do Matematiky a Češtiny zvlášť.</p>
-    </section>
-  );
-}
-
-/** Procvičování navíc (mini-testy a kartičky mimo denní dávku): počty za dny a za posledních 14 dní. Série dní se jím nemění. */
-export function ExtraPractice({ subject }: { subject: 'ma' | 'cj' }) {
-  const p = useProgress();
-  const log = (subject === 'cj' ? p.extraCj : p.extra) ?? {}, daily = (subject === 'cj' ? p.logCj : p.log) ?? {}, today = dayNo();
-  const days = Object.keys(log).map(Number), tot = days.reduce((s, d) => s + log[d].n, 0), ok = days.reduce((s, d) => s + log[d].ok, 0);
-  const href = subject === 'cj' ? '/cestina' : '/prehled';
-  if (!tot) return <Empty icon="➕" h="Zatím žádné procvičování navíc" t="Mini-testy a kartičky z lekcí se počítají sem. Série dní se jimi nemění, ale uvidíš tu, kolik jsi toho procvičil navíc." href={href} btn="Vybrat lekci" />;
-  const cal = Array.from({ length: 14 }, (_, k) => today - 13 + k);
-  const week = cal.slice(7).reduce((s, d) => s + (log[d]?.n ?? 0), 0);
-  return (
-    <section className="card pkc">
-      <div className="anhead"><h2>Procvičování navíc · {subject === 'cj' ? 'čeština' : 'matematika'}</h2><span className="small muted">Mini-testy a kartičky mimo denní dávku.</span></div>
-      <Tiles items={[[String(days.length), plural(days.length, 'den navíc', 'dny navíc', 'dní navíc')], [String(tot), plural(tot, 'odpověď', 'odpovědi', 'odpovědí')], [`${Math.round((ok / tot) * 100)} %`, 'správně'], [String(week), 'za posledních 7 dní']]} />
-      <div><b>Posledních 14 dní</b> <span className="small muted">(denní dávka + navíc)</span>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7,minmax(0,1fr))', gap: 6, marginTop: 8 }}>{cal.map((d) => { const e = log[d], l = daily[d]; return <span key={d} className={`cell ${e || l ? (e ? 'g' : 'cur') : ''}`} style={{ cursor: 'default', fontSize: 12, width: 'auto' }} title={`${l?.n ?? 0} v denní dávce, ${e?.n ?? 0} navíc`}>{e || l ? `${l?.n ?? 0}+${e?.n ?? 0}` : '–'}</span>; })}</div></div>
     </section>
   );
 }

@@ -12,7 +12,7 @@ import { CZ_IDS, lessonName as czName } from '@/lib/content';
 import { makePk } from '@/lib/client/pk-html';
 import schoolsData from '@/content/data/schools.json';
 import { DifficultyStat } from '@/components/DifficultyStat';
-import { CombinedStats, CzTests, ExtraPractice } from '@/components/PokrokExtra';
+import { CombinedStats, CzTests } from '@/components/PokrokExtra';
 
 const LV3 = [{ n: 'Nezačato', c: '#8A86A3', bg: 'var(--soft)' }, { n: 'Nejde ti', c: '#DC2626', bg: '#FDECEC' }, { n: 'Učíš se', c: '#D97706', bg: '#FFF4DB' }, { n: 'Umíš', c: '#16A34A', bg: '#E7F7EC' }];
 const esc = (t: unknown) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
@@ -73,12 +73,11 @@ export function ProgressView({ parent = false, preview = false }: { parent?: boo
         : real ? <p className="small muted" style={{ margin: 0 }}><button type="button" className="linkbtn" onClick={() => setDemo(true)}>Ukázat ukázková data</button></p> : null}
       <Seg v={tab} set={setTab} items={[['testy', '📝 Testy nanečisto'], ['denni', '🔥 Denní procvičování']]} />
       {tab === 'testy' ? <Seg v={sub} set={setSub} items={SUBS} /> : <Seg v={dsub} set={setDsub} items={DSUBS} />}
-      {tab === 'denni' && <p className="small" style={{ margin: 0, padding: '10px 14px', borderRadius: 12, background: 'var(--blueT)', color: 'var(--blueD)' }}>Denní procvičování má dvě části: <b>8 příkladů z matematiky</b> a <b>8 příkladů z češtiny</b> každý den. Vynechané dny se nesčítají. Dole najdeš i <b>procvičování navíc</b> (mini-testy a kartičky).</p>}
+      {tab === 'denni' && <p className="small" style={{ margin: 0, padding: '10px 14px', borderRadius: 12, background: 'var(--blueT)', color: 'var(--blueD)' }}>Denní procvičování má dvě části: <b>8 příkladů z matematiky</b> a <b>8 příkladů z češtiny</b> každý den. Vynechané dny se nesčítají. Do statistik se počítá i procvičování navíc (mini-testy a kartičky).</p>}
       {tab === 'denni' && !demo && <DifficultyStat subject={dsub === 'cj' ? 'cj' : 'ma'} />}
       {tab === 'testy' && sub === 'cj' && <CzTests />}
       {tab === 'testy' && sub === 'obe' && <CombinedStats />}
       {((tab === 'testy' && sub === 'ma') || tab === 'denni') && <div onClick={onClick} style={{ display: 'flex', flexDirection: 'column', gap: 18 }} dangerouslySetInnerHTML={{ __html: html }} />}
-      {tab === 'denni' && !demo && !preview && <ExtraPractice subject={dsub as 'ma' | 'cj'} />}
     </>
   );
 }
