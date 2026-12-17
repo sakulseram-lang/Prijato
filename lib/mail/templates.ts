@@ -1,7 +1,7 @@
 // E-maily mimo přihlášení (pozvánka rodič–dítě, potvrzení platby). Stejný vzhled jako šablony v supabase/templates/.
 const F = "'Plus Jakarta Sans','Segoe UI','Helvetica Neue',Arial,sans-serif";
 const P = '#6D4AFF', INK = '#1B1440', MUTED = '#5B5877';
-const SITE = () => (process.env.NEXT_PUBLIC_SITE_URL || 'https://prijato.cz').replace(/\/$/, '');
+const SITE = () => (process.env.NEXT_PUBLIC_SITE_URL || 'https://prijato.eu').replace(/\/$/, '');
 
 export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 

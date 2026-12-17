@@ -42,7 +42,7 @@ Pořadí je důležité. Dělej jeden úkol naráz. Před každým úkolem napi�
 ## Ostatní
 - [ ] 12. E-maily (potvrzení registrace, propojení, platba) přes Brevo nebo Resend.
   Hotovo když: po registraci přijde testovací e-mail.
-  Stav: šablony Supabase Auth (`supabase/templates/`, nahrát `scripts/apply-email-config.mjs`), pozvánka (`/api/pozvanka-email`) a šablona platby (`lib/mail/`) hotové. Chybí účet u Resendu, DNS prijato.cz a env `RESEND_API_KEY`, `NEXT_PUBLIC_SITE_URL`; platbu napojit na webhook v bodu 10.
+  Stav: šablony Supabase Auth (`supabase/templates/`, nahrát `scripts/apply-email-config.mjs`), pozvánka (`/api/pozvanka-email`) a šablona platby (`lib/mail/`) hotové. Chybí účet u Resendu, DNS prijato.eu a env `RESEND_API_KEY`, `NEXT_PUBLIC_SITE_URL`; platbu napojit na webhook v bodu 10.
 
 - [x] 13. Čeština: lekce a testy podle osnovy `CMODS`.
   Hotovo když: každý modul češtiny má aspoň jednu lekci a mini-test.
@@ -54,5 +54,5 @@ Pořadí je důležité. Dělej jeden úkol naráz. Před každým úkolem napi�
   Hotovo když: každá funkce, kterou web slibuje, funguje na ostré verzi.
 
 ## Mimo Claude Code (dělá provozovatel)
-- Doplnit placeholder `[IČO]` (čeká se na přidělení; 7 dní vrácení a kontakt@prijato.cz už jsou doplněné).
+- Doplnit placeholder `[IČO]` (čeká se na přidělení; 7 dní vrácení a kontakt@prijato.eu už jsou doplněné).
 - Zásady ochrany údajů a podmínky (souhlas rodiče pod 15 let) nechat zkontrolovat právníkem.

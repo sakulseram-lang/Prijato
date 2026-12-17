@@ -4,7 +4,7 @@ import type { Mail } from './templates';
 export async function sendMail(to: string, mail: Mail): Promise<boolean> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return false;
-  const from = process.env.MAIL_FROM || 'Přijato <info@prijato.cz>';
+  const from = process.env.MAIL_FROM || 'Přijato <info@prijato.eu>';
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',

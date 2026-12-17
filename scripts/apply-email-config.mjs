@@ -1,4 +1,4 @@
-// Nastaví v Supabase vlastní SMTP (odesílatel z prijato.cz) a nahraje české šablony z supabase/templates/.
+// Nastaví v Supabase vlastní SMTP (odesílatel z prijato.eu) a nahraje české šablony z supabase/templates/.
 // Spuštění (klíč nikam neukládej do gitu):
 //   SUPABASE_ACCESS_TOKEN=sbp_... SMTP_PASS=re_... node scripts/apply-email-config.mjs
 // Výchozí je Resend (smtp.resend.com, uživatel "resend", heslo = API klíč). Jiné služby: SMTP_HOST, SMTP_PORT, SMTP_USER.
@@ -9,7 +9,7 @@ if (!pass) { console.error('Chybí SMTP_PASS (API klíč služby pro e-maily).')
 const dir = new URL('../supabase/templates/', import.meta.url);
 const subjects = JSON.parse(fs.readFileSync(new URL('subjects.json', dir), 'utf8'));
 const body = {
-  smtp_admin_email: process.env.SMTP_FROM || 'info@prijato.cz',
+  smtp_admin_email: process.env.SMTP_FROM || 'info@prijato.eu',
   smtp_sender_name: 'Přijato',
   smtp_host: process.env.SMTP_HOST || 'smtp.resend.com',
   smtp_port: process.env.SMTP_PORT || '465',
