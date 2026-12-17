@@ -6,7 +6,7 @@ import { NoAuth } from '@/components/NoAuth';
 import { AuthShell } from '@/components/AuthShell';
 import { PasswordInput, Spinner } from '@/components/PasswordInput';
 
-export function LoginForm({ linkError, onTab, onDone }: { linkError?: boolean; onTab?: (t: 'reg' | 'log') => void; onDone?: () => void } = {}) {
+export function LoginForm({ linkError, next, onTab, onDone }: { linkError?: boolean; next?: string; onTab?: (t: 'reg' | 'log') => void; onDone?: () => void } = {}) {
   const [err, setErr] = useState(linkError ? 'Odkaz z e-mailu už neplatí. Pokud jsi e-mail už potvrdil, stačí se přihlásit heslem. Jinak si pošli nový odkaz.' : '');
   const [busy, setBusy] = useState(false);
   if (!authConfigured()) return <NoAuth />;
@@ -18,7 +18,7 @@ export function LoginForm({ linkError, onTab, onDone }: { linkError?: boolean; o
     const { error } = await supabaseBrowser().auth.signInWithPassword({ email: String(f.get('email')).trim(), password: String(f.get('password')) });
     if (error) { setBusy(false); setErr('E-mail nebo heslo nesedí, nebo účet ještě není potvrzený e-mailem.'); return; }
     // Tlačítko zůstane zablokované (kolečko), dokud se stránka nepřepne: jinak to vypadá, že se nic neděje, a člověk klikne znovu.
-    if (onDone) { onDone(); setBusy(false); } else window.location.assign('/ucet');
+    if (onDone) { onDone(); setBusy(false); } else window.location.assign(next || '/ucet');
   };
   return (
     <AuthShell tab="log" onTab={onTab}>

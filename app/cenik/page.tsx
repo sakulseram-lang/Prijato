@@ -20,6 +20,11 @@ texts = sure(texts, />čeština ∞</, `>čeština ${CZ_NAN.length}<`);
 texts = sure(texts, />oba ∞</, `>oba, přes ${Math.floor((NAN.length + CZ_NAN.length - 1) / 10) * 10}<`);
 texts = sure(texts, /<li>(?:(?!<li>).)*?E-mail rodičům každých 10 dní<\/span><\/li>/, '');
 texts = sure(texts, /<tr><td[^>]*>E-mail rodičům každých 10 dní<\/td>.*?<\/tr>/, '');
+// Tlačítka „Vybrat …“ vedou rovnou na platbu (v prototypu vedla na přehled).
+const buy = (s2: string, label: string, plan: string) => sure(s2, new RegExp(`href="/prehled">${label}`, 'g'), `href="/koupit?plan=${plan}">${label}`);
+texts = buy(texts, 'Vybrat matiku', 'ma');
+texts = buy(texts, 'Vybrat češtinu', 'cz');
+texts = buy(texts, 'Vybrat Komplet', 'komplet');
 // Kotva, na kterou míří „Ceník a balíčky“ z úvodní stránky.
 const html = texts.replace('<div class="pkgs">', '<div class="pkgs" id="balicky" style="scroll-margin-top:110px">');
 
