@@ -33,7 +33,7 @@ Pořadí je důležité. Dělej jeden úkol naráz. Před každým úkolem napi�
 - [x] 9. Testy nanečisto (`CT.vstup`, `CT.n1–n3`), rozbor výsledku a denní procvičování.
   Hotovo když: test se dá dokončit a výsledek ukáže body, čas a doporučení.
 
-- [ ] 10. Balíčky a zámky: zdarma / Matematika / Čeština / Komplet. Platby přes Stripe nebo GoPay.
+- [ ] 10. (kód hotový, čeká na ostré GoPay: IČO + smlouva) Balíčky a zámky: zdarma / Matematika / Čeština / Komplet. Platby přes Stripe nebo GoPay.
   Hotovo když: bez předplatného je vidět jen zdarma obsah a po zaplacení se odemknou další lekce.
 
 - [x] 11. Přehled dítěte pro rodiče (bez přístupu k nastavení účtu žáka).
@@ -54,5 +54,5 @@ Pořadí je důležité. Dělej jeden úkol naráz. Před každým úkolem napi�
   Hotovo když: každá funkce, kterou web slibuje, funguje na ostré verzi.
 
 ## Mimo Claude Code (dělá provozovatel)
-- Doplnit placeholdery `[CENA]`, `[14] dní`, `[E-MAIL]`, `[IČO]`.
+- Doplnit placeholder `[IČO]` (čeká se na přidělení; 7 dní vrácení a kontakt@prijato.eu už jsou doplněné).
 - Zásady ochrany údajů a podmínky (souhlas rodiče pod 15 let) nechat zkontrolovat právníkem.

@@ -19,7 +19,7 @@ export function PackageOffer({ subject, loggedIn, free }: { subject: OfferFor; l
       <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 8 }}>
         {pkg.items.map((x) => <li key={x} style={{ display: 'flex', gap: 10 }}><span style={{ color: '#16A34A', fontWeight: 800 }}>✓</span><span>{x}</span></li>)}
       </ul>
-      <p className="small muted" style={{ margin: 0 }}>Platíš jednou, nic se samo neobnovuje. Když ti balíček do [14] dní nevyhovuje, vrátíme celou částku. Bez vysvětlování.</p>
+      <p className="small muted" style={{ margin: 0 }}>Platíš jednou, nic se samo neobnovuje. Když ti balíček do 7 dní nevyhovuje, vrátíme celou částku. Bez vysvětlování.</p>
       <div className="navrow">
         <Link className="btn pri" href="/cenik" style={{ fontSize: 18, padding: '14px 24px' }}>Odemknout {pkg.name} →</Link>
         {free && <Link className="btn" href={free.href}>{free.label}</Link>}

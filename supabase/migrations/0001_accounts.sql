@@ -69,7 +69,7 @@ create table public.subscriptions (
   status              text not null default 'active' check (status in ('active', 'refunded')),
   paid_at             timestamptz not null default now(),
   valid_until         date not null,                                   -- do kdy platí (konec sezóny přijímaček)
-  guarantee_until     timestamptz not null                             -- do kdy lze vrátit peníze ([14] dní)
+  guarantee_until     timestamptz not null                             -- do kdy lze vrátit peníze (7 dní)
 );
 create index on public.subscriptions (beneficiary_id) where status = 'active';
 alter table public.subscriptions enable row level security;
