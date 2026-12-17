@@ -71,3 +71,8 @@
 
 ## Čeština 2026/27
 Moduly 1–6 hotové (37 lekcí, testy cj1–cj6). Chytáky zkráceny na 3–4 jasné položky; nadstavbové termíny (přístavek, doplněk, neshodný přívlastek, doplňková věta) odstraněny podle specifikace Cermat JPZ ČJL 2026/27.
+
+## Platby (Stripe)
+- `/koupit?plan=matematika|cestina|komplet` → `POST /api/checkout` (Stripe Checkout, cena z `lib/prices.ts`; rodič platí za propojené dítě) → webhook `POST /api/stripe-webhook` (ověření podpisu, idempotence přes `payment_events`, zápis do `subscriptions`, e-mail `paymentEmail`, vrácení peněz `charge.refunded` → `status = refunded`).
+- Potřebuje `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL` a `PAYWALL=1`. Ve Stripe přidat webhook na `<web>/api/stripe-webhook` (události `checkout.session.completed`, `charge.refunded`).
+- Platnost do `SEASON_END` (výchozí 30. 6.), garance `GUARANTEE_DAYS` (výchozí 14). Před spuštěním vyzkoušet testovací platbou (karta 4242…).

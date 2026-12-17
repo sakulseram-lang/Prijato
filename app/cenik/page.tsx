@@ -21,6 +21,9 @@ texts = sure(texts, />oba ∞</, `>oba, přes ${Math.floor((NAN.length + CZ_NAN.
 texts = sure(texts, /<li>(?:(?!<li>).)*?E-mail rodičům každých 10 dní<\/span><\/li>/, '');
 texts = sure(texts, /<tr><td[^>]*>E-mail rodičům každých 10 dní<\/td>.*?<\/tr>/, '');
 // Kotva, na kterou míří „Ceník a balíčky“ z úvodní stránky.
+texts = sure(texts, /href="\/prehled">Vybrat matiku/, 'href="/koupit?plan=matematika">Vybrat matiku');
+texts = sure(texts, /href="\/prehled">Vybrat češtinu/, 'href="/koupit?plan=cestina">Vybrat češtinu');
+texts = sure(texts, /href="\/prehled">Vybrat Komplet/, 'href="/koupit?plan=komplet">Vybrat Komplet');
 const html = texts.replace('<div class="pkgs">', '<div class="pkgs" id="balicky" style="scroll-margin-top:110px">');
 
 export default function Page() { return <StaticPage html={html} />; }
