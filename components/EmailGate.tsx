@@ -6,7 +6,15 @@ import { TERMS_VERSION } from '@/lib/legal';
 import { NoAuth } from '@/components/NoAuth';
 
 /** Přihlášení jen e-mailem, bez hesla: pošleme odkaz, po kliknutí se člověk vrátí na `next`. Funguje pro nový i stávající účet. */
-export function EmailForm({ next }: { next?: string }) {
+export function EmailForm({ next, formal, note }: { next?: string; formal?: boolean; note?: string }) {
+  // formal: vykání (stránka pro koupi, kde platí hlavně rodiče). Účet, který vznikne, je účet žáka, na kterém se bude učit.
+  const t = formal ? {
+    err: 'Odkaz se nepodařilo poslat. Zkontrolujte e-mail a zkuste to za chvíli znovu.', sent: 'Poslali jsme vám odkaz na', back: 'Klikněte na něj a vrátíte se sem k platbě. Když ho nevidíte, podívejte se do spamu.',
+    other: 'Poslat na jiný e-mail', label: 'Váš e-mail', u15: 'Účet bude používat dítě mladší 15 let (pak je potřeba souhlas rodiče)', btn: 'Pokračovat k platbě', note: 'Stačí e-mail, žádné heslo. Pošleme vám odkaz.',
+  } : {
+    err: 'Odkaz se nepodařilo poslat. Zkontroluj e-mail a zkus to za chvíli znovu.', sent: 'Poslali jsme ti odkaz na', back: 'Klikni na něj a hned se vrátíš sem. Když ho nevidíš, mrkni do spamu.',
+    other: 'Poslat na jiný e-mail', label: 'Tvůj e-mail', u15: 'Je mi méně než 15 let (pak bude potřeba souhlas rodiče)', btn: 'Pokračovat e-mailem →', note: 'Stačí jen e-mail, žádné heslo ani karta. Pošleme ti odkaz.',
+  };
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState('');
@@ -27,25 +35,25 @@ export function EmailForm({ next }: { next?: string }) {
       },
     });
     setBusy(false);
-    if (error) { setMsg({ ok: false, t: 'Odkaz se nepodařilo poslat. Zkontroluj e-mail a zkus to za chvíli znovu.' }); return; }
+    if (error) { setMsg({ ok: false, t: t.err }); return; }
     setSentTo(email);
   };
 
   if (sentTo) return (
     <div className="fb ok" role="status" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <b className="t">📬 Poslali jsme ti odkaz na {sentTo}</b>
-      <span>Klikni na něj a hned se vrátíš sem. Když ho nevidíš, mrkni do spamu.</span>
-      <button type="button" className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => setSentTo('')}>Poslat na jiný e-mail</button>
+      <b className="t">{formal ? '' : '📬 '}{t.sent} {sentTo}</b>
+      <span>{t.back}</span>
+      <button type="button" className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => setSentTo('')}>{t.other}</button>
     </div>
   );
   return (
     <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <label className="fl"><span className="small muted">Tvůj e-mail</span><input className="gin" name="email" type="email" required autoComplete="email" placeholder="jmeno@gmail.com" /></label>
-      <label className="fchk"><input type="checkbox" name="under15" /><span>Je mi méně než 15 let (pak bude potřeba souhlas rodiče)</span></label>
+      <label className="fl"><span className="small muted">{t.label}</span><input className="gin" name="email" type="email" required autoComplete="email" placeholder="jmeno@gmail.com" /></label>
+      <label className="fchk"><input type="checkbox" name="under15" /><span>{t.u15}</span></label>
       <label className="fchk"><input type="checkbox" required /><span>Souhlasím s <Link href="/podminky">podmínkami</Link> a <Link href="/soukromi">zásadami ochrany osobních údajů</Link>.</span></label>
-      <button className="btn pri big" style={{ justifyContent: 'center' }} disabled={busy}>{busy ? 'Chvilku…' : 'Pokračovat e-mailem →'}</button>
+      <button className="btn pri big" style={{ justifyContent: 'center' }} disabled={busy}>{busy ? 'Chvilku…' : t.btn}</button>
       {msg && <p className="fb bad" role="status">{msg.t}</p>}
-      <p className="small muted" style={{ margin: 0 }}>Stačí jen e-mail, žádné heslo ani karta. Pošleme ti odkaz.</p>
+      <p className="small muted" style={{ margin: 0 }}>{note ?? t.note}</p>
     </form>
   );
 }

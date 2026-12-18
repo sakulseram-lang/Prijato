@@ -22,7 +22,7 @@ export function PackageOffer({ subject, loggedIn, free }: { subject: OfferFor; l
       </ul>
       <p className="small muted" style={{ margin: 0 }}>Platíš jednou, nic se samo neobnovuje. Když ti balíček do {SITE.vraceniDni} dnů nevyhovuje, vrátíme celou částku. Bez vysvětlování.</p>
       <div className="navrow">
-        <Link className="btn pri" href="/cenik" style={{ fontSize: 18, padding: '14px 24px' }}>Odemknout {pkg.name}</Link>
+        <Link className="btn pri" href={`/koupit?plan=${subject === 'ma' ? 'matematika' : subject === 'cz' ? 'cestina' : 'komplet'}`} style={{ fontSize: 18, padding: '14px 24px' }}>Odemknout {pkg.name}</Link>
         {free && <Link className="btn" href={free.href}>{free.label}</Link>}
       </div>
       {subject !== 'both' && (

@@ -202,7 +202,10 @@ html[data-komplet] .lp .lp-sell{display:none!important}
 .lp-plan .lp-btn,.lp-plan .lp-btn2{align-self:stretch}
 .lp-plan-full{background:var(--ink);border-color:var(--ink);color:#fff}
 .lp-plan-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;align-self:stretch}
-.lp-plan-top span{font-size:15px;color:#C9C3E6}
+.lp-plan-top a{font-size:15px;color:#DAD6EE;text-decoration:underline;text-underline-offset:3px}
+.lp-plan-top a:hover{color:#fff}
+.lp-plan-free{align-self:center;display:inline-flex;align-items:center;min-height:44px;margin-top:-8px;color:#fff;font-size:16px;font-weight:700;text-decoration:underline;text-decoration-color:rgba(255,255,255,.5);text-underline-offset:4px}
+.lp-plan-free:hover{text-decoration-color:#fff}
 .lp-plan-full .lp-plan-price span{color:#C9C3E6}
 .lp-plan-back{font-size:15px;line-height:1.45;color:#DAD6EE}
 .lp-why2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:28px 56px}
