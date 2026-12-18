@@ -4,8 +4,10 @@
 import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { TESTS, LESSON_META } from '@/lib/content';
-import { dayNo } from '@/lib/engine/leitner';
-import { useProgress } from '@/lib/client/progress';
+import { dayNo, skillLevel, streakLength } from '@/lib/engine/leitner';
+import { LessonsProgress } from '@/components/LessonsProgress';
+import './dash.css';
+import { useProgress, type Progress } from '@/lib/client/progress';
 import { LESSON_IDS } from '@/components/DailyPractice';
 import { CZ_IDS, lessonName as czName } from '@/lib/content';
 // @ts-expect-error generovaný JS modul
@@ -19,7 +21,6 @@ const esc = (t: unknown) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;'
 const mss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const lname = (id: string) => `${id} ${LESSON_META[id]?.name ?? id}`;
 const ROUTES: Record<string, string> = { '#testy': '/testy', '#denni': '/denni', '#cil': '/cil', '#prehled': '/prehled', '#cenik': '/cenik' };
-const Seg = ({ v, set, items }: { v: string; set: (x: string) => void; items: [string, string][] }) => <div className="pkseg" role="tablist">{items.map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={v === k} className={v === k ? 'on' : ''} onClick={() => set(k)}>{l}</button>)}</div>;
 const SUBS: [string, string][] = [['ma', '🔢 Matematika'], ['cj', '📖 Čeština'], ['obe', '🧪 Souhrnné testy']];
 const DSUBS: [string, string][] = [['ma', '🔢 Matematika'], ['cj', '📖 Čeština']];
 
@@ -30,7 +31,7 @@ export function ProgressView({ parent = false, preview = false }: { parent?: boo
   const [sub, setSub] = useState('ma');
   const [dsub, setDsub] = useState('ma');
   const [demo, setDemo] = useState(preview);
-  const html = useMemo(() => {
+  const { html, kd, kdc } = useMemo(() => {
     const SDB = (schoolsData as any).SDB;
     const goalOf = () => ({ target: p.goal.points, schools: p.goal.schools.map((k) => SDB.o[+k]).filter(Boolean).map((o: any) => ({ name: `${SDB.s[o[0]][0]} · ${o[1]}`, body: o[3] })) });
     const goalTarget = () => { const g = goalOf(), mx = Math.max(0, ...g.schools.map((s: any) => +s.body || 0)); return g.target ? +g.target : mx ? Math.min(100, mx) : null; };
@@ -46,7 +47,7 @@ export function ProgressView({ parent = false, preview = false }: { parent?: boo
     const sec = (x: string) => x;
     const DC = demo ? pkCz.pkDemo() : { A: [], log: p.logCj ?? {}, skills: p.skills };
     const body = tab === 'testy' ? (sub === 'ma' ? pk.pkMath(D) : '') : dsub === 'ma' ? pk.pkDaily(D) : pkCz.pkDaily(DC).replace('Každý den 15 minut. Tady pak', 'Každý den 8 příkladů z češtiny. Tady pak').replace('href="#denni"', 'href="/denni-cj"');
-    return body.replace(/href="(#[a-z]+)(?:\/|")/g, (m: string, h: string) => (ROUTES[h] ? `href="${ROUTES[h]}"` : m)).replace(/href="#lekce\/([0-9.]+)"/g, 'href="/lekce/$1"');
+    return { kd: D as { A: { got: number; max: number; at: number }[]; log: Record<string, { n: number }>; skills: Progress['skills'] }, kdc: DC as { log: Record<string, { n: number }> }, html: body.replace(/href="(#[a-z]+)(?:\/|")/g, (m: string, h: string) => (ROUTES[h] ? `href="${ROUTES[h]}"` : m)).replace(/href="#lekce\/([0-9.]+)"/g, 'href="/lekce/$1"') };
   }, [p, tab, sub, demo, dsub]);
   const real = Object.values(p.results).some((l) => l.length) || Object.keys(p.log).length > 0 || Object.keys(p.logCj ?? {}).length > 0;
   const onClick = (e: React.MouseEvent) => {
@@ -54,14 +55,34 @@ export function ProgressView({ parent = false, preview = false }: { parent?: boo
     if (b) { e.preventDefault(); setDemo(b.dataset.pkdemo === '1'); }
   };
 
+  // čísla do úvodního pruhu: z dat dítěte, nebo z ukázky
+  const today = dayNo();
+  const mathA = kd.A.slice().sort((a, b) => a.at - b.at);
+  const lastA = mathA[mathA.length - 1], prevA = mathA[mathA.length - 2];
+  const diff = lastA && prevA ? lastA.got - prevA.got : null;
+  const week = [kd.log ?? {}, kdc.log ?? {}].reduce((s, L) => s + Object.entries(L).filter(([d]) => +d > today - 7).reduce((x, [, v]) => x + v.n, 0), 0);
+  const umi = [...LESSON_IDS, ...CZ_IDS].filter((id) => { const s = (kd.skills ?? {})[id]; return s && skillLevel(s) >= 4; }).length;
+  const streak = streakLength(p.streak, today);
+  const who = parent ? 'dítěte' : 'tvoje';
+
   return (
-    <>
-      {parent && <div className="rbanner">👨‍👩‍👧 Přehled dítěte. Vidíte jen pokrok, nic z nastavení účtu. <Link href="/ucet">Propojení rodič–dítě</Link></div>}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}><p className="eyebrow" style={{ margin: 0 }}>{parent ? 'Přehled dítěte' : 'Můj pokrok'}</p>
-        <h1 className="h1" style={{ margin: 0, fontSize: 'clamp(34px,5vw,52px)' }}>{parent ? 'Jak se dítěti daří' : 'Jak se zlepšuješ'}</h1>
-        <p className="muted" style={{ margin: 0, fontSize: 18, maxWidth: 760 }}>Všechny tvoje statistiky na jednom místě: jak ti rostou body v testech nanečisto, kde se zlepšuješ a kde body padají, jak stíháš čas, kolik chybí do cílové školy, kolik procvičuješ a co už umíš.</p></div>
+    <div className="dx">
+      <section className="dx-hero">
+        <div>
+          <span className="dx-eyebrow"><i />{parent ? 'Přehled dítěte · jen ke čtení' : 'Můj pokrok'}</span>
+          <h1>{parent ? <>Jak se dítěti <u>daří</u>.</> : <>Jak se <u>zlepšuješ</u>.</>}</h1>
+          <p>{parent ? 'Totéž, co vidí dítě v Mém pokroku: body v testech, kde ztrácí body, jak stíhá čas, kolik procvičuje. Navíc pokrok v lekcích.' : 'Body v testech nanečisto, kde ti body padají, jak stíháš čas, kolik chybí do cílové školy a kolik procvičuješ.'}</p>
+          {parent && <div className="dx-act"><Link className="btn" href="/ucet">Propojení a účet</Link></div>}
+        </div>
+        <div className="dx-kpis">
+          <div><b>{lastA ? `${lastA.got}/${lastA.max}` : '–'}{diff != null && diff !== 0 && <span className="dx-hand">{diff > 0 ? `+${diff}` : diff}</span>}</b><span>poslední test z matiky</span></div>
+          <div><b>🔥 {streak}</b><span>{streak === 1 ? 'den' : streak > 1 && streak < 5 ? 'dny' : 'dní'} v řadě</span></div>
+          <div><b>{week}</b><span>příkladů za posledních 7 dní</span></div>
+          <div><b>{umi}</b><span>témat {parent ? 'umí' : 'umíš'} (z {LESSON_IDS.length + CZ_IDS.length})</span></div>
+        </div>
+      </section>
       {preview && (
-        <section className="card" style={{ padding: 20, display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center', border: '2px solid #6D4AFF', background: 'linear-gradient(135deg,#fff 60%,#6D4AFF12)' }}>
+        <section className="dx-paper" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', boxShadow: '8px 9px 0 #6D4AFF' }}>
           <div style={{ flex: '1 1 340px', display: 'flex', flexDirection: 'column', gap: 6 }}>
             <b className="sg" style={{ fontSize: 20 }}>👀 Takhle bude vypadat tvůj pokrok</b>
             <span>{demo ? 'Prohlížíš si ukázková data (jako po 13 testech a pár měsících přípravy).' : 'Tohle jsou tvoje data ze vstupního testu.'} S balíčkem uvidíš tohle všechno o sobě: kde ztrácíš body, jak stíháš čas a kolik chybí do cílové školy.</span>
@@ -69,15 +90,18 @@ export function ProgressView({ parent = false, preview = false }: { parent?: boo
           <div className="navrow"><Link className="btn pri" href="/cenik">Odemknout statistiky →</Link>{real && <button type="button" className="btn" onClick={() => setDemo(!demo)}>{demo ? 'Moje data' : 'Ukázková data'}</button>}</div>
         </section>
       )}
-      {preview ? null : demo ? <div className="pkdemo">👀 Prohlížíš si <b>ukázková data</b>, takhle to bude vypadat po 13 testech a pár měsících přípravy. <button type="button" className="linkbtn" onClick={() => setDemo(false)}>Zpět na moje data</button></div>
+      {preview ? null : demo ? <div className="pkdemo">👀 Prohlížíš si <b>ukázková data</b>, takhle to bude vypadat po 13 testech a pár měsících přípravy. <button type="button" className="linkbtn" onClick={() => setDemo(false)}>Zpět na {who} data</button></div>
         : real ? <p className="small muted" style={{ margin: 0 }}><button type="button" className="linkbtn" onClick={() => setDemo(true)}>Ukázat ukázková data</button></p> : null}
-      <Seg v={tab} set={setTab} items={[['testy', '📝 Testy nanečisto'], ['denni', '🔥 Denní procvičování']]} />
-      {tab === 'testy' ? <Seg v={sub} set={setSub} items={SUBS} /> : <Seg v={dsub} set={setDsub} items={DSUBS} />}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+        <div className="dx-tabs" role="tablist">{([['testy', '📝 Testy nanečisto'], ['denni', '🔥 Denní procvičování'], ...(parent ? [['lekce', '📚 Lekce']] : [])] as [string, string][]).map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
+        {tab !== 'lekce' && <div className="dx-sub" role="tablist">{(tab === 'testy' ? SUBS : DSUBS).map(([k, l]) => { const v = tab === 'testy' ? sub : dsub, set = tab === 'testy' ? setSub : setDsub; return <button key={k} type="button" role="tab" aria-selected={v === k} className={v === k ? 'on' : ''} onClick={() => set(k)}>{l}</button>; })}</div>}
+      </div>
+      {tab === 'lekce' && <LessonsProgress />}
       {tab === 'denni' && <p className="small" style={{ margin: 0, padding: '10px 14px', borderRadius: 12, background: 'var(--blueT)', color: 'var(--blueD)' }}>Denní procvičování má dvě části: <b>8 příkladů z matematiky</b> a <b>8 příkladů z češtiny</b> každý den. Vynechané dny se nesčítají. Do statistik se počítá i procvičování navíc (mini-testy a kartičky).</p>}
       {tab === 'denni' && !demo && <DifficultyStat subject={dsub === 'cj' ? 'cj' : 'ma'} />}
       {tab === 'testy' && sub === 'cj' && <CzTests />}
       {tab === 'testy' && sub === 'obe' && <CombinedStats />}
       {((tab === 'testy' && sub === 'ma') || tab === 'denni') && <div onClick={onClick} style={{ display: 'flex', flexDirection: 'column', gap: 18 }} dangerouslySetInnerHTML={{ __html: html }} />}
-    </>
+    </div>
   );
 }

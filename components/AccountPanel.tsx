@@ -6,6 +6,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { TERMS_VERSION } from '@/lib/legal';
 import { useProgress } from '@/lib/client/progress';
 import { dayNo, streakLength } from '@/lib/engine/leitner';
+import './dash.css';
 
 export type LinkRow = { id: string; state: 'pending' | 'active'; otherId: string | null; name: string; invitedEmail: string | null; needsConsent: boolean };
 export type Invite = { link_id: string; initiated_by: 'parent' | 'child'; initiator_name: string };
@@ -21,9 +22,6 @@ const PLAN_T = {
 const normCode = (v: string) => { const c = v.toUpperCase().replace(/[\s-]/g, ''); return c.length === 8 ? `${c.slice(0, 4)}-${c.slice(4)}` : v.trim().toUpperCase(); };
 const fmt = (iso: string) => new Date(iso).toLocaleDateString('cs-CZ');
 
-function Tile({ icon, title, children }: { icon: string; title: string; children: React.ReactNode }) {
-  return <section className="card ucard"><div className="uhead"><span>{icon}</span><b>{title}</b></div>{children}</section>;
-}
 
 export function AccountPanel({ me, links, invites, plan }: { me: Me; links: LinkRow[]; invites: Invite[]; plan: Plan }) {
   const router = useRouter();
@@ -40,7 +38,6 @@ export function AccountPanel({ me, links, invites, plan }: { me: Me; links: Link
   const fail = (t = 'Něco se nepovedlo. Zkus to znovu.') => setMsg({ ok: false, t });
   const call = async (fn: string, args: object, ok: string) => { const { error } = await sb.rpc(fn, args); if (error) fail(); else done(ok); };
 
-  const initial = ((me.name || me.email).trim()[0] || '?').toUpperCase();
   const active = links.filter((l) => l.state === 'active');
   const pending = links.filter((l) => l.state === 'pending');
 
@@ -94,22 +91,45 @@ export function AccountPanel({ me, links, invites, plan }: { me: Me; links: Link
 
   const otherName = (l: LinkRow) => l.name || l.invitedEmail || (parent ? 'dítětem' : 'rodičem');
 
+  const n = (k: number) => <span className="dx-num" aria-hidden="true">{k}</span>;
   return (
-    <div style={{ display: 'grid', gap: 16, marginTop: 16 }}>
-      <section className="uhero card">
-        <span className="uava">{initial}</span>
-        <div style={{ flex: 1, minWidth: 200 }}>
-          <h1 style={{ margin: 0, fontSize: 'clamp(26px,3.6vw,36px)' }}>{parent ? 'Dobrý den' : 'Ahoj'}{me.name ? `, ${me.name}` : ''} 👋</h1>
-          <span className="muted">{me.email} · {parent ? 'účet rodiče' : 'účet žáka'} · s námi od {fmt(me.since)}</span>
+    <div className="dx">
+      <section className="dx-hero">
+        <div>
+          <span className="dx-eyebrow"><i />{parent ? 'Účet rodiče' : 'Účet žáka'} · s námi od {fmt(me.since)}</span>
+          <h1>{parent ? 'Dobrý den' : 'Ahoj'}{me.name ? <>, <u>{me.name}</u></> : ''}.</h1>
+          <p>{me.email}</p>
+          <div className="dx-act">
+            {parent ? <Link className="btn pri" href="/rodic">Pokrok dítěte →</Link> : <Link className="btn pri" href="/pokrok">Můj pokrok →</Link>}
+            <button type="button" className="btn" onClick={async () => { await sb.auth.signOut(); router.push('/'); router.refresh(); }}>Odhlásit se</button>
+          </div>
         </div>
-        <button type="button" className="btn" onClick={async () => { await sb.auth.signOut(); router.push('/'); router.refresh(); }}>Odhlásit se</button>
+        <div className="dx-pass" aria-label="Balíček">
+          <header><span>Přijato · balíček</span><span>2026/27</span></header>
+          <span className="dx-plan">{plan ? PLAN_N[plan.plan] : 'Zdarma'}</span>
+          <span style={{ fontSize: 14, color: '#4B4766' }}>{plan ? PLAN_T[plan.plan] : 'Vstupní test a první lekce z každého modulu.'}</span>
+          <dl>
+            <dt>Platí do</dt><dd>{plan ? fmt(plan.valid_until) : '–'}</dd>
+            <dt>{parent ? 'Dítě' : 'Rodič'}</dt><dd>{active.length ? active.map(otherName).join(', ') : 'nepropojeno'}</dd>
+            {!parent && <><dt>Série</dt><dd>🔥 {streak} {streak === 1 ? 'den' : streak > 1 && streak < 5 ? 'dny' : 'dní'}</dd></>}
+          </dl>
+          {plan ? <span className="dx-stamp">odemčeno ✓</span> : <Link className="btn pri" href="/cenik" style={{ alignSelf: 'stretch', justifyContent: 'center', color: '#fff' }}>Odemknout vše →</Link>}
+        </div>
+        {!parent && (
+          <div className="dx-kpis">
+            <div><b>{attempts.length}</b><span>{attempts.length === 1 ? 'test' : attempts.length > 1 && attempts.length < 5 ? 'testy' : 'testů'} nanečisto</span></div>
+            <div><b>{last ? `${last.got}/${last.max}` : '–'}</b><span>poslední test</span></div>
+            <div><b>🔥 {streak}</b><span>dní v řadě</span></div>
+            <div><b>{p.goal.points ?? (chosen || '–')}</b><span>{p.goal.points ? 'cílových bodů' : chosen ? `${chosen === 1 ? 'vybraná škola' : 'vybrané školy'}` : 'cíl zatím nemáš'}</span></div>
+          </div>
+        )}
       </section>
 
       {msg && <p className={`fb ${msg.ok ? 'ok' : 'bad'}`} role="status" style={{ margin: 0 }}>{msg.t}</p>}
 
       {invites.length > 0 && (
-        <section className="card ucard">
-          <div className="uhead"><span>📩</span><b>Pozvánky pro tebe</b></div>
+        <section className="dx-paper">
+          <h2>📩 Pozvánky pro tebe</h2>
           {invites.map((i) => (
             <div key={i.link_id} className="lnkwait" style={{ flexWrap: 'wrap' }}>
               <span><b>{i.initiator_name || 'Někdo'}</b> {i.initiated_by === 'parent' ? 'tě zve k propojení jako rodič.' : 'tě zve k propojení jako dítě.'}</span>
@@ -122,38 +142,9 @@ export function AccountPanel({ me, links, invites, plan }: { me: Me; links: Link
         </section>
       )}
 
-      <div className="ugrid">
-        <Tile icon="💳" title="Předplatné">
-          <div className="ubig">{plan ? PLAN_N[plan.plan] : 'Zdarma'}</div>
-          <span className="muted">{plan ? `${PLAN_T[plan.plan]} Platí do ${fmt(plan.valid_until)}.` : 'Máš vstupní test z matematiky a první lekci z každého modulu. Testy nanečisto, denní procvičování a všechny lekce odemkne předplatné.'}</span>
-          <Link className={`btn${plan ? '' : ' pri'}`} href="/cenik">{plan ? 'Změnit balíček' : 'Odemknout vše →'}</Link>
-        </Tile>
-
-        {!parent && (
-          <Tile icon="🎯" title="Cílová škola">
-            {chosen > 0 || p.goal.points ? (<>
-              <div className="ubig">{p.goal.points ? `${p.goal.points} bodů` : `${chosen} ${chosen === 1 ? 'škola' : chosen < 5 ? 'školy' : 'škol'}`}</div>
-              <span className="muted">{chosen > 0 ? `Vybrané školy: ${chosen} z 3.` : 'Školy zatím nemáš vybrané.'}</span>
-              <Link className="btn" href="/cil">Upravit cíl</Link>
-            </>) : (<>
-              <span className="muted">Zatím nemáš nastavený cíl. Vyber školy, kam se hlásíš, a po každém testu uvidíš, kolik bodů ti chybí.</span>
-              <Link className="btn pri" href="/cil">Nastavit cíl →</Link>
-            </>)}
-          </Tile>
-        )}
-
-        {!parent && (
-          <Tile icon="📈" title="Tvůj pokrok">
-            <div className="umini">
-              <div><b>{attempts.length}</b><span>testů</span></div>
-              <div><b>{last ? `${last.got}/${last.max}` : '–'}</b><span>poslední test</span></div>
-              <div><b>🔥 {streak}</b><span>dní v řadě</span></div>
-            </div>
-            <Link className="btn" href="/pokrok">Můj pokrok →</Link>
-          </Tile>
-        )}
-
-        <Tile icon="🔗" title={parent ? 'Propojené dítě' : 'Propojení s rodičem'}>
+      <div className="dx-cols">
+        <section className="dx-paper">
+          <h2>{n(1)}{parent ? 'Propojení s dítětem' : 'Propojení s rodičem'}</h2>
           {active.map((l) => (
             <div key={l.id} style={{ display: 'grid', gap: 8 }}>
               <div className="lnkok">✅ <span>Propojeno s účtem <b>{otherName(l)}</b></span></div>
@@ -182,19 +173,35 @@ export function AccountPanel({ me, links, invites, plan }: { me: Me; links: Link
 
           <span className="small muted">{parent ? 'Nebo pozvěte dítě e-mailem:' : 'Nebo pošli rodiči pozvánku e-mailem:'}</span>
           <form onSubmit={invite} className="krjf"><input className="gin" type="email" name="email" inputMode="email" placeholder={parent ? 'E-mail dítěte' : 'rodic@email.cz'} required aria-label="E-mail" /><button className="btn">Pozvat</button></form>
-        </Tile>
-
-        <Tile icon="✉️" title="E-maily">
+        </section>
+        <div className="dx-stack">
+          {!parent && (
+            <section className="dx-paper">
+              <h2>{n(2)}Cílová škola</h2>
+            {chosen > 0 || p.goal.points ? (<>
+              <div className="ubig">{p.goal.points ? `${p.goal.points} bodů` : `${chosen} ${chosen === 1 ? 'škola' : chosen < 5 ? 'školy' : 'škol'}`}</div>
+              <span className="muted">{chosen > 0 ? `Vybrané školy: ${chosen} z 3.` : 'Školy zatím nemáš vybrané.'}</span>
+              <Link className="btn" href="/cil">Upravit cíl</Link>
+            </>) : (<>
+              <span className="muted">Zatím nemáš nastavený cíl. Vyber školy, kam se hlásíš, a po každém testu uvidíš, kolik bodů ti chybí.</span>
+              <Link className="btn pri" href="/cil">Nastavit cíl →</Link>
+            </>)}
+            </section>
+          )}
+          <section className="dx-paper">
+            <h2>{n(parent ? 2 : 3)}E-maily</h2>
           <label className="fchk"><input type="checkbox" checked={news} onChange={(e) => toggleNews(e.target.checked)} /><span>Tipy k přípravě na přijímačky</span></label>
           <span className="small muted">E-maily k účtu (potvrzení, pozvánky) ti přijdou vždy.</span>
-        </Tile>
-
-        <Tile icon="⚙️" title="Účet">
+          </section>
+          <section className="dx-paper">
+            <h2>{n(parent ? 3 : 4)}Účet</h2>
           <label className="fl"><span className="small muted">Jméno nebo přezdívka</span>
             <div className="krjf"><input className="gin" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} /><button type="button" className="btn" onClick={saveName} disabled={name.trim() === me.name}>Uložit</button></div></label>
           <label className="fl"><span className="small muted">E-mail</span>
             <div className="krjf"><input className="gin" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /><button type="button" className="btn" onClick={saveEmail}>Změnit</button></div></label>
-        </Tile>
+            {plan && <Link className="btn" href="/cenik" style={{ alignSelf: 'flex-start' }}>Změnit balíček</Link>}
+          </section>
+        </div>
       </div>
     </div>
   );

@@ -340,7 +340,7 @@ export function Landing() {
         </div>
         <div className="lp-hero-vis"><div className="lp-float"><Paper /></div></div>
         <ul className="lp-proof">
-          <li className="lp-sell"><b>{CENA}&nbsp;Kč</b><span>celá příprava, kurz jinde <s>až {KURZ}&nbsp;Kč</s></span></li>
+          <li><b>{CENA}&nbsp;Kč</b><span>celá příprava, kurz jinde <s>až {KURZ}&nbsp;Kč</s></span></li>
           <li><b>{NAN_DESITKY}+</b><span>testů nanečisto s&nbsp;rozborem</span></li>
           <li><b>15&nbsp;min</b><span>denně stačí</span></li>
         </ul>
@@ -404,13 +404,13 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="lp-sec lp-sell" id="cena">
+      <section className="lp-sec" id="cena">
         <div className="lp-in lp-split lp-top">
           <div className="lp-head">
             <h2>Kurz na přijímačky stojí až {KURZ} Kč. Přijato {CENA} Kč.</h2>
             <p>Za jednu platbu dostanete všechno: lekce z&nbsp;matiky i&nbsp;češtiny, {NAN_TXT}, denní procvičování a&nbsp;účet pro rodiče. Přístup máte až do přijímaček.</p>
             <Deal />
-            <div className="lp-row"><StartLink className="lp-btn" /><Link className="lp-link" href="/cenik#balicky">Porovnat balíčky</Link></div>
+            <div className="lp-row"><span className="lp-sell"><StartLink className="lp-btn" /></span><Link className="lp-link" href="/cenik#balicky">Porovnat balíčky</Link></div>
           </div>
           <div className="lp-yt">
             <h3>Proč platit, když jsou videa na YouTube zdarma?</h3>

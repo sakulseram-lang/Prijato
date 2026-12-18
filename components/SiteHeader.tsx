@@ -12,7 +12,12 @@ export function SiteHeader() {
   const owns = ac.ready && ac.paywall && ac.loggedIn && ac.ma && ac.cz;
   // Kdo má Komplet, nepotřebuje reklamu na věci zdarma ani ceník: CSS ve globals.css schová značené části.
   useEffect(() => { document.documentElement.toggleAttribute('data-komplet', owns); }, [owns]);
-  const links: [string, string, boolean][] = [
+  const parent = ac.role === 'rodic';
+  // Rodič vidí jen Domů a Pokrok dítěte (učí se dítě, ne rodič).
+  const links: [string, string, boolean][] = parent ? [
+    ['/', 'Domů', p === '/'],
+    ['/rodic', 'Pokrok dítěte', on(p, /^\/(rodic|pokrok)/)],
+  ] : [
     ['/', 'Domů', p === '/'],
     ['/prehled', 'Lekce', on(p, /^\/(prehled|lekce|mini|karticky|cestina|navod)/)],
     ['/procvicovani', 'Procvičování', on(p, /^\/(procvicovani|denni|cil)/)],

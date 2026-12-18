@@ -128,8 +128,10 @@ export function TestAnalysis({ testKey, r }: { testKey: string; r: TestResult })
   const test = TESTS[testKey];
   const R = r.rows, hasT = R.some((x) => x.sec > 0), pct = Math.round((r.got / r.max) * 100);
   const TX: Record<string, number> = {}; test.tasks.forEach((t) => { TX[t.id] = (t as unknown as { tx?: number }).tx ?? t.pts * BUDGET; });
-  const A: Record<string, { n: string; got: number; max: number; sec: number; tx: number }> = {};
-  R.forEach((x) => { const n = lesInfo(x.les).mod; const a = (A[n] ||= { n, got: 0, max: 0, sec: 0, tx: 0 }); a.got += x.got; a.max += x.max; a.sec += x.sec || 0; a.tx += TX[x.id] || x.max * BUDGET; });
+  const A: Record<string, { n: string; got: number; max: number; sec: number; tx: number; href: string }> = {};
+  // matematika po jednotlivých lekcích (kde přesně utíkají body), čeština po modulech
+  const byLesson = R.some((x) => !String(x.les).startsWith('c'));
+  R.forEach((x) => { const n = byLesson && !String(x.les).startsWith('c') ? lname(x.les) : lesInfo(x.les).mod; const a = (A[n] ||= { n, got: 0, max: 0, sec: 0, tx: 0, href: byLesson && !String(x.les).startsWith('c') ? lesInfo(x.les).href : '' }); a.got += x.got; a.max += x.max; a.sec += x.sec || 0; a.tx += TX[x.id] || x.max * BUDGET; });
   const areas = Object.values(A).sort((a, b) => b.max - b.got - (a.max - a.got) || a.got / a.max - b.got / b.max);
   const strong = areas.filter((a) => a.got === a.max).map((a) => a.n), weakA = areas.filter((a) => a.got / a.max < 0.5);
   const ADV = queueOf(r);
@@ -168,11 +170,11 @@ export function TestAnalysis({ testKey, r }: { testKey: string; r: TestResult })
     <>
       <NextSteps r={r} />
       <GoalBox got={r.got} max={r.max} />
-      <section className="card ancard"><div className="anhead"><h2>Rozbor podle oblastí</h2><span className="small muted">Seřazeno od oblasti, kde ti uteklo nejvíc bodů. Vpravo je tvůj čas / doporučený čas.</span></div>
+      <section className="card ancard"><div className="anhead"><h2>{byLesson ? 'Rozbor podle lekcí' : 'Rozbor podle oblastí'}</h2><span className="small muted">Seřazeno od {byLesson ? 'lekce' : 'oblasti'}, kde ti uteklo nejvíc bodů. Vpravo je tvůj čas / doporučený čas.</span></div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>{areas.map((a) => { const pc = Math.round((a.got / a.max) * 100);
-          return <div className="anrow" key={a.n}><b>{a.n}</b><div className="anbar"><i style={{ width: `${Math.max(pc, 2)}%`, background: col(pc) }} /></div><span style={{ color: col(pc), fontWeight: 800 }}>{a.got}/{a.max} b</span>
+          return <div className="anrow" key={a.n}>{a.href ? <Link href={a.href} style={{ fontWeight: 700, color: 'inherit' }}>{a.n}</Link> : <b>{a.n}</b>}<div className="anbar"><i style={{ width: `${Math.max(pc, 2)}%`, background: col(pc) }} /></div><span style={{ color: col(pc), fontWeight: 800 }}>{a.got}/{a.max} b</span>
             {hasT && <span className="small" style={{ color: a.sec > 1.5 * a.tx && a.sec - a.tx >= 45 ? 'var(--bad)' : 'var(--muted)' }} title="tvůj čas / doporučený čas">{mss(a.sec)} / {mss(a.tx)}</span>}</div>; })}</div>
-        {weakA.length > 0 && <p style={{ margin: 0 }}>Nejvíc bodů ti uteklo v oblasti {weakA.slice(0, 2).flatMap((a, k) => (k ? [' a ', <b key={a.n}>{a.n.toLowerCase()}</b>] : [<b key={a.n}>{a.n.toLowerCase()}</b>]))}.</p>}
+        {weakA.length > 0 && <p style={{ margin: 0 }}>Nejvíc bodů ti uteklo {byLesson ? 'v lekcích' : 'v oblasti'} {weakA.slice(0, 2).flatMap((a, k) => (k ? [' a ', <b key={a.n}>{byLesson ? a.n : a.n.toLowerCase()}</b>] : [<b key={a.n}>{byLesson ? a.n : a.n.toLowerCase()}</b>]))}.</p>}
       </section>
       <Advice r={r} pct={pct} />
       {hasT ? (

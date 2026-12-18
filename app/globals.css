@@ -361,3 +361,42 @@ td{padding:10px 12px;border-bottom:1px solid var(--soft)}
 
 /* Majitel balíčku Komplet: bez reklamy na věci zdarma (úvodní stránka a bannery) */
 html[data-komplet] .home #zdarma,html[data-komplet] .home .band,html[data-komplet] .home .h-top .note,html[data-komplet] .home a[href="#zdarma"],html[data-komplet] .promo-free{display:none!important}
+
+/* Běžící test: bez menu webu, nahoře kompaktní lišta s časem a odevzdáním (hlavně kvůli mobilu). */
+html[data-exam] .top,html[data-exam] .foot{display:none}
+.tbar{--padx:clamp(16px,3vw,32px);position:sticky;top:0;z-index:6;margin:0 calc(-1*var(--padx,16px));padding:10px var(--padx,16px) 0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.tbar-in{display:flex;align-items:center;gap:10px 14px;max-width:1200px;margin:0 auto;padding-bottom:10px}
+.tbar .mnum{width:34px;height:34px;font-size:16px;flex:none}
+.tbar-t{flex:1;display:flex;flex-direction:column;min-width:0;line-height:1.25}
+.tbar-t b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbar-t span{font-size:13px;color:var(--warn);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbar .timer{font-size:18px;padding:6px 12px;font-variant-numeric:tabular-nums}
+.tbar .timer.low{background:var(--badT);color:var(--bad)}
+.tbar-prog{height:4px;background:var(--line);margin:0 calc(-1*var(--padx,16px))}.tbar-prog i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.tmeta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.trun .tctx{font-size:17px;line-height:1.6;padding:2px 0 2px 14px;border-left:4px solid var(--blue);color:var(--ink)}
+.trun .tfig{display:flex;flex-direction:column;align-items:center;gap:4px;overflow-x:auto}
+.tbar-t .tshort{display:none}
+.trun .tfig svg{max-width:100%;height:auto}
+.trun .zq{font-size:19px;font-weight:650;line-height:1.45}
+.trun .zq blockquote{font-weight:400;font-size:17px;line-height:1.65!important;border-radius:0 8px 8px 0}
+.trun .zq table{max-width:100%;display:block;overflow-x:auto}
+.trun .zq .small{font-size:16px!important}
+@media (max-width:640px){
+  .tbar-t span{display:none}
+  .tbar-t .tfull{display:none}.tbar-t .tshort{display:block}
+  .tbar-t b{font-size:15px;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .tbar .btn{min-height:40px;padding:0 14px;font-size:15px}
+  .tbar .timer{font-size:16px;padding:6px 10px}
+  .trun .card.art{padding:18px 16px;gap:14px}
+  .trun .zq{font-size:18px}
+  .trun .tctx{font-size:16px;padding-left:12px}
+  .trun .zq blockquote{font-size:16px;padding:10px 12px!important;margin-inline:-4px!important}
+  .trun .zm{font-size:21px;padding:12px 14px}
+  .trun .tfig{margin:0 -6px}
+  .trun .navrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .trun .navrow .btn{justify-content:center;padding:0 10px}
+  .trun .navrow>span:empty{display:block}
+  .trun .grid4{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  .trun .cell{height:38px;font-size:13px;border-radius:8px}
+}

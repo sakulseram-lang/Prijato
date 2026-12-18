@@ -69,16 +69,18 @@ export const saveScore = (id: string, pct: number) => write({ ...read(), scores:
 
 /** Zapíše odpověď k dovednosti (lekci): posune Leitnerovu krabičku. */
 export function recordSkill(lessonId: string, ok: boolean, daily = false, level?: Level, subject: Subject = 'ma', ahead?: number) {
-  const p = read(), today = ahead ?? dayNo(); // ahead: den, na který se procvičuje dopředu (termíny se počítají od něj, do denního přehledu se nezapisuje)
+  // ahead: den, na který se procvičuje dopředu. Termíny opakování (algoritmus) se počítají od něj,
+  // ale odpověď se zapíše do denního přehledu skutečného dneška, takže se počítá do všech statistik. Série dní se tím nemění.
+  const p = read(), real = dayNo(), today = ahead ?? real;
   const logKey = subject === 'cj' ? 'logCj' : 'log';
   const log = (p[logKey] ?? {}) as Record<string, { n: number; ok: number }>;
-  const day = log[today] ?? { n: 0, ok: 0 };
+  const day = log[real] ?? { n: 0, ok: 0 };
   let sk = updateSkill(p.skills[lessonId] ?? newSkill(today), ok, today);
   if (level) sk = { ...sk, ...updateLevel(sk, ok, today) }; // úroveň L/S/T se mění jen u generovaných zadání
   const blKey = subject === 'cj' ? 'byLevelCj' : 'byLevel';
   const bl = { ...EMPTY.byLevel, ...(p[blKey] ?? {}) };
   if (level && daily) bl[level] = { n: bl[level].n + 1, ok: bl[level].ok + (ok ? 1 : 0) };
-  write({ ...p, [blKey]: bl, [logKey]: daily && ahead === undefined ? { ...log, [today]: { n: day.n + 1, ok: day.ok + (ok ? 1 : 0) } } : log, skills: { ...p.skills, [lessonId]: sk } });
+  write({ ...p, [blKey]: bl, [logKey]: daily ? { ...log, [real]: { n: day.n + 1, ok: day.ok + (ok ? 1 : 0) } } : log, skills: { ...p.skills, [lessonId]: sk } });
 }
 /** Procvičování navíc (mini-testy, kartičky) se zapíše do stejného denního přehledu jako denní dávka, takže se počítá do všech statistik v Můj pokrok. Série dní se jím nemění. */
 export function recordExtra(subject: Subject, ok: boolean) {

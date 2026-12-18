@@ -1,0 +1,78 @@
+/* Můj účet, Můj pokrok a Přehled dítěte: stejný jazyk jako úvodní stránka.
+   Tmavý pruh s mřížkou nahoře, bílé „papíry“ s inkoustovým rámečkem a tvrdým fialovým stínem,
+   ručně psaná červená čísla jako oprava propiskou. Barvy jen z proměnných, ať funguje i tmavý režim. */
+@import url('https://fonts.googleapis.com/css2?family=Caveat:wght@700&display=swap');
+
+.dx{--dxInk:#1B1440;--dxLav:light-dark(#ECE8FF,#2A2150);--dxRed:#C8202F;--dxEdge:light-dark(#1B1440,#5B4FA0);display:flex;flex-direction:column;gap:22px;margin-top:16px}
+.dx-hand{font-family:Caveat,'Segoe Print',cursive;font-weight:700;color:var(--dxRed);letter-spacing:0}
+
+/* tmavý úvodní pruh přes celou šířku obsahu */
+.dx-hero{position:relative;overflow:hidden;border-radius:28px;padding:clamp(22px,4vw,40px);color:#fff;
+  background:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px) 0 0/28px 28px,linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px) 0 0/28px 28px,
+  radial-gradient(120% 90% at 85% 0%,#5534DB 0%,transparent 55%),#1B1440;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:center}
+.dx-hero .dx-eyebrow{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;font-size:14px;font-weight:700;color:#CFC8F5;padding:6px 12px;border:1px solid rgba(255,255,255,.2);border-radius:999px}
+.dx-hero .dx-eyebrow i{width:8px;height:8px;border-radius:50%;background:#FF4D5E}
+.dx-hero h1{margin:10px 0 6px;font-size:clamp(34px,5.4vw,58px);line-height:1;letter-spacing:-.035em;color:#fff}
+.dx-hero h1 u{text-decoration:none;background:linear-gradient(transparent 82%,#FF4D5E 82%,#FF4D5E 92%,transparent 92%)}
+.dx-hero p{margin:0;color:#CFC8F5;font-size:17px;max-width:620px}
+.dx-hero .dx-act{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.dx-hero .btn{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.25)}
+.dx-hero .btn:hover{background:rgba(255,255,255,.18)}
+.dx-hero .btn.pri{background:#6D4AFF;border-color:#6D4AFF}
+@media (max-width:760px){.dx-hero{grid-template-columns:1fr;border-radius:22px}}
+
+/* čísla v pruhu */
+.dx-kpis{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:6px calc(-1*clamp(22px,4vw,40px)) calc(-1*clamp(22px,4vw,40px));border-top:1px solid rgba(255,255,255,.14);background:rgba(10,6,30,.35)}
+.dx-kpis>div{display:flex;flex-direction:column;gap:2px;padding:16px clamp(14px,2.4vw,28px);border-left:1px solid rgba(255,255,255,.14)}
+.dx-kpis>div:first-child{border-left:0}
+.dx-kpis b{font-size:clamp(24px,3vw,34px);line-height:1.05;letter-spacing:-.02em;color:#fff;white-space:nowrap}
+.dx-kpis span{font-size:13px;color:#B9B2DD;line-height:1.35}
+.dx-kpis .dx-hand{font-size:22px;color:#FF6B78;margin-left:6px}
+@media (max-width:760px){.dx-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dx-kpis>div:nth-child(3){border-left:0}.dx-kpis>div:nth-child(n+3){border-top:1px solid rgba(255,255,255,.14)}}
+
+/* „průkazka“ v úvodu účtu */
+.dx-pass{width:min(320px,100%);background:#fff;color:#1B1440;border:2px solid #1B1440;box-shadow:12px 12px 0 #6D4AFF;padding:18px 20px 16px;transform:rotate(1.6deg);display:flex;flex-direction:column;gap:10px}
+.dx-pass header{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#4B4766;border-bottom:2px solid #1B1440;padding-bottom:8px}
+.dx-pass .dx-plan{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.dx-pass dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}
+.dx-pass dt{color:#4B4766}.dx-pass dd{margin:0;font-weight:700;text-align:right}
+.dx-pass .dx-stamp{align-self:flex-end;font-family:Caveat,cursive;font-size:26px;color:var(--dxRed);transform:rotate(-6deg);line-height:1}
+@media (max-width:760px){.dx-pass{transform:none;width:calc(100% - 10px);box-shadow:8px 8px 0 #6D4AFF}}
+
+/* papíry */
+.dx-paper{background:var(--card);border:2px solid var(--dxEdge);border-radius:6px;box-shadow:8px 9px 0 var(--dxLav);padding:clamp(18px,2.6vw,26px);display:flex;flex-direction:column;gap:14px;min-width:0}
+.dx-paper>h2,.dx-title{margin:0;font-size:22px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.dx-num{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--dxRed);color:var(--dxRed);font-family:Caveat,cursive;font-size:20px;line-height:1;transform:translateY(2px)}
+.dx-paper .muted{line-height:1.55}
+.dx-cols{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:start}
+.dx-stack{display:flex;flex-direction:column;gap:22px;min-width:0}
+@media (max-width:860px){.dx-cols{grid-template-columns:1fr}}
+
+/* záložky jako v sešitu */
+.dx-tabs{display:flex;flex-wrap:wrap;gap:0;border-bottom:2px solid var(--dxEdge)}
+.dx-tabs button{border:2px solid transparent;border-bottom:0;margin-bottom:-2px;background:transparent;color:var(--muted);font:inherit;font-weight:800;font-size:16px;padding:12px 18px;border-radius:10px 10px 0 0;cursor:pointer}
+.dx-tabs button.on{background:var(--card);color:var(--ink);border-color:var(--dxEdge)}
+.dx-tabs button:not(.on):hover{color:var(--ink)}
+.dx-sub{display:flex;flex-wrap:wrap;gap:8px}
+.dx-sub button{border:2px solid var(--line);background:var(--card);color:var(--muted);font:inherit;font-weight:700;font-size:15px;padding:7px 14px;border-radius:999px;cursor:pointer}
+.dx-sub button.on{border-color:var(--dxEdge);color:var(--ink);background:var(--dxLav)}
+@media (max-width:520px){.dx-tabs button{padding:10px 12px;font-size:15px}}
+
+/* karty grafů z prototypu (pk-html) dostanou papírový vzhled */
+.dx .card.pkc,.dx .card.ancard,.dx .pkempty{border:2px solid var(--dxEdge);border-radius:6px;box-shadow:8px 9px 0 var(--dxLav)}
+.dx .pkc h2,.dx .ancard h2{font-size:22px}
+.dx .pkstat,.dx .nstats>div{border-radius:6px}
+
+/* řádky lekcí (Přehled dítěte) */
+.dx-les{display:grid;grid-template-columns:minmax(0,1fr) 110px 90px;gap:8px 16px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.dx-les:first-of-type{border-top:0}
+.dx-les a{color:inherit;font-weight:700;text-decoration:none}.dx-les a:hover{text-decoration:underline}
+.dx-bar{height:10px;border-radius:999px;background:var(--soft);overflow:hidden}.dx-bar i{display:block;height:100%;border-radius:inherit}
+.dx-les .r{text-align:right;font-weight:800;white-space:nowrap}
+.dx-modh{margin:12px 0 0;font-size:13px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+@media (max-width:520px){.dx-les{grid-template-columns:minmax(0,1fr) 70px 64px;gap:6px 10px;font-size:14px}}
+.dx-paper .btn{align-self:flex-start}.dx-paper .linkbtn{justify-self:start;align-self:flex-start}
+.dx .pkk{border-radius:6px;box-shadow:none;border:2px solid var(--dxEdge);border-top-width:6px}
+.dx .pkdemo{border-radius:6px}
+@media (max-width:520px){.dx-paper,.dx .card.pkc,.dx .card.ancard{box-shadow:5px 6px 0 var(--dxLav)}}

@@ -19,6 +19,14 @@ export function TestRunner({ test, top, combo }: { test: TestDef; top?: React.Re
   const max = useMemo(() => T.reduce((a, t) => a + t.pts, 0), [T]);
   const [started, setStarted] = useState(!!combo);
   const [i, setI] = useState(0);
+  // Během testu: bez menu webu (jako u zkoušky) a po přechodu na jinou úlohu nahoru, ať je zadání hned vidět.
+  useEffect(() => {
+    if (!started) return;
+    document.documentElement.setAttribute('data-exam', '');
+    return () => document.documentElement.removeAttribute('data-exam');
+  }, [started]);
+  const firstRender = useRef(true);
+  useEffect(() => { if (firstRender.current) { firstRender.current = false; return; } window.scrollTo({ top: 0 }); }, [i]);
   const [a, setA] = useState<Answers>({});
   const [left, setLeft] = useState(test.min * 60);
   const t0 = useRef(0);
@@ -89,6 +97,9 @@ export function TestRunner({ test, top, combo }: { test: TestDef; top?: React.Re
   }
 
   const t = T[i];
+  // Úvodní text (šedý rámeček na začátku zadání) jde před obrázek, samotná otázka až za něj.
+  const cm = /^<div class="small"[^>]*>([\s\S]*?)<\/div>/.exec(t.q);
+  const ctx = cm ? cm[1] : '', q = cm ? t.q.slice(cm[0].length) : t.q;
   const set = (id: string, v: string) => setA((x) => ({ ...x, [id]: v }));
   const letter = (k: number) => String.fromCharCode(65 + k);
   let field: React.ReactNode;
@@ -107,21 +118,22 @@ export function TestRunner({ test, top, combo }: { test: TestDef; top?: React.Re
 
   return (
     <>
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px 16px', marginTop: 12 }}>
-        <span className="mnum" style={{ background: test.col, width: 36, height: 36, fontSize: 17 }}>{test.num ?? '✓'}</span>
-        <h1 style={{ margin: 0, fontSize: 22 }}>{test.full}</h1>
-        {combo && <span className="pill" style={{ background: 'var(--blueT)', color: 'var(--blueD)', fontWeight: 800 }}>Souhrnný test · část {combo.part} ze 2 · {combo.label}</span>}
-        <span className="pill" style={{ background: 'var(--warnT)', color: 'var(--warn)' }}>Ostrý režim · výsledky až po odevzdání{combo ? ' obou částí' : ''}</span>
-        <span style={{ flex: 1 }} />
-        <span className="timer" aria-label="Zbývající čas">{mmss(left)}</span>
-        <button className="btn pri" disabled={busy} onClick={() => { if (confirm(`Odevzdat test? Vyplněno ${doneCount} z ${countable} úloh.`)) void submit(); }}>{busy ? 'Hodnotím…' : 'Odevzdat test'}</button>
+      <div className="tbar">
+        <div className="tbar-in">
+          <span className="mnum" style={{ background: test.col }}>{test.num ?? '✓'}</span>
+          <div className="tbar-t"><b className="tfull">{test.full}</b><b className="tshort">{test.name ?? test.full}</b><span>{combo ? `Souhrnný test · část ${combo.part} ze 2 · ${combo.label}` : 'Ostrý režim · výsledky až po odevzdání'}</span></div>
+          <span className={`timer${left < 300 ? ' low' : ''}`} aria-label="Zbývající čas">⏱ {mmss(left)}</span>
+          <button className="btn pri" disabled={busy} onClick={() => { if (confirm(`Odevzdat test? Vyplněno ${doneCount} z ${countable} úloh.`)) void submit(); }}>{busy ? 'Hodnotím…' : 'Odevzdat'}</button>
+        </div>
+        <div className="tbar-prog" role="progressbar" aria-label="Vyplněno" aria-valuemin={0} aria-valuemax={countable} aria-valuenow={doneCount}><i style={{ width: `${countable ? (doneCount / countable) * 100 : 0}%` }} /></div>
       </div>
       {err && <p role="alert" style={{ margin: '8px 0 0', color: 'var(--bad)', fontWeight: 600 }}>{err}</p>}
-      <div className="lesson">
+      <div className="lesson trun">
         <section className="card art">
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}><p className="eyebrow" style={{ margin: 0 }}>Úloha {t.id}</p><span className="small muted">{kind[t.type]} · {String(t.pts).replace('.', ',')} {t.pts === 1 ? 'bod' : t.pts < 1 ? 'bodu' : t.pts < 5 ? 'body' : 'bodů'}</span></div>
-          {t.img && <H html={t.img} />}
-          <H className="zq" html={t.q} />
+          <div className="tmeta"><p className="eyebrow" style={{ margin: 0 }}>Úloha {t.id} <span className="muted" style={{ fontWeight: 600 }}>· {i + 1} z {T.length}</span></p><span className="small muted">{kind[t.type]} · {String(t.pts).replace('.', ',')} {t.pts === 1 ? 'bod' : t.pts < 1 ? 'bodu' : t.pts < 5 ? 'body' : 'bodů'}</span></div>
+          {ctx && <H className="tctx" html={ctx} />}
+          {t.img && <H className="tfig" html={t.img} />}
+          <H className="zq" html={q} />
           {t.m && <H className="zm math" html={t.m} />}
           {field}
           <div className="navrow">
