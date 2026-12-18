@@ -76,3 +76,44 @@
 .dx .pkk{border-radius:6px;box-shadow:none;border:2px solid var(--dxEdge);border-top-width:6px}
 .dx .pkdemo{border-radius:6px}
 @media (max-width:520px){.dx-paper,.dx .card.pkc,.dx .card.ancard{box-shadow:5px 6px 0 var(--dxLav)}}
+
+/* Mobil: grafy z pk-html se vejdou na šířku telefonu */
+@media (max-width:520px){
+  .dx{gap:18px}
+  .dx-hero{padding:22px 18px}
+  .dx-hero h1{font-size:34px}
+  .dx-hero p{font-size:16px}
+  .dx-kpis{margin:4px -18px -22px}
+  .dx-kpis>div{padding:12px 14px}
+  .dx-kpis b{font-size:24px}
+  .dx-kpis span{font-size:12px}
+  .dx-promo{box-shadow:5px 6px 0 #6D4AFF!important}
+  .dx .card.pkc,.dx .card.ancard{padding:16px 14px}
+  .dx .pkc h2,.dx .ancard h2{font-size:20px}
+  /* dlaždice s čísly: dvě vedle sebe, lichá poslední přes celou šířku, menší ikonka i */
+  .dx .pkkpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .dx .pkkpis>.pkk:last-child:nth-child(odd){grid-column:1/-1}
+  .dx .pkk{padding:10px 30px 10px 12px}
+  .dx .pkk b{font-size:22px}
+  .dx .pkk span{font-size:12px;line-height:1.35}
+  .dx .pkk .pki{top:6px;right:6px;transform:scale(.85)}
+  /* pruhy (čas v testu, kde utíká čas): popisek, pruh a hodnota na jednom řádku */
+  .dx .pkbar{grid-template-columns:minmax(0,38%) minmax(0,1fr) 52px;gap:8px;font-size:13px;line-height:1.25}
+  .dx .pkbar div{grid-column:auto;order:0}
+  .dx .pkbars{gap:10px}
+  /* kalendář 16 týdnů na šířku telefonu */
+  .dx .pkcal{grid-template-columns:24px repeat(var(--wk),minmax(0,1fr));gap:3px;font-size:11px}
+  .dx .pkcal i{min-height:0;border-radius:3px}
+  /* graf bodového vývoje: posouvá se do strany, začíná u nejnovějších testů */
+  .dx .scroll{margin:0 -14px;padding:0 14px;scrollbar-width:thin}
+  .dx-scrollhint{display:block!important}
+}
+.dx-scrollhint{display:none;font-size:12px;color:var(--muted);text-align:right;margin-top:-6px}
+.dx-short{display:none}
+@media (max-width:520px){
+  .dx-tabs{flex-wrap:nowrap}
+  .dx-tabs button{flex:1 1 auto;padding:10px 8px;font-size:15px;white-space:nowrap}
+  .dx-long{display:none}.dx-short{display:inline}
+}
+.dx-sub{--dxLav:light-dark(#ECE8FF,#2A2150);--dxEdge:light-dark(#1B1440,#5B4FA0)}
+@media (max-width:520px){.dx-sub{flex-wrap:nowrap}.dx-sub button{padding:7px 12px;white-space:nowrap}}

@@ -44,6 +44,9 @@ for (const key of ['vstup', 'n1', 'n2', 'n3', 'mg', 'm2', 'm4']) {
   tests[key] = { key, num: c.num ?? null, name: c.name, full: c.full ?? 'Test z modulu ' + c.name, col: c.col ?? '#6D4AFF', min: c.min, note: c.note ?? '', fixed: !!c.fixed,
     tasks: c.T.map((t) => { const { exp, ...r } = t; return { ...r, exp: typeof exp === 'string' ? exp : undefined, img: c.img ? c.img(t) || undefined : t.img }; }) };
 }
+// Úlohy 16 bez obrázku v prototypu (n2, n3): ilustrace z content/images/test16.mjs
+const { TEST16_IMG } = await import('../content/images/test16.mjs');
+for (const [key, img] of Object.entries(TEST16_IMG)) tests[key]?.tasks.forEach((t) => { if (/^16(\.|$)/.test(t.id) && !t.img) t.img = img; });
 const REGEN_M1 = process.argv.includes('--regen-tests');
 const prevM1 = (() => { try { return JSON.parse(fs.readFileSync(new URL('tests.json', out), 'utf8')).m1; } catch { return undefined; } })();
 write('tests.json', tests);

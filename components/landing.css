@@ -4,7 +4,6 @@
 html:has(.lp){color-scheme:light}
 html:has(.lp) body{background:#fff}
 main.wrap:has(>.lp){max-width:none;padding:0;gap:0}
-/* Majitel balíčku nevidí výzvy „zdarma“; cena a srovnání s kurzy zůstávají vidět vždy. */
 html[data-komplet] .lp .lp-sell{display:none!important}
 /* Na telefonu menu odjede s úvodem, dole pak drží místo tlačítko na vstupní test. */
 @media (max-width:699px){html:has(.lp) .top{position:static}}
@@ -70,6 +69,8 @@ html[data-komplet] .lp .lp-sell{display:none!important}
 .lp-proof li:first-child{border-left:0}
 .lp-proof b{font-size:clamp(24px,2.6vw,34px);line-height:1;letter-spacing:-.02em;color:#fff}
 .lp-proof s{text-decoration-color:#FF4D5E;text-decoration-thickness:2px;white-space:nowrap}
+html[data-komplet] .lp-proof{grid-template-columns:repeat(2,minmax(0,1fr))}
+html[data-komplet] .lp-proof li:nth-child(2){border-left:0}
 @media (max-width:699px){
   .lp-cta-box{align-self:stretch}
   .lp-cta-box .lp-btn{align-self:stretch}

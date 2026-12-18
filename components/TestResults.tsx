@@ -20,6 +20,7 @@ export function TestResults({ test }: { test: TestMeta }) {
   const L = p.results[test.key] ?? [];
   // Zadání a postupy úloh se dotahují ze serveru až po odevzdání (jen s nárokem na test); v prohlížeči před tím nejsou.
   const [rev, setRev] = useState<Review | 'chyba' | null>(null);
+  useEffect(() => { window.scrollTo({ top: 0 }); }, []); // po odevzdání vždy od začátku výsledků
   const hasResults = L.length > 0;
   useEffect(() => {
     if (!hasResults) return;

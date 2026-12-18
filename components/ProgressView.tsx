@@ -2,7 +2,7 @@
 'use client';
 // Můj pokrok: grafy a karty se generují z kódu prototypu (lib/client/pk-html.js, vytvořeno scripts/gen-pk.mjs).
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { TESTS, LESSON_META } from '@/lib/content';
 import { dayNo, skillLevel, streakLength } from '@/lib/engine/leitner';
 import { LessonsProgress } from '@/components/LessonsProgress';
@@ -21,8 +21,8 @@ const esc = (t: unknown) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;'
 const mss = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 const lname = (id: string) => `${id} ${LESSON_META[id]?.name ?? id}`;
 const ROUTES: Record<string, string> = { '#testy': '/testy', '#denni': '/denni', '#cil': '/cil', '#prehled': '/prehled', '#cenik': '/cenik' };
-const SUBS: [string, string][] = [['ma', '🔢 Matematika'], ['cj', '📖 Čeština'], ['obe', '🧪 Souhrnné testy']];
-const DSUBS: [string, string][] = [['ma', '🔢 Matematika'], ['cj', '📖 Čeština']];
+const SUBS: [string, string, string][] = [['ma', '🔢 Matematika', '🔢 Matika'], ['cj', '📖 Čeština', '📖 Čeština'], ['obe', '🧪 Souhrnné testy', '🧪 Souhrnné']];
+const DSUBS: [string, string, string][] = [['ma', '🔢 Matematika', '🔢 Matika'], ['cj', '📖 Čeština', '📖 Čeština']];
 
 /** preview: nezaplacený návštěvník vidí ukázková data a nabídku balíčku (statistiky jsou součást balíčku). */
 export function ProgressView({ parent = false, preview = false }: { parent?: boolean; preview?: boolean }) {
@@ -47,9 +47,16 @@ export function ProgressView({ parent = false, preview = false }: { parent?: boo
     const sec = (x: string) => x;
     const DC = demo ? pkCz.pkDemo() : { A: [], log: p.logCj ?? {}, skills: p.skills };
     const body = tab === 'testy' ? (sub === 'ma' ? pk.pkMath(D) : '') : dsub === 'ma' ? pk.pkDaily(D) : pkCz.pkDaily(DC).replace('Každý den 15 minut. Tady pak', 'Každý den 8 příkladů z češtiny. Tady pak').replace('href="#denni"', 'href="/denni-cj"');
-    return { kd: D as { A: { got: number; max: number; at: number }[]; log: Record<string, { n: number }>; skills: Progress['skills'] }, kdc: DC as { log: Record<string, { n: number }> }, html: body.replace(/href="(#[a-z]+)(?:\/|")/g, (m: string, h: string) => (ROUTES[h] ? `href="${ROUTES[h]}"` : m)).replace(/href="#lekce\/([0-9.]+)"/g, 'href="/lekce/$1"') };
+    return { kd: D as { A: { got: number; max: number; at: number }[]; log: Record<string, { n: number }>; skills: Progress['skills'] }, kdc: DC as { log: Record<string, { n: number }> }, html: body.replace(/href="(#[a-z]+)(?:\/|")/g, (m: string, h: string) => (ROUTES[h] ? `href="${ROUTES[h]}"` : m)).replace(/href="#lekce\/([0-9.]+)"/g, 'href="/lekce/$1"').replace(/<div style="overflow-x:auto"><svg/g, '<span class="dx-scrollhint">← starší údaje: posuň graf do strany</span><div class="scroll"><svg') };
   }, [p, tab, sub, demo, dsub]);
   const real = Object.values(p.results).some((l) => l.length) || Object.keys(p.log).length > 0 || Object.keys(p.logCj ?? {}).length > 0;
+  // na úzkém displeji graf začíná u nejnovějších testů
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const go = () => box.current?.querySelectorAll<HTMLElement>('.scroll').forEach((el) => { el.scrollLeft = el.scrollWidth; });
+    const id = requestAnimationFrame(go), t = setTimeout(go, 300);
+    return () => { cancelAnimationFrame(id); clearTimeout(t); };
+  }, [html, tab, sub, dsub]);
   const onClick = (e: React.MouseEvent) => {
     const b = (e.target as HTMLElement).closest?.('[data-pkdemo]') as HTMLElement | null;
     if (b) { e.preventDefault(); setDemo(b.dataset.pkdemo === '1'); }
@@ -77,12 +84,12 @@ export function ProgressView({ parent = false, preview = false }: { parent?: boo
         <div className="dx-kpis">
           <div><b>{lastA ? `${lastA.got}/${lastA.max}` : '–'}{diff != null && diff !== 0 && <span className="dx-hand">{diff > 0 ? `+${diff}` : diff}</span>}</b><span>poslední test z matiky</span></div>
           <div><b>🔥 {streak}</b><span>{streak === 1 ? 'den' : streak > 1 && streak < 5 ? 'dny' : 'dní'} v řadě</span></div>
-          <div><b>{week}</b><span>příkladů za posledních 7 dní</span></div>
+          <div><b>{week}</b><span>příkladů za 7 dní</span></div>
           <div><b>{umi}</b><span>témat {parent ? 'umí' : 'umíš'} (z {LESSON_IDS.length + CZ_IDS.length})</span></div>
         </div>
       </section>
       {preview && (
-        <section className="dx-paper" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', boxShadow: '8px 9px 0 #6D4AFF' }}>
+        <section className="dx-paper dx-promo" style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', boxShadow: '8px 9px 0 #6D4AFF' }}>
           <div style={{ flex: '1 1 340px', display: 'flex', flexDirection: 'column', gap: 6 }}>
             <b className="sg" style={{ fontSize: 20 }}>👀 Takhle bude vypadat tvůj pokrok</b>
             <span>{demo ? 'Prohlížíš si ukázková data (jako po 13 testech a pár měsících přípravy).' : 'Tohle jsou tvoje data ze vstupního testu.'} S balíčkem uvidíš tohle všechno o sobě: kde ztrácíš body, jak stíháš čas a kolik chybí do cílové školy.</span>
@@ -93,15 +100,15 @@ export function ProgressView({ parent = false, preview = false }: { parent?: boo
       {preview ? null : demo ? <div className="pkdemo">👀 Prohlížíš si <b>ukázková data</b>, takhle to bude vypadat po 13 testech a pár měsících přípravy. <button type="button" className="linkbtn" onClick={() => setDemo(false)}>Zpět na {who} data</button></div>
         : real ? <p className="small muted" style={{ margin: 0 }}><button type="button" className="linkbtn" onClick={() => setDemo(true)}>Ukázat ukázková data</button></p> : null}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div className="dx-tabs" role="tablist">{([['testy', '📝 Testy nanečisto'], ['denni', '🔥 Denní procvičování'], ...(parent ? [['lekce', '📚 Lekce']] : [])] as [string, string][]).map(([k, l]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div>
-        {tab !== 'lekce' && <div className="dx-sub" role="tablist">{(tab === 'testy' ? SUBS : DSUBS).map(([k, l]) => { const v = tab === 'testy' ? sub : dsub, set = tab === 'testy' ? setSub : setDsub; return <button key={k} type="button" role="tab" aria-selected={v === k} className={v === k ? 'on' : ''} onClick={() => set(k)}>{l}</button>; })}</div>}
+        <div className="dx-tabs" role="tablist">{([['testy', '📝 Testy nanečisto', '📝 Testy'], ['denni', '🔥 Denní procvičování', '🔥 Procvičování'], ...(parent ? [['lekce', '📚 Lekce', '📚 Lekce']] : [])] as [string, string, string][]).map(([k, l, sh]) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><span className="dx-long">{l}</span><span className="dx-short">{sh}</span></button>)}</div>
+        {tab !== 'lekce' && <div className="dx-sub" role="tablist">{(tab === 'testy' ? SUBS : DSUBS).map(([k, l, sh]) => { const v = tab === 'testy' ? sub : dsub, set = tab === 'testy' ? setSub : setDsub; return <button key={k} type="button" role="tab" aria-selected={v === k} className={v === k ? 'on' : ''} onClick={() => set(k)}><span className="dx-long">{l}</span><span className="dx-short">{sh}</span></button>; })}</div>}
       </div>
       {tab === 'lekce' && <LessonsProgress />}
       {tab === 'denni' && <p className="small" style={{ margin: 0, padding: '10px 14px', borderRadius: 12, background: 'var(--blueT)', color: 'var(--blueD)' }}>Denní procvičování má dvě části: <b>8 příkladů z matematiky</b> a <b>8 příkladů z češtiny</b> každý den. Vynechané dny se nesčítají. Do statistik se počítá i procvičování navíc (mini-testy a kartičky).</p>}
       {tab === 'denni' && !demo && <DifficultyStat subject={dsub === 'cj' ? 'cj' : 'ma'} />}
       {tab === 'testy' && sub === 'cj' && <CzTests />}
       {tab === 'testy' && sub === 'obe' && <CombinedStats />}
-      {((tab === 'testy' && sub === 'ma') || tab === 'denni') && <div onClick={onClick} style={{ display: 'flex', flexDirection: 'column', gap: 18 }} dangerouslySetInnerHTML={{ __html: html }} />}
+      {((tab === 'testy' && sub === 'ma') || tab === 'denni') && <div ref={box} onClick={onClick} style={{ display: 'flex', flexDirection: 'column', gap: 18 }} dangerouslySetInnerHTML={{ __html: html }} />}
     </div>
   );
 }

@@ -33,6 +33,7 @@ export function SelfRate({ testKey, result, ids, fixed, onDone }: { testKey: str
       if (rows.length) recordTest(rows.map((x) => ({ les: x.les, ok: (pick[x.id] ?? 0) >= x.max })));
     }
     onDone();
+    window.scrollTo({ top: 0 }); // výsledky začínají nahoře, ne tam, kde žák hodnotil konstrukce
   };
 
   return (
