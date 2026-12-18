@@ -54,5 +54,5 @@ Pořadí je důležité. Dělej jeden úkol naráz. Před každým úkolem napi�
   Hotovo když: každá funkce, kterou web slibuje, funguje na ostré verzi.
 
 ## Mimo Claude Code (dělá provozovatel)
-- Doplnit placeholdery `[CENA]`, `[14] dní`, `[E-MAIL]`, `[IČO]`.
+- Doplnit v `lib/site.ts`: IČO, jméno provozovatele a jméno zakladatele (e-mail info@prijato.eu a vrácení do 7 dnů už jsou). Fotka zakladatele do úvodu.
 - Zásady ochrany údajů a podmínky (souhlas rodiče pod 15 let) nechat zkontrolovat právníkem.

@@ -310,7 +310,7 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView, ahea
           <form id="dnForm" className="math" autoComplete="off" style={{ fontSize: 22 }} onSubmit={submit}>
             {kind === 'yn' || kind === 'mc' ? (
               <fieldset style={{ border: 0, margin: 0, padding: 0 }} disabled={!!fb}>
-                <legend className="muted" style={{ font: "500 13px 'Plus Jakarta Sans',sans-serif", marginBottom: 6 }}>Vyber odpověď</legend>
+                <legend className="muted" style={{ font: "500 13px Interpunkce,'Plus Jakarta Sans',sans-serif", marginBottom: 6 }}>Vyber odpověď</legend>
                 <div className="opts" style={kind === 'yn' ? { gridTemplateColumns: 'repeat(2,minmax(0,140px))' } : undefined}>
                   {(kind === 'yn' ? [['A', 'ANO'], ['N', 'NE']] : (d.opts ?? []).map((o, k) => [String(k), `${String.fromCharCode(65 + k)}) ${o}${unit ? ` ${unit}` : ''}`])).map(([k, l]) => (
                     <label key={k} className="opt"><input type="radio" name="dn" checked={(fb ? fb.val : val) === k} onChange={() => setVal(k)} />{it.z ? <span dangerouslySetInnerHTML={{ __html: l }} /> : <span>{l}</span>}</label>
@@ -318,7 +318,7 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView, ahea
                 </div>
               </fieldset>
             ) : (
-              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, font: "500 13px 'Plus Jakarta Sans',sans-serif" }} className="muted">
+              <label style={{ display: 'flex', flexDirection: 'column', gap: 4, font: "500 13px Interpunkce,'Plus Jakarta Sans',sans-serif" }} className="muted">
               Tvoje odpověď{unit ? ` (v ${unit})` : ''}{hint ? ` · ${hint}` : ''}
               <input ref={input} className="ans" inputMode={isExpr || isFrac ? 'text' : 'decimal'} autoCapitalize="off" spellCheck={false} disabled={!!fb} value={fb ? fb.val : val} onChange={(e) => setVal(e.target.value)} />
               </label>

@@ -2,6 +2,7 @@ import { StaticPage } from '@/components/StaticPage';
 import d from '@/content/generated/cenik.json';
 import { PRICE, kc } from '@/lib/prices';
 import { NAN, CZ_NAN } from '@/lib/nextTests';
+import { SITE } from '@/lib/site';
 export const metadata = { title: 'Ceník – Přijato' };
 
 // Ceny z lib/prices.ts: v kartách i v tabulce jsou balíčky v pořadí Matematika, Čeština, Komplet.
@@ -20,6 +21,11 @@ texts = sure(texts, />čeština ∞</, `>čeština ${CZ_NAN.length}<`);
 texts = sure(texts, />oba ∞</, `>oba, přes ${Math.floor((NAN.length + CZ_NAN.length - 1) / 10) * 10}<`);
 texts = sure(texts, /<li>(?:(?!<li>).)*?E-mail rodičům každých 10 dní<\/span><\/li>/, '');
 texts = sure(texts, /<tr><td[^>]*>E-mail rodičům každých 10 dní<\/td>.*?<\/tr>/, '');
+// Bez srovnání s cenou kurzu a s lhůtou vrácení peněz z lib/site.ts.
+texts = sure(texts, / Běžná komplexní příprava stojí klidně až 17 000 Kč\./, '');
+texts = sure(texts, /<span class="small muted" style="text-decoration:line-through">komplexní kurz jinde až 17 000 Kč<\/span>/, '');
+texts = sure(texts, /do \[14\] dní nebude vyhovovat/, `do ${SITE.vraceniDni} dnů nebude vyhovovat`);
+texts = sure(texts, /Do \[14\] dní od zaplacení/, `Do ${SITE.vraceniDni} dnů od zaplacení`);
 // Kotva, na kterou míří „Ceník a balíčky“ z úvodní stránky.
 texts = sure(texts, /href="\/prehled">Vybrat matiku/, 'href="/koupit?plan=matematika">Vybrat matiku');
 texts = sure(texts, /href="\/prehled">Vybrat češtinu/, 'href="/koupit?plan=cestina">Vybrat češtinu');

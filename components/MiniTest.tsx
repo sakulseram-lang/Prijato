@@ -70,7 +70,7 @@ export function MiniTest({ id, name }: { id: string; name: string }) {
           <form className="math" autoComplete="off" onSubmit={submit} style={{ fontSize: 22 }}>
             <div style={{ fontSize: 'clamp(20px,2.6vw,24px)', fontWeight: 600, lineHeight: 1.4 }} dangerouslySetInnerHTML={{ __html: t.q }} />
             {t.img && <div dangerouslySetInnerHTML={{ __html: t.img }} />}
-            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, font: "500 13px 'Plus Jakarta Sans',sans-serif" }} className="muted">
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 4, font: "500 13px Interpunkce,'Plus Jakarta Sans',sans-serif" }} className="muted">
               Tvoje odpověď{hint ? ` (${hint})` : ''}
               <input ref={input} className="ans" inputMode="text" disabled={!!fb} value={fb ? fb.val : val} onChange={(e) => setVal(e.target.value)} />
             </label>
