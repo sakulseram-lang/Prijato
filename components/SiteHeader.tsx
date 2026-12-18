@@ -22,7 +22,7 @@ export function SiteHeader() {
     ['/#pro-rodice', 'Pro rodiče', false],
     ['/cenik', 'Cena', p.startsWith('/cenik')],
     ['/prehled', 'Lekce', on(p, /^\/(prehled|lekce|mini|karticky|cestina|navod)/)],
-    ['/#body-loni', 'Kolik bodů stačilo loni?', false],
+    ['/#body-loni', 'Body na přijetí', false],
   ] : parent ? [
     ['/', 'Domů', p === '/'],
     ['/rodic', 'Pokrok dítěte', on(p, /^\/(rodic|pokrok)/)],

@@ -4,6 +4,7 @@
 import Link from 'next/link';
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { NAN, CZ_NAN } from '@/lib/nextTests';
+import { MATH_MODULES, CZECH_MODULES, LESSON_META, CZ_META, type Module } from '@/lib/content-meta';
 import { PRICE, kc } from '@/lib/prices';
 import { SITE, nb } from '@/lib/site';
 import { useDaysToJpz, dniText } from '@/components/Countdown';
@@ -129,14 +130,20 @@ function Rozbor({ motion }: { motion: boolean }) {
   );
 }
 
-/* ---------- 3. Prohlídka aplikace: karusel s pěti obrazovkami, záložky a tečky ---------- */
+/* ---------- 3. Prohlídka aplikace: karusel se sedmi obrazovkami, záložky a tečky ---------- */
 const STOPS = [
-  { id: 'lekce', tab: 'Lekce', img: '/img/app/lekce.jpg', alt: 'Lekce 1.1 Zlomky na telefonu: obrázek pizzy rozdělené na osminy a výklad čitatele a jmenovatele.',
+  { id: 'lekce', tab: 'Lekce matika', img: '/img/app/lekce.jpg', alt: 'Lekce 1.1 Zlomky na telefonu: obrázek pizzy rozdělené na osminy a výklad čitatele a jmenovatele.',
     h: 'Lekce, které vysvětlí i to, co ve škole nestihli', p: 'Výklad v obrázcích a krok za krokem. Ke každému kroku je vyřešený příklad jako z přijímaček a upozornění na chytáky. Jedna lekce zabere asi 10 minut.',
     free: 'První lekce z každého modulu je zdarma.', href: '/prehled', cta: 'Vybrat lekci zdarma' },
+  { id: 'lekce-cj', tab: 'Lekce čeština', img: '/img/app/lekce-cj.jpg', alt: 'Lekce 1.2 z češtiny na telefonu: krok Vyjmenovaná slova po b, l, m, p, s, v, z a seznam slov po b.',
+    h: 'Čeština krok za krokem, i s tím, co se musí naučit', p: 'Pravidlo, pak seznam slov nebo příklady a upozornění na chytáky. Lekce jsou podle typů úloh z přijímaček a každá končí mini-testem.',
+    free: 'První lekce z každého modulu je zdarma.', href: '/cestina/lekce/1.1', cta: 'Vyzkoušet lekci z češtiny' },
   { id: 'chyba', tab: 'Chyby', img: '/img/app/chyba.jpg', alt: 'Mini-test na telefonu: špatná odpověď a pod ní vysvětlení ve třech krocích, jak zlomky sečíst správně.',
     h: 'Ke každé chybě vysvětlení krok za krokem', p: 'Na konci lekce je mini-test. Když dítě odpoví špatně, hned vidí, kde se spletlo a jak to spočítat správně. Čísla se pokaždé vygenerují nová, takže se výsledky nedají naučit nazpaměť.',
     free: 'Mini-testy k lekcím zdarma jsou zdarma taky.', href: '/mini/1.1', cta: 'Zkusit mini-test' },
+  { id: 'karticky', tab: 'Kartičky', img: '/img/app/karticky.jpg', alt: 'Kartičky na opakování z češtiny na telefonu: otočená kartička s odpovědí a tlačítka Nevěděl jsem a Věděl jsem.',
+    h: 'Kartičky, na kterých se to zopakuje samo', p: 'Dítě si odpověď řekne, kartičku otočí a označí, jestli ji znalo. Co nešlo, se vrací častěji, takže stačí pár minut denně.',
+    free: 'Kartičky k první lekci jsou zdarma.', href: '/cestina/karticky/1.1', cta: 'Zkusit kartičky' },
   { id: 'test', tab: 'Vstupní test', img: '/img/app/test.jpg', alt: 'Test nanečisto z matiky na telefonu: běžící časomíra, první úloha a přehled všech úloh testu.',
     h: 'Vstupní test jako u přijímaček', p: `Z matiky 16 úloh na 70 minut, z češtiny 30 úloh na 60 minut. Stejné bodování jako u Cermatu a časomíra jako u ostrého testu. Hned po odevzdání uvidíte body a rozbor každé úlohy. Pak na něj navazuje přes ${NAN_DESITKY} testů nanečisto s rozborem: ${NAN_MA} z matiky a ${NAN_CZ} z češtiny.`,
     free: 'Oba vstupní testy jsou zdarma, stačí e-mail.', href: START, cta: START_TXT },
@@ -147,7 +154,7 @@ const STOPS = [
     h: 'Statistiky, ze kterých poznáte, jestli to stačí', p: 'Body z každého testu, témata, ve kterých se zlepšuje, úlohy, kde ztrácí čas, a kolik bodů chybí na vybranou školu. Totéž vidíte ve svém účtu rodiče.',
     free: 'Ukázku si prohlédnete i bez účtu.', href: '/pokrok', cta: 'Prohlédnout ukázku statistik' },
 ];
-/** Karusel: všech 5 obrazovek v jednom pásu. Posouvá se prstem, myší (tahem), kolečkem do strany, šipkami, tečkami i záložkami.
+/** Karusel: všech 7 obrazovek v jednom pásu. Posouvá se prstem, myší (tahem), kolečkem do strany, šipkami, tečkami i záložkami.
  *  Docvakává na střed (CSS scroll-snap). Nic se nepřepíná samo. Aktivní obrazovka se počítá z pozice pásu. */
 function Tour() {
   const [active, setActive] = useState(0);
@@ -281,6 +288,40 @@ function Tour() {
   );
 }
 
+/* ---------- 3b. Co všechno probereme: moduly podle aplikace (/prehled), čísla se počítají z obsahu ---------- */
+const lessonsOf = (mods: Module[], meta: Record<string, { n?: number } | undefined>) => mods.reduce((a, m) => a + m.les.filter(([id]) => meta[id]?.n).length, 0);
+const MA_LES = lessonsOf(MATH_MODULES, LESSON_META), CZ_LES = lessonsOf(CZECH_MODULES, CZ_META);
+const modLabel = (n: number, one: string, few: string, many: string) => `${n}\u00a0${n === 1 ? one : n < 5 ? few : many}`;
+function Obsah() {
+  const col = (title: string, mods: Module[], meta: Record<string, { n?: number } | undefined>) => (
+    <div className="lp-cover-col">
+      <h3>{nb(title)}</h3>
+      <ul>
+        {mods.map((m) => (
+          <li key={m.num}>
+            <span className="lp-cover-n" style={{ background: m.c }} aria-hidden="true">{m.num}</span>
+            <b>{nb(m.name)}</b>
+            {m.les.some(([id]) => meta[id]?.n && /\.1$/.test(id)) && <em>1. lekce zdarma</em>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+  return (
+    <section className="lp-sec lp-sec-lav2" id="co-probereme">
+      <div className="lp-in">
+        <div className="lp-head"><h2>{nb('Co všechno probereme')}</h2></div>
+        <div className="lp-cover">
+          {col(`Matematika – ${modLabel(MATH_MODULES.length, 'modul', 'moduly', 'modulů')}, ${modLabel(MA_LES, 'lekce', 'lekce', 'lekcí')}`, MATH_MODULES, LESSON_META)}
+          {col(`Čeština – ${modLabel(CZECH_MODULES.length, 'modul', 'moduly', 'modulů')}`, CZECH_MODULES, CZ_META)}
+        </div>
+        <p className="lp-cover-sum">{nb(`${MA_LES + CZ_LES} lekcí · ${NAN_MA + NAN_CZ} testů nanečisto · testy z modulů na čas · kartičky na opakování`)}</p>
+        <Link className="lp-btn2 lp-cover-btn" href="/prehled">Prohlédnout všechny lekce</Link>
+      </div>
+    </section>
+  );
+}
+
 /* ---------- 4. Body na školy podle kraje ---------- */
 function Skoly() {
   const [k, setK] = useState(0);
@@ -354,7 +395,7 @@ function Cena() {
             <div className="lp-plan-top"><h3>Matika + čeština</h3><Link href="/cenik">jen jeden předmět: {JEDEN}</Link></div>
             <p className="lp-plan-price"><b>{CENA}&nbsp;Kč</b><span>jednorázově, do přijímaček</span></p>
             <ul>{FULL.map((x) => <li key={x}><Check />{nb(x)}</li>)}</ul>
-            <Link className="lp-btn" href="/cenik">Koupit Komplet za {CENA}&nbsp;Kč</Link>
+            <Link className="lp-btn" href="/koupit?plan=komplet">Koupit Komplet za {CENA}&nbsp;Kč</Link>
             <Link className="lp-plan-free" href="/test/vstup">Nebo nejdřív vstupní test zdarma</Link>
             <p className="lp-plan-back">{VRACENI}</p>
           </div>
@@ -465,6 +506,8 @@ export function Landing() {
         </div>
       </section>
 
+      <Obsah />
+
       <section className="lp-sec lp-sec-lav" id="body-loni">
         <div className="lp-in lp-split">
           <div className="lp-head">
@@ -493,7 +536,10 @@ export function Landing() {
             <h2>{nb('Začalo to poznámkami pro bráchu')}</h2>
             <p>{nb('Studuju medicínu a čtyři roky doučuju na přijímačky. Bráchovi jsem na tabletu nakreslil celou matiku po svém. Z těch poznámek vzniklo Přijato.')}</p>
             <p>{nb('Prošel jsem k nim přes 50 testů Cermatu z let 2017–2026, úlohu po úloze. Chtěl jsem, aby se k dobré přípravě dostal každý, ne jen ten, kdo má poblíž dobrého doučovatele.')}</p>
-            <p className="lp-sign">{SITE.zakladatel ? `${SITE.zakladatel}, zakladatel Přijata` : 'zakladatel Přijata'}</p>
+            <div className="lp-signrow">
+              <span className="lp-sign-photo" aria-hidden="true">{SITE.zakladatelFoto && <img src={SITE.zakladatelFoto} alt="" width={72} height={72} loading="lazy" />}</span>
+              <p className="lp-sign">{SITE.zakladatel || '[VAŠE JMÉNO]'}</p>
+            </div>
           </div>
           <dl className="lp-facts">
             <div><dt>4 roky</dt><dd>doučování na přijímačky</dd></div>

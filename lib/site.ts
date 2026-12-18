@@ -4,6 +4,7 @@ export const SITE = {
   ico: '', // IČO zatím není
   provozovatel: '', // jméno provozovatele (osoba nebo firma) zatím chybí
   zakladatel: '', // jméno zakladatele zatím chybí: řádek se zakladatelem v úvodu se nezobrazí
+  zakladatelFoto: '', // cesta ke kulaté fotce zakladatele (např. /img/zakladatel.jpg); prázdné = zatím prázdné kolečko
   vraceniDni: 7, // vrácení peněz: do 7 dnů od zaplacení (stejné číslo bere webhook plateb, viz lib/billing.ts)
   douceniKc: '400–600', // cena hodiny doučování pro srovnání
 } as const;
