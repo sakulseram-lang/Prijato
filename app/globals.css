@@ -39,7 +39,7 @@ a{color:var(--blueD)}button,input{font:inherit;color:inherit}
 .mods.c3{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
 .hero2.cz{background:light-dark(#FDECEC,#3A1616)}.hero2.cz .eyebrow{color:light-dark(#B91C1C,#FCA5A5)}
 .foot{border-top:1px solid var(--line);background:var(--card)}
-/* Hlavička: vpravo Přihlásit se (návštěvník) nebo účet. Když se menu nevejde, schová se pod tlačítko Menu (nikdy se neposouvá do strany). */
+/* Hlavička (návštěvník má 5 odkazů, pod 1000 px jsou pod tlačítkem Menu): vpravo Přihlásit se (návštěvník) nebo účet. Když se menu nevejde, schová se pod tlačítko Menu (nikdy se neposouvá do strany). */
 .top-gap{flex:1}
 .nav{align-items:center}
 .navlogin{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid var(--ink);border-radius:12px;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
@@ -52,10 +52,14 @@ a{color:var(--blueD)}button,input{font:inherit;color:inherit}
   .top:not(.guest).open .nav{display:flex}
   .top:not(.guest) .navcta{margin:6px 0 0;text-align:center}
 }
-@media(max-width:719px){
+@media(max-width:999px){
   .top.guest .menubtn{display:inline-flex}
   .top.guest .nav{display:none;order:3;width:100%;flex-direction:column;align-items:stretch;gap:2px;padding:6px 0 4px;border-top:1px solid var(--line)}
   .top.guest.open .nav{display:flex}
+  .top.guest .nav a{font-size:17px;padding:12px 14px}
+  header.top.guest .wrap{gap:8px 10px}
+}
+@media(max-width:719px){
   .top .nav a{font-size:17px;padding:12px 14px}
   header.top .wrap{gap:8px 10px}
 }
