@@ -28,11 +28,22 @@ Project Settings → **Authentication → SMTP Settings** → zapnout **Enable C
 Pak **Save**.
 
 ## 3. Limity a odkazy
-- Authentication → **Rate Limits**: po zapnutí vlastního SMTP je výchozí limit jen 30 e-mailů za hodinu. Zvyš „Rate limit for sending emails“ (třeba na 100), jinak při větším náporu lidé odkaz nedostanou.
+- Authentication → **Rate Limits**: po zapnutí vlastního SMTP je výchozí limit jen 30 e-mailů za hodinu. Zvyš „Rate limit for sending emails“ na 100 (nastaveno 18. 12. 2026, `scripts/apply-email-config.mjs` posílá 100), jinak při větším náporu lidé odkaz nedostanou.
 - Authentication → **URL Configuration**: **Site URL** nastav na ostrou adresu webu a do **Redirect URLs** přidej `https://tvoje-domena.cz/auth/callback`.
 - Authentication → **Emails**: vlož šablony ze `supabase/templates/` (viz `scripts/build-email-templates.mjs`) a předměty ze `subjects.json`.
 
-## 4. Test
+## 4. Příchozí pošta na info@prijato.eu
+Resend jen posílá. Aby šlo na info@prijato.eu i psát (patička webu, odpovědi na e-maily), musí mít doména MX záznam.
+Bez něj dostane odesílatel chybu o nedoručení. Nejjednodušší je přesměrování zdarma přes ImprovMX:
+1. Založ účet na improvmx.com, přidej doménu `prijato.eu` a alias `info` → tvůj Gmail.
+2. Ve Forpsi: Správa domény → **Editace DNS záznamů** → přidej dva MX záznamy pro `prijato.eu` (název prázdný / `@`):
+   - `mx1.improvmx.com`, priorita `10`
+   - `mx2.improvmx.com`, priorita `20`
+3. Záznamy `send.prijato.eu`, `resend._domainkey` a `_dmarc` (Resend) **neměň**, odesílání na nich závisí.
+4. V ImprovMX počkej na „Email forwarding active“ a pošli zkušební e-mail na info@prijato.eu z jiné adresy.
+5. Chceš z Gmailu odpovídat jako info@prijato.eu: Gmail → Nastavení → Účty → **Odesílat poštu jako**, SMTP `smtp.resend.com`, port 465, uživatel `resend`, heslo = API klíč z Resendu.
+
+## 5. Test
 1. Na webu zadej svůj Gmail u „Zadej e-mail a otevři první lekci zdarma“.
 2. Zkontroluj: odesílatel „Přijato“, e-mail není ve spamu, tlačítko vede zpět do aplikace.
 3. V Gmailu: ⋮ → **Zobrazit originál** → musí být `SPF: PASS`, `DKIM: PASS`, `DMARC: PASS`.
