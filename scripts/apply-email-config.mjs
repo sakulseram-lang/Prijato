@@ -15,7 +15,7 @@ const body = {
   smtp_port: process.env.SMTP_PORT || '465',
   smtp_user: process.env.SMTP_USER || 'resend',
   smtp_pass: pass,
-  rate_limit_email_sent: 30,
+  rate_limit_email_sent: 100, // e-mailů za hodinu (výchozí 30 by při náporu nestačilo)
 };
 for (const k of Object.keys(subjects)) {
   body[`mailer_subjects_${k}`] = subjects[k];
