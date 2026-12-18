@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import marketing from '@/content/data/marketing.json';
+import { SITE } from '@/lib/site';
 
 type Pkg = { id: string; name: string; desc: string; price: string; note: string; items: string[]; was?: string; col: string };
 const PKGS = marketing.PKGS as Pkg[];
@@ -19,14 +20,14 @@ export function PackageOffer({ subject, loggedIn, free }: { subject: OfferFor; l
       <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 8 }}>
         {pkg.items.map((x) => <li key={x} style={{ display: 'flex', gap: 10 }}><span style={{ color: '#16A34A', fontWeight: 800 }}>✓</span><span>{x}</span></li>)}
       </ul>
-      <p className="small muted" style={{ margin: 0 }}>Platíš jednou, nic se samo neobnovuje. Když ti balíček do [14] dní nevyhovuje, vrátíme celou částku. Bez vysvětlování.</p>
+      <p className="small muted" style={{ margin: 0 }}>Platíš jednou, nic se samo neobnovuje. Když ti balíček do {SITE.vraceniDni} dnů nevyhovuje, vrátíme celou částku. Bez vysvětlování.</p>
       <div className="navrow">
-        <Link className="btn pri" href="/cenik" style={{ fontSize: 18, padding: '14px 24px' }}>Odemknout {pkg.name} →</Link>
+        <Link className="btn pri" href="/cenik" style={{ fontSize: 18, padding: '14px 24px' }}>Odemknout {pkg.name}</Link>
         {free && <Link className="btn" href={free.href}>{free.label}</Link>}
       </div>
       {subject !== 'both' && (
         <p className="small" style={{ margin: 0, padding: '10px 14px', borderRadius: 12, background: `${full.col}14` }}>
-          <b>Chceš {subject === 'ma' ? 'i češtinu' : 'i matematiku'}?</b> {full.name}: {full.desc}{full.was ? ` (${full.was})` : ''} <Link href="/cenik" style={{ fontWeight: 700 }}>Porovnat balíčky</Link>
+          <b>Chceš {subject === 'ma' ? 'i češtinu' : 'i matematiku'}?</b> {full.name}: {full.desc} <Link href="/cenik" style={{ fontWeight: 700 }}>Porovnat balíčky</Link>
         </p>
       )}
       <p className="small muted" style={{ margin: 0 }}>

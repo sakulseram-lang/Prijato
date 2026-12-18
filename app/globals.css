@@ -4,11 +4,14 @@
    IDEA: značka Přijato – péčko s fajfkou, slogan Cermat tě nezaskočí
    COLOUR and TYPE: bílá + fialová #6D4AFF, zelená fajfka #16A34A; Plus Jakarta Sans
    LAYOUT: lišta, obsah do 1200 px, velký úvod se sloganem, karty modulů, lekce s bočním panelem */
+/* Plus Jakarta Sans má před tečkou, čárkou, otazníkem a vykřičníkem velkou mezeru (vypadá jako „z 50 . A víte , kde“).
+   Tyhle znaky proto bereme z Manrope (OFL, podmnožina jen s .,?!:; ve /fonts/interpunkce.woff2), zbytek písma zůstává. */
+@font-face{font-family:Interpunkce;src:url(/fonts/interpunkce.woff2) format('woff2');font-weight:200 900;font-style:normal;font-display:swap;unicode-range:U+21,U+2C,U+2E,U+3A-3B,U+3F}
 :root{color-scheme:light;--bg:light-dark(#F6F4FF,#110D24);--card:light-dark(#FFFFFF,#1B1534);--ink:light-dark(#1B1440,#EFEBFB);--muted:light-dark(#4B4766,#B9B3D1);--faint:light-dark(#5E5A78,#9C96B8);--line:light-dark(#E6E2F3,#2E2752);--line2:light-dark(#D3CDE6,#40376A);--soft:light-dark(#F1EEFB,#231C42);--blue:#6D4AFF;--blueD:light-dark(#5536E0,#B9A8FF);--blueT:light-dark(#ECE8FF,#2A2152);--ok:light-dark(#15803D,#4ADE80);--okT:light-dark(#DCFCE7,#12301F);--warn:light-dark(#92400E,#FBBF24);--warnT:light-dark(#FEF3C7,#3A2A0E);--bad:light-dark(#991B1B,#FCA5A5);--badT:light-dark(#FEE2E2,#3A1616)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,.sg{font-weight:800;letter-spacing:-.02em;font-family:'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.15;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Interpunkce,'Plus Jakarta Sans',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.sg{font-weight:800;letter-spacing:-.02em;font-family:Interpunkce,'Plus Jakarta Sans',system-ui,sans-serif;line-height:1.15;text-wrap:balance}
 a{color:var(--blueD)}button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #A996FF;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -36,7 +39,26 @@ a{color:var(--blueD)}button,input{font:inherit;color:inherit}
 .mods.c3{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
 .hero2.cz{background:light-dark(#FDECEC,#3A1616)}.hero2.cz .eyebrow{color:light-dark(#B91C1C,#FCA5A5)}
 .foot{border-top:1px solid var(--line);background:var(--card)}
-@media(max-width:600px){.top .nav{order:3;width:100%;flex-wrap:nowrap;overflow-x:auto}.top .nav a{flex:none}}
+/* Hlavička: vpravo Přihlásit se (návštěvník) nebo účet. Když se menu nevejde, schová se pod tlačítko Menu (nikdy se neposouvá do strany). */
+.top-gap{flex:1}
+.nav{align-items:center}
+.navlogin{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:2px solid var(--ink);border-radius:12px;color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;white-space:nowrap}
+.navlogin:hover,.navlogin.on{background:var(--ink);color:var(--card)}
+.nav a.navcta{color:#fff;margin:0 0 0 8px}
+.menubtn{display:none;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1.5px solid var(--line2);border-radius:12px;background:var(--card);color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}
+@media(max-width:959px){
+  .top:not(.guest) .menubtn{display:inline-flex}
+  .top:not(.guest) .nav{display:none;order:3;width:100%;flex-direction:column;align-items:stretch;gap:2px;padding:6px 0 4px;border-top:1px solid var(--line)}
+  .top:not(.guest).open .nav{display:flex}
+  .top:not(.guest) .navcta{margin:6px 0 0;text-align:center}
+}
+@media(max-width:719px){
+  .top.guest .menubtn{display:inline-flex}
+  .top.guest .nav{display:none;order:3;width:100%;flex-direction:column;align-items:stretch;gap:2px;padding:6px 0 4px;border-top:1px solid var(--line)}
+  .top.guest.open .nav{display:flex}
+  .top .nav a{font-size:17px;padding:12px 14px}
+  header.top .wrap{gap:8px 10px}
+}
 .foot .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding-block:22px}
 .wrap{max-width:1200px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
 .top .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-block:12px}
@@ -55,13 +77,13 @@ main.wrap{padding-block:28px 64px;display:flex;flex-direction:column;gap:24px}
 .crumb{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:15px;color:var(--muted)}
 .crumb a{text-decoration:none;font-weight:500;padding:8px 0}
 .muted{color:var(--muted)}.small{font-size:14px}
-.ans{height:56px;width:200px;max-width:100%;border:2px solid var(--line2);border-radius:14px;padding:0 16px;font:700 24px 'Plus Jakarta Sans',sans-serif;background:var(--card)}
+.ans{height:56px;width:200px;max-width:100%;border:2px solid var(--line2);border-radius:14px;padding:0 16px;font:700 24px Interpunkce,'Plus Jakarta Sans',sans-serif;background:var(--card)}
 .ans:focus{border-color:var(--blue)}
 .fb{border-radius:16px;padding:18px 20px;display:flex;flex-direction:column;gap:8px}
 .fb.ok{background:var(--okT)}.fb.warn{background:var(--warnT)}.fb.bad{background:var(--badT)}
-.fb b.t{font-family:'Plus Jakarta Sans',sans-serif;font-size:19px}
+.fb b.t{font-family:Interpunkce,'Plus Jakarta Sans',sans-serif;font-size:19px}
 .fb.ok b.t{color:var(--ok)}.fb.warn b.t{color:var(--warn)}.fb.bad b.t{color:var(--bad)}
-.math{font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:clamp(24px,4vw,32px);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.math{font-family:Interpunkce,'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:clamp(24px,4vw,32px);display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 
 
 .hero{display:flex;flex-wrap:wrap;gap:24px;align-items:stretch}
@@ -71,11 +93,11 @@ main.wrap{padding-block:28px 64px;display:flex;flex-direction:column;gap:24px}
 .guide i{width:40px;height:40px;border-radius:12px;background:var(--blueT);display:grid;place-items:center}
 .stat{flex:1 1 380px;padding:20px 24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap}
 .donut{position:relative;width:150px;height:150px;flex:none}
-.donut b{position:absolute;inset:0;display:grid;place-items:center;font:700 30px 'Plus Jakarta Sans',sans-serif}
+.donut b{position:absolute;inset:0;display:grid;place-items:center;font:700 30px Interpunkce,'Plus Jakarta Sans',sans-serif}
 .mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px}
 .mod{overflow:hidden;display:flex;flex-direction:column}
 .mhead{padding:20px 20px 16px;display:flex;flex-direction:column;gap:10px}
-.mnum{width:44px;height:44px;border-radius:12px;color:#fff;display:grid;place-items:center;font:700 20px 'Plus Jakarta Sans',sans-serif}
+.mnum{width:44px;height:44px;border-radius:12px;color:#fff;display:grid;place-items:center;font:700 20px Interpunkce,'Plus Jakarta Sans',sans-serif}
 .bar{height:8px;border-radius:4px;background:var(--card)}.bar span{display:block;height:8px;border-radius:4px}
 .les{list-style:none;margin:0;padding:8px 10px;display:flex;flex-direction:column;gap:2px;flex:1}
 .les li{display:flex;align-items:center;gap:4px;border-radius:12px}
@@ -106,7 +128,7 @@ main.wrap{padding-block:28px 64px;display:flex;flex-direction:column;gap:24px}
 .exm li b.h{display:block;margin-bottom:2px}
 .exm .res{margin-top:12px;padding:12px 16px;border-radius:14px;background:var(--okT);color:var(--ok);font-weight:800;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .trap{border-radius:16px;background:var(--badT);padding:18px;display:flex;flex-direction:column;gap:6px}
-.trap b{color:var(--bad);font-family:'Plus Jakarta Sans',sans-serif;font-size:18px}
+.trap b{color:var(--bad);font-family:Interpunkce,'Plus Jakarta Sans',sans-serif;font-size:18px}
 .navrow{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;border-top:1px solid var(--line);padding-top:20px}
 .side{flex:1 1 260px;display:flex;flex-direction:column;gap:16px}
 .grid6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
@@ -115,10 +137,10 @@ main.wrap{padding-block:28px 64px;display:flex;flex-direction:column;gap:24px}
 .cell.done{background:var(--blue);border-color:var(--blue);color:#fff}.cell.flag{background:var(--warnT);border-color:#F59E0B;color:var(--warn)}.cell.cur{border:3px solid var(--blue)}
 .cell.g{background:#16A34A;border-color:#16A34A;color:#fff}.cell.r{background:#DC2626;border-color:#DC2626;color:#fff}.cell.y{background:#F59E0B;border-color:#F59E0B;color:#0F172A}
 .opts{display:grid;gap:10px}
-.opt{display:flex;align-items:center;gap:12px;padding:12px 16px;border:2px solid var(--line2);border-radius:14px;cursor:pointer;font:600 20px 'Plus Jakarta Sans',sans-serif;min-height:52px}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 16px;border:2px solid var(--line2);border-radius:14px;cursor:pointer;font:600 20px Interpunkce,'Plus Jakarta Sans',sans-serif;min-height:52px}
 .opt input{width:20px;height:20px;accent-color:var(--blue)}
 .opt:has(input:checked){border-color:var(--blue);background:var(--blueT)}
-.timer{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:var(--soft);font:700 20px 'Plus Jakarta Sans',sans-serif}
+.timer{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:12px;background:var(--soft);font:700 20px Interpunkce,'Plus Jakarta Sans',sans-serif}
 table{width:100%;border-collapse:collapse;font-size:15px}
 th{text-align:left;color:var(--faint);font-size:13px;font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line)}
 td{padding:10px 12px;border-bottom:1px solid var(--soft)}

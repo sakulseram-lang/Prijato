@@ -1,6 +1,7 @@
 // Platby přes Stripe (bez knihovny: jen REST a ověření podpisu webhooku). Cena i dny garance jdou z prostředí.
 import { createHmac, timingSafeEqual } from 'node:crypto';
 import { PRICE } from '@/lib/prices';
+import { SITE } from '@/lib/site';
 
 export const PLANS = ['matematika', 'cestina', 'komplet'] as const;
 export type Plan = (typeof PLANS)[number];
@@ -8,7 +9,7 @@ export const isPlan = (x: unknown): x is Plan => PLANS.includes(x as Plan);
 /** Cena v haléřích podle lib/prices.ts (jediné místo, kde se cena mění). */
 export const amountHaler = (plan: Plan) => ({ matematika: PRICE.ma, cestina: PRICE.cz, komplet: PRICE.komplet })[plan] * 100;
 export const PLAN_LABEL: Record<Plan, string> = { matematika: 'Přijato – Matematika', cestina: 'Přijato – Čeština', komplet: 'Přijato – Komplet' };
-export const guaranteeDays = () => Number(process.env.GUARANTEE_DAYS ?? 14);
+export const guaranteeDays = () => Number(process.env.GUARANTEE_DAYS ?? SITE.vraceniDni);
 /** Konec sezóny přijímaček (výchozí 30. 6. následujícího školního roku). */
 export function validUntil(now = new Date()): string {
   const env = process.env.SEASON_END; // YYYY-MM-DD
