@@ -129,7 +129,7 @@ function Rozbor({ motion }: { motion: boolean }) {
   );
 }
 
-/* ---------- 3. Prohlídka aplikace: záložky, jedna obrazovka a text vedle ---------- */
+/* ---------- 3. Prohlídka aplikace: karusel s pěti obrazovkami, záložky a tečky ---------- */
 const STOPS = [
   { id: 'lekce', tab: 'Lekce', img: '/img/app/lekce.jpg', alt: 'Lekce 1.1 Zlomky na telefonu: obrázek pizzy rozdělené na osminy a výklad čitatele a jmenovatele.',
     h: 'Lekce, které vysvětlí i to, co ve škole nestihli', p: 'Výklad v obrázcích a krok za krokem. Ke každému kroku je vyřešený příklad jako z přijímaček a upozornění na chytáky. Jedna lekce zabere asi 10 minut.',
@@ -147,35 +147,136 @@ const STOPS = [
     h: 'Statistiky, ze kterých poznáte, jestli to stačí', p: 'Body z každého testu, témata, ve kterých se zlepšuje, úlohy, kde ztrácí čas, a kolik bodů chybí na vybranou školu. Totéž vidíte ve svém účtu rodiče.',
     free: 'Ukázku si prohlédnete i bez účtu.', href: '/pokrok', cta: 'Prohlédnout ukázku statistik' },
 ];
+/** Karusel: všech 5 obrazovek v jednom pásu. Posouvá se prstem, myší (tahem), kolečkem do strany, šipkami, tečkami i záložkami.
+ *  Docvakává na střed (CSS scroll-snap). Nic se nepřepíná samo. Aktivní obrazovka se počítá z pozice pásu. */
 function Tour() {
   const [active, setActive] = useState(0);
+  const track = useRef<HTMLDivElement>(null);
+  const tabsEl = useRef<HTMLDivElement>(null);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const s = STOPS[active];
+  const lock = useRef<number | null>(null); // cíl plynulého posunu: mezitím se záložky nepřepínají po jedné
+  const lockT = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const drag = useRef({ on: false, moved: false, x: 0, left: 0, start: 0 });
+  const last = STOPS.length - 1;
+  const reduce = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const slides = () => [...(track.current?.querySelectorAll<HTMLElement>('.lp-slide') ?? [])];
+  const nearest = () => {
+    const t = track.current; if (!t) return 0;
+    const mid = t.scrollLeft + t.clientWidth / 2;
+    let best = 0, dist = Infinity;
+    slides().forEach((s, i) => { const d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - mid); if (d < dist) { dist = d; best = i; } });
+    return best;
+  };
+  const go = (i: number) => {
+    const t = track.current, s = slides()[Math.max(0, Math.min(last, i))];
+    if (!t || !s) return;
+    const n = Math.max(0, Math.min(last, i));
+    setActive(n);
+    lock.current = n; clearTimeout(lockT.current); lockT.current = setTimeout(() => { lock.current = null; }, 900);
+    t.scrollTo({ left: s.offsetLeft - (t.clientWidth - s.offsetWidth) / 2, behavior: reduce() ? 'auto' : 'smooth' });
+  };
+  const goRef = useRef(go); goRef.current = go;
+  useEffect(() => {
+    const t = track.current; if (!t) return;
+    let raf = 0;
+    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+      const n = nearest();
+      if (lock.current != null) { if (n === lock.current) lock.current = null; else return; }
+      setActive(n);
+    }); };
+    // Kolečko nebo touchpad do strany: jeden pohyb = jedna obrazovka (malý posun by se jinak docvakl zpátky).
+    // Svislé kolečko se nechá stránce. Další pohyb se počítá, až předchozí ustane.
+    let acc = 0, busy = false, quiet: ReturnType<typeof setTimeout> | undefined;
+    const onWheel = (e: WheelEvent) => {
+      const dx = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0;
+      if (!dx) return;
+      e.preventDefault();
+      clearTimeout(quiet); quiet = setTimeout(() => { acc = 0; busy = false; }, 220);
+      if (busy) return;
+      acc += dx;
+      if (Math.abs(acc) < 25) return;
+      busy = true;
+      goRef.current(nearest() + (acc > 0 ? 1 : -1));
+    };
+    t.addEventListener('scroll', onScroll, { passive: true });
+    t.addEventListener('wheel', onWheel, { passive: false });
+    return () => { t.removeEventListener('scroll', onScroll); t.removeEventListener('wheel', onWheel); cancelAnimationFrame(raf); clearTimeout(quiet); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    // Aktivní záložka se posune do viditelné části pásu záložek (posouvá se jen pás, ne stránka).
+    const box = tabsEl.current, b = tabs.current[active];
+    if (box && b && box.scrollWidth > box.clientWidth) box.scrollTo({ left: b.offsetLeft - (box.clientWidth - b.offsetWidth) / 2, behavior: reduce() ? 'auto' : 'smooth' });
+  }, [active]);
+
+  // Tah myší (na dotyku a touchpadu se posouvá nativně). Po tahu se klik na odkaz neprovede.
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || !track.current) return;
+    drag.current = { on: true, moved: false, x: e.clientX, left: track.current.scrollLeft, start: active };
+    const move = (ev: PointerEvent) => {
+      const d = drag.current, t = track.current; if (!d.on || !t) return;
+      const dx = ev.clientX - d.x;
+      if (!d.moved && Math.abs(dx) > 6) { d.moved = true; t.classList.add('is-drag'); }
+      if (d.moved) t.scrollLeft = d.left - dx;
+    };
+    const up = (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up);
+      const d = drag.current, t = track.current; d.on = false;
+      if (!d.moved || !t) return;
+      const dx = ev.clientX - d.x, from = nearest();
+      // Krátký švih stačí na další obrazovku; jinak se docvakne na nejbližší.
+      const step = slides()[0]?.offsetWidth ?? 1;
+      const target = Math.abs(dx) > step * 0.12 && from === d.start ? d.start + (dx < 0 ? 1 : -1) : from;
+      go(target);
+      setTimeout(() => { t.classList.remove('is-drag'); d.moved = false; }, reduce() ? 0 : 450);
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up);
+  };
+  const onClickCapture = (e: React.MouseEvent) => { if (drag.current.moved) { e.preventDefault(); e.stopPropagation(); } };
   const onKey = (e: React.KeyboardEvent) => {
     const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
     if (!d) return;
     e.preventDefault();
-    const n = (active + d + STOPS.length) % STOPS.length;
-    setActive(n); tabs.current[n]?.focus();
+    go(active + d);
+  };
+  const onTabKey = (e: React.KeyboardEvent) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const n = Math.max(0, Math.min(last, active + d));
+    go(n); tabs.current[n]?.focus();
   };
   return (
     <div className="lp-tour">
-      <div className="lp-tabs" role="tablist" aria-label="Části aplikace" onKeyDown={onKey}>
+      <div className="lp-tabs" ref={tabsEl} role="tablist" aria-label="Části aplikace" onKeyDown={onTabKey}>
         {STOPS.map((x, i) => (
-          <button key={x.id} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab" id={`tab-${x.id}`} aria-controls="ukazka" aria-selected={active === i} tabIndex={active === i ? 0 : -1} className={active === i ? 'on' : undefined} onClick={() => setActive(i)}>{x.tab}</button>
+          <button key={x.id} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab" id={`tab-${x.id}`} aria-controls={`ukazka-${x.id}`} aria-selected={active === i} tabIndex={active === i ? 0 : -1} className={active === i ? 'on' : undefined} onClick={() => go(i)}>{x.tab}</button>
         ))}
       </div>
-      <div className="lp-stop" id="ukazka" role="tabpanel" aria-labelledby={`tab-${s.id}`}>
-        <div className="lp-stop-phone"><div className="lp-phone"><img key={s.id} src={s.img} alt={s.alt} width={780} height={1560} decoding="async" /></div></div>
-        <div className="lp-stop-tx">
-          <h3>{nb(s.h)}</h3>
-          <p>{nb(s.p)}</p>
-          <p className="lp-free"><Check />{nb(s.free)}</p>
-          {s.href === START ? <StartLink className="lp-link" /> : <Link className="lp-link" href={s.href}>{s.cta}</Link>}
+      <div className="lp-car">
+        <div className="lp-rail" ref={track} tabIndex={0} role="region" aria-roledescription="karusel" aria-label="Obrazovky aplikace. Šipkami vlevo a vpravo přepnete obrazovku."
+          onKeyDown={onKey} onPointerDown={onPointerDown} onClickCapture={onClickCapture} onDragStart={(e) => e.preventDefault()}>
+          {STOPS.map((s, i) => (
+            <article key={s.id} className={`lp-slide${active === i ? ' on' : ''}`} id={`ukazka-${s.id}`} role="tabpanel" aria-labelledby={`tab-${s.id}`} aria-roledescription="obrazovka" aria-label={`${i + 1} z ${STOPS.length}: ${s.tab}`}>
+              <div className="lp-stop-phone"><div className="lp-phone"><img src={s.img} alt={s.alt} width={780} height={1560} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" draggable={false} /></div></div>
+              <div className="lp-stop-tx">
+                <h3>{nb(s.h)}</h3>
+                <p>{nb(s.p)}</p>
+                <p className="lp-free"><Check />{nb(s.free)}</p>
+                {s.href === START ? <StartLink className="lp-link" tabIndex={active === i ? 0 : -1} /> : <Link className="lp-link" href={s.href} tabIndex={active === i ? 0 : -1}>{s.cta}</Link>}
+              </div>
+            </article>
+          ))}
         </div>
+        <button type="button" className="lp-arrow lp-prev" aria-label="Předchozí" disabled={active === 0} onClick={() => go(active - 1)}>
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M14 4l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
+        <button type="button" className="lp-arrow lp-next" aria-label="Další" disabled={active === last} onClick={() => go(active + 1)}>
+          <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M8 4l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </button>
       </div>
-      {/* Obrázky ostatních záložek se načtou dopředu, aby přepnutí bylo okamžité. */}
-      <div hidden>{STOPS.map((x, i) => i !== active && <img key={x.id} src={x.img} alt="" loading="lazy" />)}</div>
+      <div className="lp-dots">
+        {STOPS.map((s, i) => <button key={s.id} type="button" aria-label={`Obrazovka ${i + 1}: ${s.tab}`} aria-current={active === i ? 'true' : undefined} className={active === i ? 'on' : undefined} onClick={() => go(i)}><i /></button>)}
+      </div>
     </div>
   );
 }
@@ -357,7 +458,7 @@ export function Landing() {
       <section className="lp-sec lp-sec-tour" id="zdarma">
         <div className="lp-in">
           <div className="lp-head">
-            <h2>Podívejte se dovnitř</h2>
+            <h2>{nb('Podívejte se do aplikace a vyzkoušejte')}</h2>
             <p>{nb('Skutečné obrazovky z aplikace, tak jak je vidí vaše dítě v telefonu. Všechno, co tu je označené jako zdarma, si můžete vyzkoušet hned.')}</p>
           </div>
           <Tour />

@@ -118,30 +118,52 @@ html[data-komplet] .lp .lp-sell{display:none!important}
 .lp-hot em{font-style:normal;font-size:16px;font-weight:700;color:var(--red)}
 
 
-/* 3. Prohlídka aplikace: záložky, jedna obrazovka telefonu a text vedle */
-.lp-tour{display:flex;flex-direction:column;gap:28px}
-.lp-tabs{display:flex;flex-wrap:wrap;gap:8px}
-.lp-tabs button{min-height:44px;padding:0 18px;border:2px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+/* 3. Prohlídka aplikace: karusel. Pás se posouvá do strany a docvakává na střed, na krajích kouká sousední obrazovka. */
+.lp-tour{display:flex;flex-direction:column;gap:20px}
+.lp-tabs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--pad));padding:2px var(--pad)}
+.lp-tabs::-webkit-scrollbar{display:none}
+.lp-tabs button{flex:none;min-height:44px;padding:0 18px;border:2px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 .lp-tabs button:hover{border-color:var(--ink)}
 .lp-tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
-.lp-stop{display:grid;grid-template-columns:1fr;gap:24px;align-items:center}
-.lp-stop-phone{display:flex;justify-content:center;padding:24px 0 0;background:var(--lav);border-radius:24px;overflow:hidden;height:min(460px,112vw)}
-.lp-phone{position:relative;width:min(290px,80%);aspect-ratio:1/2;border:9px solid var(--ink);border-bottom:0;border-radius:34px 34px 0 0;overflow:hidden;background:var(--lav2)}
-.lp-phone img{display:block;width:100%;height:auto}
-.lp-stop-tx{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.lp-car{position:relative;--peek:40px;--gap:12px;margin-inline:calc(-1 * var(--pad))}
+.lp-rail{display:flex;gap:var(--gap);overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px calc(var(--peek) + var(--gap));border-radius:24px}
+.lp-rail::-webkit-scrollbar{display:none}
+.lp-rail:focus-visible{outline:3px solid var(--vio);outline-offset:-3px}
+.lp-rail.is-drag{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.lp-rail.is-drag a{pointer-events:none}
+@media (hover:hover) and (pointer:fine){.lp-rail{cursor:grab}}
+.lp-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:grid;grid-template-columns:1fr;gap:20px;align-content:start;padding:14px 14px 22px;background:#fff;border:1px solid var(--line);border-radius:24px;transition:opacity .3s}
+.lp-slide:not(.on){opacity:.55}
+.lp-stop-phone{display:flex;justify-content:center;padding:22px 0 0;background:var(--lav);border-radius:16px;overflow:hidden;height:340px}
+.lp-phone{position:relative;width:min(250px,80%);aspect-ratio:1/2;border:8px solid var(--ink);border-bottom:0;border-radius:30px 30px 0 0;overflow:hidden;background:var(--lav2)}
+.lp-phone img{display:block;width:100%;height:auto;pointer-events:none}
+.lp-stop-tx{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding-inline:6px}
 .lp-stop-tx>p{color:var(--mute)}
 .lp-stop-tx>p.lp-free{display:flex;align-items:flex-start;gap:8px;color:var(--ink);font-weight:700}
 .lp-free svg{flex:none;margin-top:5px}
+.lp-arrow{display:none}
+.lp-dots{display:flex;justify-content:center;gap:2px}
+.lp-dots button{display:grid;place-items:center;min-width:24px;height:44px;padding:0 4px;border:0;background:none;cursor:pointer}
+.lp-dots i{display:block;width:8px;height:8px;border-radius:99px;background:#C9C6D6;transition:width .25s,background .25s}
+.lp-dots button.on i{width:28px;background:var(--vio)}
 @media (max-width:699px){
-  .lp-stop-tx{order:-1}
   .lp-tabs{gap:6px}
   .lp-tabs button{padding:0 14px;font-size:15px}
+  .lp-stop-tx h3{font-size:21px}
+  .lp-stop-tx>p{font-size:16px}
 }
 @media (min-width:900px){
-  .lp-stop{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:72px}
-  .lp-stop-phone{height:560px;padding-top:36px}
+  .lp-car{--peek:56px;--gap:20px;margin-inline:0}
+  .lp-slide{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:48px;align-items:center;padding:24px 40px 24px 24px}
+  .lp-stop-phone{height:500px;padding-top:34px}
+  .lp-phone{width:min(270px,78%)}
   .lp-stop-tx{max-width:30em}
+  .lp-arrow{position:absolute;top:50%;z-index:2;display:grid;place-items:center;width:48px;height:48px;margin-top:-24px;padding:0;border:2px solid var(--ink);border-radius:50%;background:#fff;color:var(--ink);cursor:pointer;transition:background .15s,color .15s,opacity .15s}
+  .lp-arrow:hover:not(:disabled){background:var(--ink);color:#fff}
+  .lp-arrow:disabled{opacity:.3;cursor:default}
+  .lp-prev{left:4px}.lp-next{right:4px}
 }
+@media (prefers-reduced-motion:reduce){.lp-slide,.lp-dots i,.lp-arrow{transition:none}}
 
 /* 4. Body na školy */
 .lp-skoly{display:flex;flex-direction:column;gap:18px}
