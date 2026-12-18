@@ -238,7 +238,7 @@ export function DailyPractice({ preview, subject = 'ma', trial, lockedView, ahea
               <div className="card" style={{ padding: 18, display: 'flex', flexDirection: 'column', gap: 8, border: '2px solid var(--blue,#2563EB)' }}>
                 <b className="sg" style={{ fontSize: 19 }}>{n - ok > 0 ? `Algoritmus zaznamenal ${n - ok} ${n - ok === 1 ? 'chybu' : n - ok < 5 ? 'chyby' : 'chyb'}.` : 'Všechno správně, super začátek!'}</b>
                 <span>{n - ok > 0 ? 'V celém balíčku by si je pamatoval, vracel by ti je v pravý čas a příště by dostal těžší příklady jen z toho, co ti už jde.' : 'V celém balíčku ti algoritmus každý den přidá těžší příklady a vrátí to, co ti uteče.'} Odemkni celý balíček a procvičuj každý den na míru.</span>
-                <div className="navrow" style={{ justifyContent: 'flex-start' }}><Link className="btn pri big" href="/cenik">Odemknout celý balíček →</Link></div>
+                <div className="navrow" style={{ justifyContent: 'flex-start' }}><Link className="btn pri big" href={`/koupit?plan=${cz ? 'cestina' : 'matematika'}`}>Odemknout celý balíček</Link></div>
               </div>
             )}
             <div className="navrow" style={{ justifyContent: 'flex-start' }}>{aheadOn && !trial && <button className="btn pri" onClick={goFurther}>Opakovat ještě o den dopředu →</button>}<Link className={aheadOn ? 'btn' : 'btn pri'} href="/procvicovani">Zpět na procvičování</Link><Link className="btn" href={cz ? "/cestina" : "/prehled"}>Do lekcí</Link></div>

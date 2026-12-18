@@ -8,6 +8,8 @@ import { dayNo } from '@/lib/engine/leitner';
 import { dailyPlan8 } from '@/lib/engine/daily';
 import { useProgress, type TestResult } from '@/lib/client/progress';
 import { LESSON_IDS } from '@/components/DailyPractice';
+import { useAccess } from '@/lib/client/access';
+import { PRICE, kc } from '@/lib/prices';
 
 const PREREQ = prereq as Record<string, string[]>;
 const preAll = (id: string, seen = new Set<string>()): Set<string> => { (PREREQ[id] || []).forEach((p) => { if (!seen.has(p)) { seen.add(p); preAll(p, seen); } }); return seen; };
@@ -105,6 +107,23 @@ function GoalBox({ got, max }: { got: number; max: number }) {
   );
 }
 
+/** Po vstupním testu, pod rozborem: ztracené body se dají získat zpátky. Jen pro toho, kdo ještě nemá oba předměty. */
+function Unlock() {
+  const ac = useAccess();
+  if (!ac.ready || !ac.paywall || (ac.ma && ac.cz)) return null;
+  const jeden = PRICE.ma === PRICE.cz ? kc(PRICE.ma) : kc(Math.min(PRICE.ma, PRICE.cz));
+  return (
+    <section className="card ancard unlock">
+      <h2>Tyhle body se dají získat zpátky.</h2>
+      <p style={{ margin: 0 }}>V balíčku jsou lekce a denní procvičování přesně na úlohy, kde body ztrácíš.</p>
+      <div className="unlock-row">
+        <Link className="btn pri big" href="/koupit?plan=komplet">Odemknout celou přípravu – {kc(PRICE.komplet)}&nbsp;Kč</Link>
+        <Link className="unlock-alt" href="/cenik">Jen matika nebo jen čeština za {jeden}&nbsp;Kč</Link>
+      </div>
+    </section>
+  );
+}
+
 function NextSteps({ r }: { r: TestResult }) {
   const p = useProgress();
   const { queue } = queueOf(r);
@@ -176,6 +195,7 @@ export function TestAnalysis({ testKey, r }: { testKey: string; r: TestResult })
             {hasT && <span className="small" style={{ color: a.sec > 1.5 * a.tx && a.sec - a.tx >= 45 ? 'var(--bad)' : 'var(--muted)' }} title="tvůj čas / doporučený čas">{mss(a.sec)} / {mss(a.tx)}</span>}</div>; })}</div>
         {weakA.length > 0 && <p style={{ margin: 0 }}>Nejvíc bodů ti uteklo {byLesson ? 'v lekcích' : 'v oblasti'} {weakA.slice(0, 2).flatMap((a, k) => (k ? [' a ', <b key={a.n}>{byLesson ? a.n : a.n.toLowerCase()}</b>] : [<b key={a.n}>{byLesson ? a.n : a.n.toLowerCase()}</b>]))}.</p>}
       </section>
+      {(testKey === 'vstup' || testKey === 'cjvstup') && <Unlock />}
       <Advice r={r} pct={pct} />
       {hasT ? (
         <section className="card ancard"><div className="anhead"><h2>Kam ti utekl čas</h2><span className="small muted">Každá úloha má doporučený čas podle obtížnosti (např. 16.3 kolem {mss(TX['16.3'] || 200)} min, jednoduchý výpočet kolem 1 min). Dohromady dají asi 66 minut a 4 minuty zbydou na kontrolu.</span></div>

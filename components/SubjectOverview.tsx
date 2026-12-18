@@ -80,8 +80,10 @@ export function SubjectOverview({ subject }: { subject: 'ma' | 'cj' }) {
                   const ns = nSteps(id), s = Math.min(p.steps[key(id)] ?? 0, ns || 1), d = ns > 0 && s >= ns, c = s > 0 && !d;
                   const score = p.scores[key(id)];
                   const locked = lockOn && !!ns && !/\.1$/.test(id);
-                  const pill = locked ? '🔒 V balíčku' : !ns ? 'Připravujeme' : d ? (score != null ? `Test ${score} %` : 'Test zatím nepsán') : c ? `Krok ${s} ze ${ns}` : 'Nezačato · test –';
-                  const pc = d ? { background: 'var(--okT)', color: 'var(--ok)' } : c ? { background: 'var(--warnT)', color: 'var(--warn)' } : { background: 'var(--soft)', color: 'var(--faint)' };
+                  // Bez balíčku (i nepřihlášený): u nezačatých lekcí je vidět, co je zdarma a co v balíčku.
+                  const free = lockOn && !!ns && !locked && !d && !c;
+                  const pill: React.ReactNode = locked ? <><svg width="11" height="13" viewBox="0 0 11 13" aria-hidden="true" style={{ marginRight: 5, verticalAlign: '-1px' }}><rect x="0.5" y="5.5" width="10" height="7" rx="1.5" fill="currentColor" /><path d="M2.5 5.5V3.8a3 3 0 0 1 6 0v1.7" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>v balíčku</> : !ns ? 'Připravujeme' : free ? 'zdarma' : d ? (score != null ? `Test ${score} %` : 'Test zatím nepsán') : c ? `Krok ${s} ze ${ns}` : 'Nezačato · test –';
+                  const pc = d ? { background: 'var(--okT)', color: 'var(--ok)' } : c ? { background: 'var(--warnT)', color: 'var(--warn)' } : free ? { background: 'var(--blueT)', color: 'var(--blueD)', fontWeight: 700 } : { background: 'var(--soft)', color: 'var(--faint)' };
                   const h = href(id);
                   const inner = <><span>{id} {name}</span><span className="pill" style={pc}>{pill}</span></>;
                   return (

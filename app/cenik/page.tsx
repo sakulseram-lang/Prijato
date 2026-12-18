@@ -26,6 +26,8 @@ texts = sure(texts, / Běžná komplexní příprava stojí klidně až 17 000 K
 texts = sure(texts, /<span class="small muted" style="text-decoration:line-through">komplexní kurz jinde až 17 000 Kč<\/span>/, '');
 texts = sure(texts, /do \[14\] dní nebude vyhovovat/, `do ${SITE.vraceniDni} dnů nebude vyhovovat`);
 texts = sure(texts, /Do \[14\] dní od zaplacení/, `Do ${SITE.vraceniDni} dnů od zaplacení`);
+// „Začít zdarma“ vede rovnou na vstupní test (sekce /#zdarma na úvodní stránce už není nabídka zdarma).
+texts = sure(texts, /href="\/#zdarma"/g, 'href="/test/vstup"');
 // Kotva, na kterou míří „Ceník a balíčky“ z úvodní stránky.
 texts = sure(texts, /href="\/prehled">Vybrat matiku/, 'href="/koupit?plan=matematika">Vybrat matiku');
 texts = sure(texts, /href="\/prehled">Vybrat češtinu/, 'href="/koupit?plan=cestina">Vybrat češtinu');
