@@ -354,7 +354,7 @@ function Cena() {
             <div className="lp-plan-top"><h3>Matika + čeština</h3><Link href="/cenik">jen jeden předmět: {JEDEN}</Link></div>
             <p className="lp-plan-price"><b>{CENA}&nbsp;Kč</b><span>jednorázově, do přijímaček</span></p>
             <ul>{FULL.map((x) => <li key={x}><Check />{nb(x)}</li>)}</ul>
-            <Link className="lp-btn" href="/koupit?plan=komplet">Koupit Komplet za {CENA}&nbsp;Kč</Link>
+            <Link className="lp-btn" href="/cenik">Koupit Komplet za {CENA}&nbsp;Kč</Link>
             <Link className="lp-plan-free" href="/test/vstup">Nebo nejdřív vstupní test zdarma</Link>
             <p className="lp-plan-back">{VRACENI}</p>
           </div>
@@ -465,7 +465,7 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="lp-sec lp-sec-lav">
+      <section className="lp-sec lp-sec-lav" id="body-loni">
         <div className="lp-in lp-split">
           <div className="lp-head">
             <h2>{nb('Kolik bodů měli loni přijatí')}</h2>
