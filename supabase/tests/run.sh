@@ -10,3 +10,4 @@ run() { psql -qX -v ON_ERROR_STOP=1 -d "$DB" "$@"; }
 run -f 00_auth_stub.sql
 for f in ../migrations/*.sql; do run -f "$f"; done
 run -f 10_rls.sql
+run -f 20_flow.sql
