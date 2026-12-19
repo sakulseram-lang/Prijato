@@ -12,12 +12,11 @@ export default async function Ucet() {
   if (!user) redirect('/prihlaseni');
 
   // Dotazy, které na sobě nezávisí, běží naráz (dřív šly za sebou a stránka se načítala dlouho).
-  const today = new Date().toISOString().slice(0, 10);
   const [{ data: me }, { data: links }, { data: invites }, { data: sub }] = await Promise.all([
     supabase.from('profiles').select('id, role, name, under_15, news_opt_in, created_at').eq('id', user.id).single(),
     supabase.from('guardian_links').select('id, parent_id, child_id, state, invited_email, initiated_by').neq('state', 'revoked'),
     supabase.rpc('my_pending_invites'),
-    supabase.from('subscriptions').select('plan, valid_until').eq('beneficiary_id', user.id).eq('status', 'active').gte('valid_until', today).order('paid_at', { ascending: false }).limit(1).maybeSingle(),
+    supabase.rpc('my_subscription').maybeSingle(), // balíček podle účtu i podle e-mailu, na který rodič platil
   ]);
   if (!me) redirect('/prihlaseni');
 

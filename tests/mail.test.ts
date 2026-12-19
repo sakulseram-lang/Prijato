@@ -12,6 +12,10 @@ describe('e-maily', () => {
   it('pozvánka bez jména použije roli', () => {
     expect(invitationEmail('', 'zak').text).toContain('Tvoje dítě');
   });
+  it('pozvánka vede na registraci s opačnou rolí a e-mailem', () => {
+    expect(invitationEmail('Eva', 'rodic', 'dite@x.cz').text).toContain('/registrace?role=zak&email=dite%40x.cz');
+    expect(invitationEmail('Ondra', 'zak', 'mama@x.cz').text).toContain('/registrace?role=rodic&email=mama%40x.cz');
+  });
   it('platba ukáže balíček a cenu česky', () => {
     const m = paymentEmail('komplet', 1490);
     expect(m.subject).toBe('Balíček Komplet je odemčený');

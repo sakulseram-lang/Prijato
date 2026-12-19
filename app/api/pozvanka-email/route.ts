@@ -17,6 +17,6 @@ export async function POST(req: Request) {
     .order('created_at', { ascending: false }).limit(1).maybeSingle();
   if (!link) return NextResponse.json({ ok: false }, { status: 404 });
   const { data: prof } = await sb.from('profiles').select('name').eq('id', user.id).maybeSingle();
-  const sent = await sendMail(email, invitationEmail(prof?.name ?? '', link.initiated_by === 'parent' ? 'rodic' : 'zak'));
+  const sent = await sendMail(email, invitationEmail(prof?.name ?? '', link.initiated_by === 'parent' ? 'rodic' : 'zak', email));
   return NextResponse.json({ ok: sent });
 }

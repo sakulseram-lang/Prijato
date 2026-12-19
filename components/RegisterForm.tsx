@@ -8,8 +8,8 @@ import { AuthShell } from '@/components/AuthShell';
 import { PasswordInput, Spinner, checkPassword } from '@/components/PasswordInput';
 
 /** Plná registrace (jméno, e-mail, heslo). Zdarma obsah (vstupní test, první lekce, procvičování) chce jen e-mail: viz EmailRegister / EmailGate. */
-export function RegisterForm({ next, onTab, onDone }: { next?: string; onTab?: (t: 'reg' | 'log') => void; onDone?: () => void } = {}) {
-  const [role, setRole] = useState<'zak' | 'rodic'>('zak');
+export function RegisterForm({ next, onTab, onDone, defaultRole = 'zak', defaultEmail = '' }: { next?: string; onTab?: (t: 'reg' | 'log') => void; onDone?: () => void; defaultRole?: 'zak' | 'rodic'; defaultEmail?: string } = {}) {
+  const [role, setRole] = useState<'zak' | 'rodic'>(defaultRole);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [pw, setPw] = useState('');
@@ -45,7 +45,7 @@ export function RegisterForm({ next, onTab, onDone }: { next?: string; onTab?: (
           <button type="button" role="radio" aria-checked={role === 'rodic'} className={role === 'rodic' ? 'on' : ''} onClick={() => setRole('rodic')}>👨‍👩‍👧 Jsem rodič</button>
         </div>
         <label className="fl"><span className="small muted">Jméno nebo přezdívka</span><input className="gin" name="name" required maxLength={60} autoComplete="given-name" placeholder="např. Ondra" /></label>
-        <label className="fl"><span className="small muted">E-mail</span><input className="gin" name="email" type="email" required autoComplete="email" placeholder="jmeno@email.cz" /></label>
+        <label className="fl"><span className="small muted">E-mail</span><input className="gin" name="email" type="email" required autoComplete="email" placeholder="jmeno@email.cz" defaultValue={defaultEmail} /></label>
         <label className="fl"><span className="small muted">Heslo</span><PasswordInput name="password" autoComplete="new-password" minLength={8} value={pw} onChange={setPw} /></label>
         <ul className="pwchk" aria-live="polite">
           <li className={pc.len ? 'y' : ''}>{pc.len ? '✓' : '○'} aspoň 8 znaků</li>

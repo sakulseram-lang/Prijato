@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sendMail } from '@/lib/mail/send';
-import { paymentEmail } from '@/lib/mail/templates';
+import { invitationEmail, paymentEmail } from '@/lib/mail/templates';
 import { guaranteeDays, isPlan, sbAdmin, validUntil, verifyStripeSignature } from '@/lib/billing';
 
 export async function POST(req: Request) {
@@ -14,11 +14,19 @@ export async function POST(req: Request) {
 
   if (ev.type === 'checkout.session.completed' && ev.data.object.payment_status === 'paid') {
     const o = ev.data.object, m = o.metadata ?? {};
-    if (!isPlan(m.plan) || !m.payer_id || !m.beneficiary_id) return NextResponse.json({ ok: true, ignored: true });
+    if (!isPlan(m.plan) || !m.payer_id || !(m.beneficiary_id || m.beneficiary_email)) return NextResponse.json({ ok: true, ignored: true });
     const r = await sbAdmin('subscriptions', { method: 'POST', prefer: 'resolution=ignore-duplicates', body: JSON.stringify({
-      payer_id: m.payer_id, beneficiary_id: m.beneficiary_id, plan: m.plan, provider: 'stripe', provider_payment_id: String(o.payment_intent ?? o.id),
+      payer_id: m.payer_id, beneficiary_id: m.beneficiary_id || null, beneficiary_email: m.beneficiary_id ? null : String(m.beneficiary_email).toLowerCase(), plan: m.plan, provider: 'stripe', provider_payment_id: String(o.payment_intent ?? o.id),
       valid_until: validUntil(), guarantee_until: new Date(Date.now() + guaranteeDays() * 864e5).toISOString() }) });
     if (!r.ok) return NextResponse.json({ error: 'db' }, { status: 500 }); // Stripe zkusí znovu
+    // Platba na e-mail dítěte: dítěti se založí čekající pozvánka k propojení s rodičem a pošle se mu e-mail.
+    if (!m.beneficiary_id && m.beneficiary_email) {
+      const inv = await sbAdmin('rpc/pay_invite', { method: 'POST', body: JSON.stringify({ p_payer: m.payer_id, p_email: m.beneficiary_email }) });
+      if (inv.ok && (await inv.json()) === true) {
+        const who = await sbAdmin(`profiles?id=eq.${encodeURIComponent(m.payer_id)}&select=name`).then((x) => x.json()).catch(() => []);
+        await sendMail(String(m.beneficiary_email).toLowerCase(), invitationEmail(who?.[0]?.name ?? '', 'rodic', String(m.beneficiary_email).toLowerCase())).catch(() => {});
+      }
+    }
     const to = o.customer_details?.email ?? o.customer_email;
     if (to) await sendMail(to, paymentEmail(m.plan, Math.round((o.amount_total ?? 0) / 100), validUntil())).catch(() => {});
   }

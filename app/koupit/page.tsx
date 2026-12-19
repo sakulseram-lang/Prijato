@@ -46,7 +46,6 @@ export default async function Koupit({ searchParams }: { searchParams: Promise<{
     <Box>
       <Summary plan={plan} />
       <h1 style={{ margin: 0, fontSize: 'clamp(24px,3.6vw,32px)' }}>Zadejte e-mail a pokračujte k platbě</h1>
-      <p className="muted" style={{ margin: 0 }}>Pošleme vám odkaz do schránky, bez hesla. Po kliknutí se vrátíte sem a zaplatíte kartou. Na tenhle e-mail se pak bude dítě přihlašovat.</p>
       <EmailForm next={`/koupit?plan=${plan}`} formal note={NOTE} />
     </Box>
   );
@@ -54,13 +53,12 @@ export default async function Koupit({ searchParams }: { searchParams: Promise<{
   const { data: links } = me?.role === 'rodic' ? await sb.from('guardian_links').select('child_id').eq('parent_id', user.id).eq('state', 'active') : { data: [] };
   const ids = (links ?? []).map((l) => l.child_id).filter((x): x is string => !!x);
   const { data: kids } = ids.length ? await sb.from('profiles').select('id, name').in('id', ids) : { data: [] };
-  if (me?.role === 'rodic' && !ids.length) return <Box><Summary plan={plan} /><h1 style={{ margin: 0 }}>Nejdřív propojte dítě</h1><p style={{ margin: 0 }}>Balíček se kupuje pro konkrétní dítě. <Link href="/ucet">Propojit v účtu</Link></p></Box>;
   return (
     <Box>
       <Summary plan={plan} />
-      <h1 style={{ margin: 0, fontSize: 'clamp(24px,3.6vw,32px)' }}>Zaplaťte kartou</h1>
-      <p className="muted" style={{ margin: 0 }}>Platba proběhne na zabezpečené stránce Stripe. Hned potom se balíček odemkne.</p>
-      <BuyButton plan={plan} label={`Zaplatit ${kc(PLAN[plan].price)}\u00a0Kč`} kids={(kids ?? []).map((k) => ({ id: k.id, name: k.name || 'Dítě' }))} />
+      <h1 style={{ margin: 0, fontSize: 'clamp(24px,3.6vw,32px)' }}>{me?.role === 'rodic' ? 'Zaplaťte za dítě kartou' : 'Zaplaťte kartou'}</h1>
+      <p className="muted" style={{ margin: 0 }}>Platba proběhne na zabezpečené stránce Stripe. Hned potom se balíček odemkne{me?.role === 'rodic' ? ' dítěti' : ''}.</p>
+      <BuyButton plan={plan} parent={me?.role === 'rodic'} label={`Zaplatit ${kc(PLAN[plan].price)}\u00a0Kč`} kids={(kids ?? []).map((k) => ({ id: k.id, name: k.name || 'Dítě' }))} />
       <p className="small muted" style={{ margin: 0 }}>{NOTE}</p>
     </Box>
   );

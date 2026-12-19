@@ -37,18 +37,20 @@ function layout({ pre, h, lead, cta, url, note }: Parts): string {
 const plain = (h: string, lead: string, url: string, note: string) => `${h}\n\n${lead}\n\n${url}\n\n${note}\n\nPřijato · Cermat tě nezaskočí.`;
 
 /** Pozvánka k propojení účtů. `fromName` je jméno toho, kdo zve (smí být prázdné), `fromRole` jeho role. */
-export function invitationEmail(fromName: string, fromRole: 'rodic' | 'zak'): Mail {
+export function invitationEmail(fromName: string, fromRole: 'rodic' | 'zak', toEmail = ''): Mail {
   const who = fromName.trim() ? esc(fromName.trim()) : fromRole === 'rodic' ? 'Tvůj rodič' : 'Tvoje dítě';
   const whoPlain = fromName.trim() || (fromRole === 'rodic' ? 'Tvůj rodič' : 'Tvoje dítě');
   const lead = fromRole === 'rodic'
     ? `${who} tě zve do Přijata. Po propojení uvidí tvůj pokrok v přípravě na přijímačky. Nastavení tvého účtu uvidět nemůže.`
     : `${who} tě zve do Přijata. Po propojení uvidíš jeho pokrok v přípravě na přijímačky. Nastavení jeho účtu vidět nebudeš.`;
   const leadPlain = lead.replace(who, whoPlain);
-  const note = 'Přihlas se nebo si založ účet přes tento e-mail. Pozvánku pak uvidíš ve svém účtu a potvrdíš ji jedním kliknutím. Pokud o pozvánku nestojíš, nic nedělej.';
-  const url = `${SITE()}/ucet`;
+  const note = 'Odkaz tě zavede rovnou na založení účtu (když už ho máš, přepni na Přihlásit se). Pozvánku pak uvidíš v účtu a potvrdíš ji jedním kliknutím. Pokud o pozvánku nestojíš, nic nedělej.';
+  // Kdo je pozvaný, ten je opačná role než zvoucí: odkaz rovnou předvybere roli a vyplní e-mail.
+  const q = new URLSearchParams({ role: fromRole === 'rodic' ? 'zak' : 'rodic', ...(toEmail ? { email: toEmail } : {}) });
+  const url = `${SITE()}/registrace?${q}`;
   return {
     subject: fromRole === 'rodic' ? 'Rodič tě zve do Přijata' : 'Dítě tě zve do Přijata',
-    html: layout({ pre: 'Potvrď propojení účtů ve svém účtu v Přijatu.', h: 'Pozvánka do Přijata', lead, cta: 'Otevřít Přijato →', url, note }),
+    html: layout({ pre: 'Potvrď propojení účtů ve svém účtu v Přijatu.', h: 'Pozvánka do Přijata', lead, cta: 'Založit účet a potvrdit →', url, note }),
     text: plain('Pozvánka do Přijata', leadPlain, url, note),
   };
 }

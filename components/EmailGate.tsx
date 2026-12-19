@@ -18,6 +18,7 @@ export function EmailForm({ next, formal, note }: { next?: string; formal?: bool
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState('');
+  const [role, setRole] = useState<'zak' | 'rodic'>(formal ? 'rodic' : 'zak'); // při koupi platí většinou rodič
   if (!authConfigured()) return <NoAuth />;
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -31,7 +32,7 @@ export function EmailForm({ next, formal, note }: { next?: string; formal?: bool
       options: {
         emailRedirectTo: `${location.origin}${next ?? location.pathname}`,
         shouldCreateUser: true,
-        data: { role: 'zak', under_15: f.get('under15') === 'on', accepted_terms_version: TERMS_VERSION },
+        data: { role, under_15: role === 'zak' && f.get('under15') === 'on', accepted_terms_version: TERMS_VERSION },
       },
     });
     setBusy(false);
@@ -48,8 +49,15 @@ export function EmailForm({ next, formal, note }: { next?: string; formal?: bool
   );
   return (
     <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-      <label className="fl"><span className="small muted">{t.label}</span><input className="gin" name="email" type="email" required autoComplete="email" placeholder="jmeno@gmail.com" /></label>
-      <label className="fchk"><input type="checkbox" name="under15" /><span>{t.u15}</span></label>
+      {formal && (
+        <div className="pkseg" role="radiogroup" aria-label="Kdo platí" style={{ alignSelf: 'flex-start' }}>
+          <button type="button" role="radio" aria-checked={role === 'rodic'} className={role === 'rodic' ? 'on' : ''} onClick={() => setRole('rodic')}>👨‍👩‍👧 Platím za dítě</button>
+          <button type="button" role="radio" aria-checked={role === 'zak'} className={role === 'zak' ? 'on' : ''} onClick={() => setRole('zak')}>🎒 Platím za sebe</button>
+        </div>
+      )}
+      {formal && <p className="small muted" style={{ margin: 0 }}>{role === 'rodic' ? 'Pošleme vám odkaz do schránky, bez hesla. Po kliknutí se vrátíte sem, zadáte e-mail dítěte a zaplatíte kartou. Dítě se pak přihlásí svým e-mailem a má vše odemčené.' : 'Pošleme ti odkaz do schránky, bez hesla. Po kliknutí se vrátíš sem a zaplatíš kartou.'}</p>}
+      <label className="fl"><span className="small muted">{formal && role === 'rodic' ? 'Váš e-mail (rodiče)' : t.label}</span><input className="gin" name="email" type="email" required autoComplete="email" placeholder="jmeno@gmail.com" /></label>
+      {role === 'zak' && <label className="fchk"><input type="checkbox" name="under15" /><span>{t.u15}</span></label>}
       <label className="fchk"><input type="checkbox" required /><span>Souhlasím s <Link href="/podminky">podmínkami</Link> a <Link href="/soukromi">zásadami ochrany osobních údajů</Link>.</span></label>
       <button className="btn pri big" style={{ justifyContent: 'center' }} disabled={busy}>{busy ? 'Chvilku…' : t.btn}</button>
       {msg && <p className="fb bad" role="status">{msg.t}</p>}
