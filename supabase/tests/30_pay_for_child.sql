@@ -29,15 +29,34 @@ begin
   update public.subscriptions set status = 'refunded' where provider_payment_id = 'pi_b1';
   perform t.as_user(kid); perform t.ok(not public.entitled('ma'), 'po vrácení peněz se zavře');
 
-  -- pozvánka po platbě (jen service_role)
-  perform t.as_user(rod); perform t.fails(format('select public.pay_invite(%L, %L)', rod, 'kid.b@x.cz'), 'pay_invite smí jen server', 'permission denied');
+  -- propojení po koupi: rodič (rod) zaplatil na kid.b@x.cz a uvedl další rodiče
   perform t.as_admin();
-  perform t.ok(public.pay_invite(rod, 'KID.b@x.cz'), 'vznikne čekající pozvánka');
-  perform t.ok(not public.pay_invite(rod, 'kid.b@x.cz'), 'podruhé už ne');
-  perform t.ok(not public.pay_invite(zak, 'kid.b@x.cz'), 'žák takhle zvát nemůže');
-  perform t.as_user(kid); perform t.ok((select count(*) from public.my_pending_invites()) = 1, 'dítě pozvánku vidí');
+  insert into public.subscriptions (payer_id, beneficiary_email, plan, provider_payment_id, valid_until, guarantee_until, parent_emails)
+  values (rod, 'kid.b@x.cz', 'komplet', 'pi_b9', current_date + 50, now() + interval '7 days', array['Babi@x.cz'::text, 'rodic.b@x.cz']) ;
+  perform t.fails($q$insert into public.subscriptions (payer_id, beneficiary_email, plan, provider_payment_id, valid_until, guarantee_until, parent_emails) values ('00000000-0000-0000-0000-000000000b01','kid.b@x.cz','komplet','pi_x', current_date, now(), array['a@x.cz','b@x.cz','c@x.cz','d@x.cz'])$q$, 'víc než 3 rodiče', 'check');
+  perform t.as_user(rod); perform t.fails(format('select public.claim_links_for_payment(%L)', 'pi_b9'), 'jen server', 'permission denied');
+  perform t.fails('select public._claim_links(gen_random_uuid())', 'vnitřní funkce není volatelná', 'permission denied');
+  perform t.as_admin();
+  perform t.ok(public.claim_links_for_payment('pi_b9') = 2, 'dítě účet má: vznikne pozvánka od rodiče a od dítěte babičce (platícího rodiče mezi rodiči přeskočí)');
+  perform t.ok(public.claim_links_for_payment('pi_b9') = 0, 'podruhé nic');
+  perform t.as_user(kid); perform t.ok((select count(*) from public.my_pending_invites()) = 1, 'dítě vidí pozvánku od platícího rodiče');
   select link_id into l1 from public.my_pending_invites(); perform public.accept_link(l1);
-  perform t.as_admin(); perform t.ok(not public.pay_invite(rod, 'kid.b@x.cz'), 'po propojení už se nezve');
+  perform t.ok(exists (select 1 from public.guardian_links where child_id = kid and parent_id = rod and state = 'active'), 'po potvrzení je rodič propojen');
+  perform t.as_admin(); perform t.ok(exists (select 1 from public.guardian_links where child_id = kid and invited_email = 'babi@x.cz' and state = 'pending' and initiated_by = 'child'), 'pozvánka pro babičku čeká na její účet');
+  -- dítě bez účtu v době platby: propojení se vyzvedne při prvním přihlášení
+  insert into auth.users (id, email, email_confirmed_at, raw_user_meta_data) values ('00000000-0000-0000-0000-000000000b05', 'pozdni@x.cz', now(), '{"role":"zak"}');
+  insert into public.subscriptions (payer_id, beneficiary_email, plan, provider_payment_id, valid_until, guarantee_until, parent_emails)
+  values (rod, 'pozdni@x.cz', 'matematika', 'pi_b10', current_date + 50, now() + interval '7 days', array['teta@x.cz']);
+  perform t.as_user('00000000-0000-0000-0000-000000000b05');
+  perform t.ok(public.claim_my_purchase_links() = 2, 'při přihlášení se vyzvednou obě pozvánky');
+  perform t.ok(public.claim_my_purchase_links() = 0, 'jen jednou');
+  perform t.as_user(rod); perform t.ok(public.claim_my_purchase_links() = 0, 'rodič nic nevyzvedává');
+  perform t.as_user(cizi); perform t.ok(public.claim_my_purchase_links() = 0, 'cizí účet nevyzvedne cizí platbu');
+  perform t.as_admin();
+  -- žák platí sám sobě a uvede rodiče
+  insert into public.subscriptions (payer_id, beneficiary_id, plan, provider_payment_id, valid_until, guarantee_until, parent_emails)
+  values (zak, zak, 'komplet', 'pi_b11', current_date + 50, now() + interval '7 days', array['mama.zak@x.cz']);
+  perform t.ok(public.claim_links_for_payment('pi_b11') = 1, 'žák pozve rodiče, sám sebe ne');
   -- invite_by_email je idempotentní
   perform t.as_user(rod); l1 := public.invite_by_email('Nekdo@x.cz'); l2 := public.invite_by_email(' nekdo@X.cz ');
   perform t.ok(l1 = l2, 'stejná pozvánka se nezdvojí');

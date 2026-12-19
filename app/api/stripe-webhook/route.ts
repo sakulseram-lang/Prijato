@@ -15,18 +15,20 @@ export async function POST(req: Request) {
   if (ev.type === 'checkout.session.completed' && ev.data.object.payment_status === 'paid') {
     const o = ev.data.object, m = o.metadata ?? {};
     if (!isPlan(m.plan) || !m.payer_id || !(m.beneficiary_id || m.beneficiary_email)) return NextResponse.json({ ok: true, ignored: true });
+    const parents = String(m.parent_emails ?? '').split(',').map((x) => x.trim().toLowerCase()).filter(Boolean).slice(0, 3);
     const r = await sbAdmin('subscriptions', { method: 'POST', prefer: 'resolution=ignore-duplicates', body: JSON.stringify({
-      payer_id: m.payer_id, beneficiary_id: m.beneficiary_id || null, beneficiary_email: m.beneficiary_id ? null : String(m.beneficiary_email).toLowerCase(), plan: m.plan, provider: 'stripe', provider_payment_id: String(o.payment_intent ?? o.id),
+      payer_id: m.payer_id, beneficiary_id: m.beneficiary_id || null, beneficiary_email: m.beneficiary_id ? null : String(m.beneficiary_email).toLowerCase(), parent_emails: parents, plan: m.plan, provider: 'stripe', provider_payment_id: String(o.payment_intent ?? o.id),
       valid_until: validUntil(), guarantee_until: new Date(Date.now() + guaranteeDays() * 864e5).toISOString() }) });
     if (!r.ok) return NextResponse.json({ error: 'db' }, { status: 500 }); // Stripe zkusí znovu
-    // Platba na e-mail dítěte: dítěti se založí čekající pozvánka k propojení s rodičem a pošle se mu e-mail.
-    if (!m.beneficiary_id && m.beneficiary_email) {
-      const inv = await sbAdmin('rpc/pay_invite', { method: 'POST', body: JSON.stringify({ p_payer: m.payer_id, p_email: m.beneficiary_email }) });
-      if (inv.ok && (await inv.json()) === true) {
-        const who = await sbAdmin(`profiles?id=eq.${encodeURIComponent(m.payer_id)}&select=name`).then((x) => x.json()).catch(() => []);
-        await sendMail(String(m.beneficiary_email).toLowerCase(), invitationEmail(who?.[0]?.name ?? '', 'rodic', String(m.beneficiary_email).toLowerCase())).catch(() => {});
-      }
-    }
+    // Propojení účtů: když dítě už účet má, nabídky propojení se založí hned, jinak při jeho prvním přihlášení (claim_my_purchase_links).
+    const pid = String(o.payment_intent ?? o.id);
+    await sbAdmin('rpc/claim_links_for_payment', { method: 'POST', body: JSON.stringify({ p_payment: pid }) }).catch(() => {});
+    const nameOf = async (id?: string) => (id ? (await sbAdmin(`profiles?id=eq.${encodeURIComponent(id)}&select=name`).then((x) => x.json()).catch(() => []))?.[0]?.name : '') ?? '';
+    const childEmail = m.beneficiary_id ? '' : String(m.beneficiary_email).toLowerCase();
+    // E-maily: dítěti od platícího rodiče (když platil rodič) a dalším rodičům od dítěte. Platí-li žák sám, pošle se jen rodičům.
+    if (childEmail) await sendMail(childEmail, invitationEmail(await nameOf(m.payer_id), 'rodic', childEmail)).catch(() => {});
+    const childName = m.beneficiary_id ? await nameOf(m.beneficiary_id) : '';
+    for (const pe of parents) await sendMail(pe, invitationEmail(childName, 'zak', pe)).catch(() => {});
     const to = o.customer_details?.email ?? o.customer_email;
     if (to) await sendMail(to, paymentEmail(m.plan, Math.round((o.amount_total ?? 0) / 100), validUntil())).catch(() => {});
   }

@@ -11,6 +11,7 @@ export default async function Ucet() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect('/prihlaseni');
 
+  await supabase.rpc('claim_my_purchase_links'); // propojení z koupě (rodiče uvedení při platbě) se založí při prvním přihlášení dítěte
   // Dotazy, které na sobě nezávisí, běží naráz (dřív šly za sebou a stránka se načítala dlouho).
   const [{ data: me }, { data: links }, { data: invites }, { data: sub }] = await Promise.all([
     supabase.from('profiles').select('id, role, name, under_15, news_opt_in, created_at').eq('id', user.id).single(),

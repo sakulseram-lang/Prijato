@@ -434,3 +434,9 @@ html[data-exam] .top,html[data-exam] .foot{display:none}
 .unlock-row .btn{justify-content:center;text-align:center}
 .unlock-alt{font-weight:700;min-height:44px;display:inline-flex;align-items:center}
 @media(max-width:600px){.unlock-row .btn{flex:1 1 100%}}
+
+/* Okno při koupi (components/BuyButton.tsx) */
+.buydlg{border:0;border-radius:22px;padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:#fff;color:inherit;box-shadow:0 24px 80px rgba(27,20,64,.35)}
+.buydlg::backdrop{background:rgba(27,20,64,.55)}
+.buydlg-in{padding:clamp(20px,4vw,32px);display:grid;gap:16px}
+.buydlg-top{display:flex;justify-content:space-between;align-items:center}
