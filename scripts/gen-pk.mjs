@@ -32,19 +32,20 @@ let code2 = code;
   ['const TXof2 = (k, id) =>', 'const TXof2 = (k, id, d) =>'],
   ["${C.length ? '' : '<p class=\"small muted\" style=\"margin:0\">Testy z češtiny připravujeme. Do té doby je v součtu jen matika (otazník místo češtiny).</p>'}", "${C.length ? '' : '<p class=\"small muted\" style=\"margin:0\">Zatím jsi nenapsal žádný test z češtiny. Do té doby je v součtu jen matika (otazník místo češtiny).</p>'}"],
   ["'<p class=\"muted\" style=\"margin:0\">Až přibude čeština, půjde v Testech nanečisto napsat oba testy najednou. Tady pak uvidíš graf jejich celkových bodů ze 100.</p>'", "'<p class=\"muted\" style=\"margin:0\">Souhrnný test je matematika a čeština za sebou. Až ho napíšeš, uvidíš tady graf celkových bodů ze 100.</p>'"],
-  ['return { pkMath, pkCzTests, pkBoth', 'return { pkMath, pkCzTests, pkBoth'],
+  ['return { pkMath, pkCzTests, pkSouhrn, pkBoth', 'return { pkMath, pkCzTests, pkSouhrn, pkBoth'],
 ].forEach(([a, b]) => { if (a.startsWith('return {')) return; code2 = rep(code2, a, b); });
 code2 += `
 PKINFO['průměrně z 60'] = [PKINFO['průměrně z 70'][0], PKINFO['průměrně z 70'][1].map((t) => t.replace(/70/g, '60'))];
 const PKM = { subj: 'matiky', empty1: 'Zatím nemáš napsaný žádný test z matiky.', empty2: 'Napiš vstupní test zdarma a tady uvidíš, jak se zlepšuješ, kde ztrácíš body a jak stíháš čas.', href: '#testy', nTasks: 16, min: 70, tx: 84 };
 const PKCZ = { subj: 'češtiny', empty1: 'Zatím nemáš napsaný žádný test z češtiny.', empty2: 'Napiš test nanečisto z češtiny a tady uvidíš, jak se zlepšuješ, kde ztrácíš body a jak stíháš čas.', href: '#testy', nTasks: 30, min: 60, tx: 120 };
 const pkMath = (D) => pkTest(D, PKM), pkCzTests = (D) => pkTest(D, PKCZ);`;
+code2 += '\n' + fs.readFileSync('scripts/pk-souhrn.js', 'utf8');
 const out = `// GENEROVÁNO scripts/gen-pk.mjs z docs/prototyp.html. Needituj ručně.
 /* eslint-disable */
 export function makePk(env) {
   const { dayNo, goalOf, goalTarget, areaOf, lessonName, SKILL_IDS, mss, esc, LV3, lesInfo, TESTS, PK } = env;
 ${code2}
-  return { pkMath, pkCzTests, pkBoth, pkDaily, pkCJ, pkCJDaily, pkEmpty, pkDemo };
+  return { pkMath, pkCzTests, pkSouhrn, pkBoth, pkDaily, pkCJ, pkCJDaily, pkEmpty, pkDemo };
 }
 `;
 fs.writeFileSync('lib/client/pk-html.js', out);
