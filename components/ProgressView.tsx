@@ -45,13 +45,26 @@ export function ProgressView({ parent = false, preview = false, childName = '' }
     const pk = makePk({ dayNo, goalOf, goalTarget, areaOf: lname, lessonName: lname, SKILL_IDS: () => LESSON_IDS, mss, esc, LV3, TESTS: TX, PK,
       lesInfo: (id: string) => ({ href: LESSON_META[id] ? `#lekce/${id}` : null }) });
     // čeština: stejné statistiky denního procvičování jako u matematiky, jen z češtinových dat
-    const pkCz = makePk({ dayNo, goalOf, goalTarget, areaOf: lname, lessonName: czName, SKILL_IDS: () => CZ_IDS, mss, esc, LV3, TESTS: TX, PK,
+    const pkCz = makePk({ dayNo, goalOf, goalTarget, areaOf: (id: string) => `${id.replace(/^c/, '')} ${czName(id)}`, lessonName: czName, SKILL_IDS: () => CZ_IDS, mss, esc, LV3, TESTS: TX, PK,
       lesInfo: (id: string) => ({ href: `/cestina/lekce/${id.slice(1)}` }) });
     const A = Object.entries(p.results).filter(([k]) => ['vstup', 'n1', 'n2', 'n3'].includes(k) || k.startsWith('nanecisto-')).flatMap(([k, l]) => l.map((r) => ({ ...r, key: k, nm: TESTS[k]?.name ?? k }))).sort((a, b) => a.at - b.at);
     const D = demo ? pk.pkDemo() : { A, log: p.log, skills: p.skills };
     const sec = (x: string) => x;
+    // čeština: celé testy nanečisto po 50 bodech (modulové testy cj1–cj6 mají jiný počet bodů a jsou v seznamu pod statistikou)
+    const AC = Object.entries(p.results).filter(([k]) => k === 'cjvstup' || k.startsWith('cjn')).flatMap(([k, l]) => l.map((r) => ({ ...r, key: k, nm: TESTS[k]?.name ?? k }))).sort((a, b) => a.at - b.at);
+    const demoCz = () => {
+      let seed = 11; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280); const T = TESTS.cjn1.tasks, now = Date.now();
+      return [0.42, 0.47, 0.5, 0.55, 0.6, 0.58, 0.66, 0.7].map((lvl, k) => {
+        const rows = T.map((t: any) => { const boost = t.les === 'c1.1' ? k * 0.04 - 0.12 : t.les === 'c5.4' ? -0.1 : 0, pr = Math.min(0.97, lvl + boost + (rnd() - 0.5) * 0.3), got = rnd() < pr ? t.pts : 0, ans = got > 0 || rnd() < 0.7 + k * 0.03;
+          return { id: t.id, les: t.les, topic: t.topic, max: t.pts, got: ans ? got : 0, ans, sec: Math.round(80 * (1.15 - k * 0.02 + (rnd() - 0.5) * 0.4) * (t.les === 'c5.4' ? 1.5 : 1)) }; });
+        const got = rows.reduce((q: number, r: any) => q + r.got, 0), secs = rows.reduce((q: number, r: any) => q + r.sec, 0);
+        return { key: 'cjn' + (k + 1), nm: `Test nanečisto z češtiny ${k + 1}`, at: now - (8 - k) * 4 * 864e5, got, max: 50, secs, rows };
+      });
+    };
+    const ACd = demo ? demoCz() : AC;
+    const J = demo ? D.A.slice(-ACd.length).map((m: any, i: number) => ({ at: ACd[i].at, got: m.got + ACd[i].got })) : (p.combined ?? []).map((c) => { const m = (p.results[c.mathKey] ?? []).find((r) => r.at === c.mathAt), j = (p.results[c.cjKey] ?? []).find((r) => r.at === c.cjAt); return m && j ? { at: c.at, got: m.got + j.got } : null; }).filter(Boolean).sort((x: any, y: any) => x.at - y.at);
     const DC = demo ? pkCz.pkDemo() : { A: [], log: p.logCj ?? {}, skills: p.skills };
-    const body = tab === 'testy' ? (sub === 'ma' ? pk.pkMath(D) : '') : dsub === 'ma' ? pk.pkDaily(D) : pkCz.pkDaily(DC).replace('Každý den 15 minut. Tady pak', 'Každý den 8 příkladů z češtiny. Tady pak').replace('href="#denni"', 'href="/denni-cj"');
+    const body = tab === 'testy' ? (sub === 'ma' ? pk.pkMath(D) : sub === 'cj' ? pk.pkCzTests({ A: ACd }) : pk.pkBoth({ A: D.A, C: ACd, J })) : dsub === 'ma' ? pk.pkDaily(D) : pkCz.pkDaily(DC).replace('Každý den 15 minut. Tady pak', 'Každý den 8 příkladů z češtiny. Tady pak').replace('href="#denni"', 'href="/denni-cj"');
     return { kd: D as { A: { got: number; max: number; at: number }[]; log: Record<string, { n: number }>; skills: Progress['skills'] }, kdc: DC as { log: Record<string, { n: number }> }, html: body.replace(/href="(#[a-z]+)(?:\/|")/g, (m: string, h: string) => (ROUTES[h] ? `href="${ROUTES[h]}"` : m)).replace(/href="#lekce\/([0-9.]+)"/g, 'href="/lekce/$1"').replace(/<div style="overflow-x:auto"><svg/g, '<span class="dx-scrollhint">← starší údaje: posuň graf do strany</span><div class="scroll"><svg') };
   }, [p, tab, sub, demo, dsub]);
   const real = Object.values(p.results).some((l) => l.length) || Object.keys(p.log).length > 0 || Object.keys(p.logCj ?? {}).length > 0;
@@ -133,9 +146,9 @@ export function ProgressView({ parent = false, preview = false, childName = '' }
         {tab === 'lekce' && <LessonsProgress />}
         {tab === 'denni' && <p className="dx-note soft" style={{ margin: 0 }}><IcInfo size={18} /><span>Denní procvičování má dvě části: <b>8 příkladů z matematiky</b> a <b>8 příkladů z češtiny</b> každý den. Vynechané dny se nesčítají. Do statistik se počítá i procvičování navíc (mini-testy a kartičky).</span></p>}
         {tab === 'denni' && !demo && <DifficultyStat subject={dsub === 'cj' ? 'cj' : 'ma'} />}
-        {tab === 'testy' && sub === 'cj' && <CzTests />}
-        {tab === 'testy' && sub === 'obe' && <CombinedStats />}
-        {((tab === 'testy' && sub === 'ma') || tab === 'denni') && <div ref={box} onClick={onClick} style={{ display: 'flex', flexDirection: 'column', gap: 18 }} dangerouslySetInnerHTML={{ __html: html }} />}
+        {((tab === 'testy') || tab === 'denni') && <div ref={box} onClick={onClick} style={{ display: 'flex', flexDirection: 'column', gap: 18 }} dangerouslySetInnerHTML={{ __html: html }} />}
+        {tab === 'testy' && !demo && sub === 'cj' && <CzTests />}
+        {tab === 'testy' && !demo && sub === 'obe' && <CombinedStats />}
       </section>
     </div>
   );
