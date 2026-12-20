@@ -6,6 +6,7 @@ import { supabaseBrowser } from '@/lib/supabase/client';
 import { TERMS_VERSION } from '@/lib/legal';
 import { useProgress } from '@/lib/client/progress';
 import { dayNo, streakLength } from '@/lib/engine/leitner';
+import { Avatar, IcCheck, IcLock, IcLogout, IcMail, IcTarget, IcFlame, IcPlus } from '@/components/Icons';
 import './dash.css';
 
 export type LinkRow = { id: string; state: 'pending' | 'active'; otherId: string | null; name: string; invitedEmail: string | null; needsConsent: boolean };
@@ -89,50 +90,62 @@ export function AccountPanel({ me, links, invites, plan }: { me: Me; links: Link
     if (error) { setNews(!v); fail(); }
   }
 
-  const otherName = (l: LinkRow) => l.name || l.invitedEmail || (parent ? 'dítětem' : 'rodičem');
+  const otherName = (l: LinkRow) => l.name || l.invitedEmail || (parent ? 'dítě' : 'rodič');
+  const kidNames = active.map(otherName).join(', ');
+  const unlocked = plan ? (plan.plan === 'komplet' ? 'oba předměty' : plan.plan === 'matematika' ? 'matematiku' : 'češtinu') : '';
+  const feats: [boolean, string][] = plan ? [
+    [true, 'Všechny lekce a mini-testy'], [true, 'Testy nanečisto s rozborem'], [true, 'Denní procvičování bez omezení'], [plan.plan === 'komplet', 'Matematika i čeština'],
+  ] : [[true, 'Vstupní test'], [true, 'První lekce z každého modulu'], [false, 'Ostatní lekce, testy a procvičování']];
 
-  const n = (k: number) => <span className="dx-num" aria-hidden="true">{k}</span>;
+  const connect = (
+    <>
+      <div className="dx-sect"><b>{parent ? 'Váš kód pro dítě' : 'Tvůj kód pro rodiče'}</b>
+        <div className="dx-codebox">
+          {code ? <><span className="dx-code">{code}</span><button type="button" className="linkbtn" onClick={copy}>{copied ? 'Zkopírováno ✓' : 'Kopírovat'}</button></> : <button type="button" className="btn" onClick={makeCode}>Vytvořit kód</button>}
+        </div>
+        <span className="small muted">{parent ? 'Dítě ho zadá ve svém účtu.' : 'Rodič ho zadá ve svém účtu. Kód platí 7 dní.'}</span>
+      </div>
+      <div className="dx-sect"><b>{parent ? 'Zadejte kód z účtu dítěte' : 'Zadej kód z účtu rodiče'}</b>
+        <form onSubmit={useCode} className="krjf"><input className="gin" name="code" placeholder="ABCD-1234" required autoCapitalize="characters" aria-label="Kód" style={{ textTransform: 'uppercase', letterSpacing: '.08em', fontWeight: 700 }} /><button className="btn pri">Propojit</button></form>
+      </div>
+      <div className="dx-sect"><b>{parent ? 'Nebo pozvěte dítě e-mailem' : 'Nebo pošli rodiči pozvánku e-mailem'}</b>
+        <form onSubmit={invite} className="krjf"><input className="gin" type="email" name="email" inputMode="email" placeholder={parent ? 'E-mail dítěte' : 'rodic@email.cz'} required aria-label="E-mail" /><button className="btn">Pozvat</button></form>
+      </div>
+    </>
+  );
+
   return (
     <div className="dx">
-      <section className="dx-hero">
-        <div>
-          <span className="dx-eyebrow"><i />{parent ? 'Účet rodiče' : 'Účet žáka'} · s námi od {fmt(me.since)}</span>
-          <h1>{parent ? 'Dobrý den' : 'Ahoj'}{me.name ? <>, <u>{me.name}</u></> : ''}.</h1>
+      <header className="dx-head">
+        <Avatar name={me.name || me.email} size={64} square />
+        <div className="dx-headtx">
+          <span className="dx-eyebrow">{parent ? 'Účet rodiče' : 'Účet žáka'} · s námi od {fmt(me.since)}</span>
+          <h1>{parent ? 'Dobrý den' : 'Ahoj'}{me.name ? `, ${me.name}` : ''}</h1>
           <p>{me.email}</p>
-          <div className="dx-act">
-            {parent ? <Link className="btn pri" href="/rodic">Pokrok dítěte →</Link> : <Link className="btn pri" href="/pokrok">Můj pokrok →</Link>}
-            <button type="button" className="btn" onClick={async () => { await sb.auth.signOut(); router.push('/'); router.refresh(); }}>Odhlásit se</button>
-          </div>
         </div>
-        <div className="dx-pass" aria-label="Balíček">
-          <header><span>Přijato · balíček</span><span>2026/27</span></header>
-          <span className="dx-plan">{plan ? PLAN_N[plan.plan] : 'Zdarma'}</span>
-          <span style={{ fontSize: 14, color: '#4B4766' }}>{plan ? PLAN_T[plan.plan] : 'Vstupní test a první lekce z každého modulu.'}</span>
-          <dl>
-            <dt>Platí do</dt><dd>{plan ? fmt(plan.valid_until) : '–'}</dd>
-            <dt>{parent ? 'Dítě' : 'Rodič'}</dt><dd>{active.length ? active.map(otherName).join(', ') : 'nepropojeno'}</dd>
-            {!parent && <><dt>Série</dt><dd>🔥 {streak} {streak === 1 ? 'den' : streak > 1 && streak < 5 ? 'dny' : 'dní'}</dd></>}
-          </dl>
-          {plan ? <span className="dx-stamp">odemčeno ✓</span> : <Link className="btn pri" href="/cenik" style={{ alignSelf: 'stretch', justifyContent: 'center', color: '#fff' }}>Odemknout vše →</Link>}
+        <div className="dx-headact">
+          {parent ? <Link className="btn pri" href="/rodic">Pokrok dítěte →</Link> : <Link className="btn pri" href="/pokrok">Můj pokrok →</Link>}
+          <button type="button" className="btn" onClick={async () => { await sb.auth.signOut(); router.push('/'); router.refresh(); }}><IcLogout size={16} /> Odhlásit se</button>
         </div>
-        {!parent && (
-          <div className="dx-kpis">
-            <div><b>{attempts.length}</b><span>{attempts.length === 1 ? 'test' : attempts.length > 1 && attempts.length < 5 ? 'testy' : 'testů'} nanečisto</span></div>
-            <div><b>{last ? `${last.got}/${last.max}` : '–'}</b><span>poslední test</span></div>
-            <div><b>🔥 {streak}</b><span>dní v řadě</span></div>
-            <div><b>{p.goal.points ?? (chosen || '–')}</b><span>{p.goal.points ? 'cílových bodů' : chosen ? `${chosen === 1 ? 'vybraná škola' : 'vybrané školy'}` : 'cíl zatím nemáš'}</span></div>
-          </div>
-        )}
-      </section>
+      </header>
+
+      {!parent && (
+        <div className="dx-kpis">
+          <div><span>Testy nanečisto</span><b>{attempts.length}</b></div>
+          <div><span>Poslední test</span><b>{last ? `${last.got}/${last.max}` : '–'}</b></div>
+          <div><span>Dní v řadě</span><b><IcFlame size={22} className="dx-flame" /> {streak}</b></div>
+          <div><span>{p.goal.points ? 'Cílové body' : 'Cílové školy'}</span><b>{p.goal.points ?? (chosen || '–')}</b></div>
+        </div>
+      )}
 
       {msg && <p className={`fb ${msg.ok ? 'ok' : 'bad'}`} role="status" style={{ margin: 0 }}>{msg.t}</p>}
 
       {invites.length > 0 && (
         <section className="dx-paper">
-          <h2>📩 Pozvánky pro tebe</h2>
+          <h2><span className="dx-ic"><IcMail size={18} /></span>Pozvánky pro {parent ? 'vás' : 'tebe'}</h2>
           {invites.map((i) => (
-            <div key={i.link_id} className="lnkwait" style={{ flexWrap: 'wrap' }}>
-              <span><b>{i.initiator_name || 'Někdo'}</b> {i.initiated_by === 'parent' ? 'tě zve k propojení jako rodič.' : 'tě zve k propojení jako dítě.'}</span>
+            <div key={i.link_id} className="dx-row warn">
+              <span><b>{i.initiator_name || 'Někdo'}</b> {i.initiated_by === 'parent' ? (parent ? 'vás zve k propojení jako rodiče.' : 'tě zve k propojení jako rodič.') : (parent ? 'vás zve k propojení jako dítě.' : 'tě zve k propojení jako dítě.')}</span>
               <div className="tbtns">
                 <button type="button" className="btn pri" onClick={() => call('accept_link', { p_link: i.link_id }, 'Hotovo, účty jsou propojené.')}>Přijmout</button>
                 <button type="button" className="btn" onClick={() => call('revoke_link', { p_link: i.link_id }, 'Pozvánka je odmítnutá.')}>Odmítnout</button>
@@ -143,65 +156,77 @@ export function AccountPanel({ me, links, invites, plan }: { me: Me; links: Link
       )}
 
       <div className="dx-cols">
-        <section className="dx-paper">
-          <h2>{n(1)}{parent ? 'Propojení s dítětem' : 'Propojení s rodičem'}</h2>
-          {active.map((l) => (
-            <div key={l.id} style={{ display: 'grid', gap: 8 }}>
-              <div className="lnkok">✅ <span>Propojeno s účtem <b>{otherName(l)}</b></span></div>
-              <span className="small muted">{parent ? 'Vidíte testy, procvičování, pokrok i cíl dítěte. Nic za něj ale nevyplníte ani nezměníte.' : 'Rodič vidí tvoje testy, procvičování, pokrok a cíl. Nemůže za tebe nic vyplňovat ani měnit.'}</span>
-              {l.needsConsent && l.otherId && <button type="button" className="btn pri" style={{ alignSelf: 'flex-start' }} onClick={() => call('give_parent_consent', { p_child: l.otherId, p_version: TERMS_VERSION }, 'Souhlas je uložený.')}>Dávám souhlas s používáním Přijata</button>}
-              {parent && <Link className="btn pri" href="/rodic" style={{ alignSelf: 'flex-start' }}>Přehled dítěte →</Link>}
-              <button type="button" className="linkbtn" style={{ alignSelf: 'flex-start', color: 'var(--bad)' }} onClick={() => confirm('Opravdu zrušit propojení?') && call('revoke_link', { p_link: l.id }, 'Propojení je zrušené.')}>Zrušit propojení</button>
-            </div>
-          ))}
-          {pending.map((l) => (
-            <div key={l.id} style={{ display: 'grid', gap: 8 }}>
-              <div className="lnkwait">⏳ <span>Pozvánka čeká na přijetí{l.invitedEmail ? <> · <b>{l.invitedEmail}</b></> : null}.</span></div>
-              <button type="button" className="linkbtn" style={{ alignSelf: 'flex-start' }} onClick={() => call('revoke_link', { p_link: l.id }, 'Pozvánka je zrušená.')}>Zrušit pozvánku</button>
-            </div>
-          ))}
-          {links.length === 0 && <span className="muted">{parent ? 'Zadejte kód z účtu dítěte (najde ho v sekci Můj účet). Nebo ať dítě zadá váš kód, případně mu pošlete pozvánku e-mailem.' : 'Propoj si účet s rodičem. Rodič se přihlásí sám a uvidí tvoje výsledky a pokrok.'}</span>}
-
-          <div className="lnkcode">
-            <span className="small muted">{parent ? 'Váš kód pro dítě' : 'Tvůj kód pro rodiče'}</span>
-            {code ? <><b>{code}</b><button type="button" className="linkbtn" onClick={copy}>{copied ? 'Zkopírováno ✓' : 'Kopírovat'}</button></> : <button type="button" className="btn" onClick={makeCode}>Vytvořit kód</button>}
-            <span className="small muted">{parent ? 'Dítě ho zadá ve svém účtu.' : 'Rodič ho zadá ve svém účtu. Kód platí 7 dní.'}</span>
-          </div>
-
-          <span className="small muted">{parent ? 'Nebo zadejte kód, který najdete v účtu dítěte:' : 'Nebo zadej kód, který má rodič ve svém účtu:'}</span>
-          <form onSubmit={useCode} className="krjf"><input className="gin" name="code" placeholder="ABCD-1234" required autoCapitalize="characters" aria-label="Kód" style={{ textTransform: 'uppercase', letterSpacing: '.08em', fontWeight: 700 }} /><button className="btn pri">Propojit</button></form>
-
-          <span className="small muted">{parent ? 'Nebo pozvěte dítě e-mailem:' : 'Nebo pošli rodiči pozvánku e-mailem:'}</span>
-          <form onSubmit={invite} className="krjf"><input className="gin" type="email" name="email" inputMode="email" placeholder={parent ? 'E-mail dítěte' : 'rodic@email.cz'} required aria-label="E-mail" /><button className="btn">Pozvat</button></form>
-        </section>
         <div className="dx-stack">
+          <section className="dx-paper">
+            <h2><span className="dx-num">1</span>{parent ? 'Propojení s dítětem' : 'Propojení s rodičem'}</h2>
+            {active.map((l) => (
+              <div key={l.id} className="dx-linkcard">
+                <div className="dx-row ok">
+                  <Avatar name={otherName(l)} size={40} square />
+                  <div className="dx-grow"><b>{otherName(l)}</b><span className="dx-okt"><IcCheck size={14} /> Propojeno</span></div>
+                  {parent && <Link className="btn pri" href="/rodic">Přehled dítěte →</Link>}
+                </div>
+                <span className="small muted">{parent ? 'Vidíte testy, procvičování, pokrok i cíl dítěte. Nic za něj ale nevyplníte ani nezměníte.' : 'Rodič vidí tvoje testy, procvičování, pokrok a cíl. Nemůže za tebe nic vyplňovat ani měnit.'}</span>
+                {l.needsConsent && l.otherId && <button type="button" className="btn pri" onClick={() => call('give_parent_consent', { p_child: l.otherId, p_version: TERMS_VERSION }, 'Souhlas je uložený.')}>Dávám souhlas s používáním Přijata</button>}
+                <button type="button" className="linkbtn dx-danger" onClick={() => confirm('Opravdu zrušit propojení?') && call('revoke_link', { p_link: l.id }, 'Propojení je zrušené.')}>Zrušit propojení</button>
+              </div>
+            ))}
+            {pending.map((l) => (
+              <div key={l.id} className="dx-linkcard">
+                <div className="dx-row warn"><span>⏳ Pozvánka čeká na přijetí{l.invitedEmail ? <> · <b>{l.invitedEmail}</b></> : null}.</span></div>
+                <button type="button" className="linkbtn" onClick={() => call('revoke_link', { p_link: l.id }, 'Pozvánka je zrušená.')}>Zrušit pozvánku</button>
+              </div>
+            ))}
+            {links.length === 0 && <span className="muted">{parent ? 'Zadejte kód z účtu dítěte (najde ho v sekci Můj účet). Nebo ať dítě zadá váš kód, případně mu pošlete pozvánku e-mailem.' : 'Propoj si účet s rodičem. Rodič se přihlásí sám a uvidí tvoje výsledky a pokrok.'}</span>}
+            {links.length === 0 ? connect : (
+              <details className="dx-more"><summary><IcPlus size={16} /> {parent ? 'Propojit dalšího rodiče nebo dítě' : 'Propojit dalšího rodiče'}</summary><div className="dx-morein">{connect}</div></details>
+            )}
+          </section>
+
           {!parent && (
             <section className="dx-paper">
-              <h2>{n(2)}Cílová škola</h2>
-            {chosen > 0 || p.goal.points ? (<>
-              <div className="ubig">{p.goal.points ? `${p.goal.points} bodů` : `${chosen} ${chosen === 1 ? 'škola' : chosen < 5 ? 'školy' : 'škol'}`}</div>
-              <span className="muted">{chosen > 0 ? `Vybrané školy: ${chosen} z 3.` : 'Školy zatím nemáš vybrané.'}</span>
-              <Link className="btn" href="/cil">Upravit cíl</Link>
-            </>) : (<>
-              <span className="muted">Zatím nemáš nastavený cíl. Vyber školy, kam se hlásíš, a po každém testu uvidíš, kolik bodů ti chybí.</span>
-              <Link className="btn pri" href="/cil">Nastavit cíl →</Link>
-            </>)}
+              <h2><span className="dx-num">2</span>Cílová škola</h2>
+              {chosen > 0 || p.goal.points ? (<>
+                <div className="ubig">{p.goal.points ? `${p.goal.points} bodů` : `${chosen} ${chosen === 1 ? 'škola' : chosen < 5 ? 'školy' : 'škol'}`}</div>
+                <span className="muted">{chosen > 0 ? `Vybrané školy: ${chosen} z 3.` : 'Školy zatím nemáš vybrané.'}</span>
+                <Link className="btn" href="/cil"><IcTarget size={16} /> Upravit cíl</Link>
+              </>) : (<>
+                <span className="muted">Zatím nemáš nastavený cíl. Vyber školy, kam se hlásíš, a po každém testu uvidíš, kolik bodů ti chybí.</span>
+                <Link className="btn pri" href="/cil">Nastavit cíl →</Link>
+              </>)}
             </section>
           )}
+
           <section className="dx-paper">
-            <h2>{n(parent ? 2 : 3)}E-maily</h2>
-          <label className="fchk"><input type="checkbox" checked={news} onChange={(e) => toggleNews(e.target.checked)} /><span>Tipy k přípravě na přijímačky</span></label>
-          <span className="small muted">E-maily k účtu (potvrzení, pozvánky) ti přijdou vždy.</span>
+            <h2><span className="dx-num">{parent ? 2 : 3}</span>E-maily</h2>
+            <label className="dx-check"><input type="checkbox" checked={news} onChange={(e) => toggleNews(e.target.checked)} /><span><b>Tipy k přípravě na přijímačky</b><small>Krátké rady, jak {parent ? 'dítěti s přípravou pomoct' : 'se líp připravit'}.</small></span></label>
+            <span className="small muted">E-maily k účtu (potvrzení, pozvánky) {parent ? 'vám' : 'ti'} přijdou vždy.</span>
           </section>
+
           <section className="dx-paper">
-            <h2>{n(parent ? 3 : 4)}Účet</h2>
-          <label className="fl"><span className="small muted">Jméno nebo přezdívka</span>
-            <div className="krjf"><input className="gin" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} /><button type="button" className="btn" onClick={saveName} disabled={name.trim() === me.name}>Uložit</button></div></label>
-          <label className="fl"><span className="small muted">E-mail</span>
-            <div className="krjf"><input className="gin" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /><button type="button" className="btn" onClick={saveEmail}>Změnit</button></div></label>
-            {plan && <Link className="btn" href="/cenik" style={{ alignSelf: 'flex-start' }}>Změnit balíček</Link>}
+            <h2><span className="dx-num">{parent ? 3 : 4}</span>Účet</h2>
+            <label className="fl"><span className="small muted">Jméno nebo přezdívka</span>
+              <div className="krjf"><input className="gin" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} /><button type="button" className="btn" onClick={saveName} disabled={name.trim() === me.name}>Uložit</button></div></label>
+            <label className="fl"><span className="small muted">E-mail</span>
+              <div className="krjf"><input className="gin" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /><button type="button" className="btn" onClick={saveEmail}>Změnit</button></div></label>
           </section>
         </div>
+
+        <aside className="dx-plan" aria-label="Balíček">
+          <div className="dx-plan-top">
+            <div className="dx-plan-k"><span>{parent ? 'Váš balíček' : 'Tvůj balíček'}</span><span>2026/27</span></div>
+            <b className="dx-plan-n">{plan ? PLAN_N[plan.plan] : 'Zdarma'}</b>
+            <span className="dx-plan-s">{active.length ? `${parent ? 'Pro dítě' : 'Rodič'}: ${kidNames}` : plan ? `Odemčeno: ${unlocked}` : (parent ? 'Balíček zatím není koupený' : 'Vstupní test a první lekce z každého modulu.')}</span>
+          </div>
+          <ul className="dx-feat">
+            {feats.map(([ok, t]) => <li key={t} className={ok ? '' : 'off'}>{ok ? <IcCheck size={18} className="dx-yes" /> : <IcLock size={18} />}{t}</li>)}
+          </ul>
+          <div className="dx-plan-row"><span>Platí do</span><b>{plan ? fmt(plan.valid_until) : '–'}</b></div>
+          {plan ? <Link className="dx-plan-link" href="/cenik">{plan.plan === 'komplet' ? 'Podívat se do ceníku' : 'Změnit balíček'}</Link> : <>
+            <Link className="btn pri dx-plan-cta" href="/cenik">Odemknout vše →</Link>
+            <Link className="dx-plan-link" href="/cenik">Porovnat balíčky v ceníku</Link>
+          </>}
+        </aside>
       </div>
     </div>
   );

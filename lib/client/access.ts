@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { authConfigured, supabaseBrowser } from '@/lib/supabase/client';
 
-export type ClientAccess = { ready: boolean; paywall: boolean; loggedIn: boolean; ma: boolean; cz: boolean; role?: 'zak' | 'rodic' | null };
+export type ClientAccess = { ready: boolean; paywall: boolean; loggedIn: boolean; ma: boolean; cz: boolean; role?: 'zak' | 'rodic' | null; name?: string };
 const UNKNOWN: ClientAccess = { ready: false, paywall: false, loggedIn: false, ma: true, cz: true }; // než se zjistí, nic neukazujeme jako zamčené
 let cache: ClientAccess | null = null;
 let inflight: Promise<ClientAccess> | null = null;

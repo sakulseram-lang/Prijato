@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { Logo } from '@/components/Logo';
 import { useAccess } from '@/lib/client/access';
+import { Avatar } from '@/components/Icons';
 
 const on = (p: string, re: RegExp) => re.test(p);
 export function SiteHeader() {
@@ -44,7 +45,7 @@ export function SiteHeader() {
       <span className="top-gap" />
       {ac.ready && (guest
         ? <Link className={`navlogin${p.startsWith('/prihlaseni') ? ' on' : ''}`} href="/prihlaseni">Přihlásit se</Link>
-        : <Link className="me" href="/ucet" aria-label="Můj účet"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M4 20 C5.5 15.5 18.5 15.5 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg></Link>)}
+        : <Link className={`me${p.startsWith('/ucet') ? ' on' : ''}`} href="/ucet" aria-label={`Můj účet${ac.name ? `: ${ac.name}` : ''}`}><Avatar name={ac.name || ac.role || '?'} size={32} /><span className="me-name">{ac.name || 'Účet'}</span></Link>)}
       <button type="button" className="menubtn" aria-expanded={open} aria-controls="hlavni-menu" onClick={() => setOpen((x) => !x)}>
         <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">{open
           ? <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />

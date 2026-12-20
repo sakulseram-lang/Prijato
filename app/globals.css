@@ -20,7 +20,13 @@ a{color:var(--blueD)}button,input{font:inherit;color:inherit}
 .top{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .logo svg{display:inline-block;vertical-align:baseline}
 .logo{letter-spacing:-.03em;font-weight:800!important;font-size:26px!important;gap:0!important;align-items:baseline!important}
-.me{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--soft);color:var(--ink)}
+.me{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:6px 16px 6px 7px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none;max-width:200px}
+.me:hover,.me.on{background:var(--blueT);border-color:var(--blueD)}
+.me.on{color:var(--blueD)}
+.me-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:520px){.me{padding:6px;min-height:44px}.me-name{display:none}}
+.ava{display:inline-grid;place-items:center;flex:none;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;line-height:1}
+.ava.sq{border-radius:20px;background:var(--blueT);color:var(--blueD)}
 .hero2{display:flex;flex-wrap:wrap;gap:28px;align-items:center;background:var(--blueT);border-radius:32px;padding:clamp(24px,4vw,48px)}
 .hero2 .hl{flex:999 1 460px;display:flex;flex-direction:column;gap:16px}
 .hero2 h1{margin:0;font-size:clamp(30px,4vw,44px);line-height:1.1;letter-spacing:-.03em}
@@ -440,3 +446,13 @@ html[data-exam] .top,html[data-exam] .foot{display:none}
 .buydlg::backdrop{background:rgba(27,20,64,.55)}
 .buydlg-in{padding:clamp(20px,4vw,32px);display:grid;gap:16px}
 .buydlg-top{display:flex;justify-content:space-between;align-items:center}
+
+/* Přihlášení a registrace: stejný měkký jazyk jako účet a pokrok (pole přes celou šířku karty, klidnější nadpis) */
+.authcard{gap:16px;border-radius:24px}
+.authcard .fl{max-width:none}
+.authcard .gin{height:50px;padding:0 16px;border-radius:14px;border:1px solid var(--line2);box-sizing:border-box}
+.authcard .gin:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px var(--blueT)}
+.authcard .pkseg{padding:5px;border-radius:16px}
+.authcard .pkseg button,.authcard .pkseg a{min-height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center}
+.authcard h1{margin-top:4px!important}
+.authside{border-radius:24px}

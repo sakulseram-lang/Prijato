@@ -20,6 +20,8 @@ export default async function Ucet() {
     supabase.rpc('my_subscription').maybeSingle(), // balíček podle účtu i podle e-mailu, na který rodič platil
   ]);
   if (!me) redirect('/prihlaseni');
+  // Rodič nemá balíček sám pro sebe: ukážeme ten, který zaplatil (patří dítěti).
+  const paid = me.role === 'rodic' && !sub ? (await supabase.from('subscriptions').select('plan, valid_until').eq('payer_id', user.id).eq('status', 'active').gte('valid_until', new Date().toISOString().slice(0, 10)).order('paid_at', { ascending: false }).limit(1).maybeSingle()).data : null;
 
   const otherIds = (links ?? []).flatMap((l) => [l.parent_id, l.child_id]).filter((x): x is string => !!x && x !== me.id);
   const { data: people } = otherIds.length ? await supabase.from('profiles').select('id, name, under_15').in('id', otherIds) : { data: [] };
@@ -31,5 +33,5 @@ export default async function Ucet() {
     return { id: l.id, state: l.state, otherId: otherId ?? null, name: p?.name ?? '', invitedEmail: l.invited_email, needsConsent: consent === false };
   }));
 
-  return <AccountPanel me={{ name: me.name, role: me.role, email: user.email ?? '', since: me.created_at, news: me.news_opt_in }} links={rows} invites={(invites ?? []) as unknown as Invite[]} plan={(sub ?? null) as Plan} />;
+  return <AccountPanel me={{ name: me.name, role: me.role, email: user.email ?? '', since: me.created_at, news: me.news_opt_in }} links={rows} invites={(invites ?? []) as unknown as Invite[]} plan={((sub ?? paid) ?? null) as Plan} />;
 }

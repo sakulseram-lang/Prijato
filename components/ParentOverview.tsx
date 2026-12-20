@@ -15,7 +15,7 @@ export function ParentOverview({ kids }: { kids: Child[] }) {
     <>
       {kids.length > 1 && <div className="dx-sub" role="tablist" aria-label="Dítě" style={{ marginTop: 16 }}>{kids.map((k) => <button key={k.id} type="button" role="tab" aria-selected={k.id === id} className={k.id === id ? 'on' : ''} onClick={() => setId(k.id)}>{k.name || 'Dítě'}</button>)}</div>}
       {!kid.data && <p className="small muted">{kid.name || 'Dítě'} zatím nic neprocvičovalo. Až začne, uvidíte to tady.</p>}
-      <ProgressOverride.Provider value={withDefaults(kid.data)}><ProgressView parent /></ProgressOverride.Provider>
+      <ProgressOverride.Provider value={withDefaults(kid.data)}><ProgressView parent childName={kid.name} /></ProgressOverride.Provider>
     </>
   );
 }

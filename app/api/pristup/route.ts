@@ -7,10 +7,11 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   const a = await getAccess();
   let role: 'zak' | 'rodic' | null = null;
+  let name = '';
   if (authConfigured()) {
     const sb = await supabaseServer();
     const { data: { user } } = await sb.auth.getUser();
-    if (user) role = ((await sb.from('profiles').select('role').eq('id', user.id).single()).data?.role as 'zak' | 'rodic') ?? null;
+    if (user) { const pr = (await sb.from('profiles').select('role, name').eq('id', user.id).single()).data; role = (pr?.role as 'zak' | 'rodic') ?? null; name = pr?.name || (user.email ?? '').split('@')[0]; }
   }
-  return NextResponse.json({ ...a, loggedIn: a.loggedIn || !!role, role }, { headers: { 'Cache-Control': 'private, no-store' } });
+  return NextResponse.json({ ...a, loggedIn: a.loggedIn || !!role, role, name }, { headers: { 'Cache-Control': 'private, no-store' } });
 }
