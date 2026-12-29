@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { QUICK } from '../content/quick-test';
 import { isOpenLesson } from '../lib/access-rules';
 import { PRODEJ, SITE } from '../lib/site';
+import { guaranteeDays } from '../lib/billing';
 
 describe('krátký test bez e-mailu', () => {
   it('má 5 úloh, čtyři různé možnosti a vysvětlení', () => {
@@ -25,3 +26,4 @@ it('bez e-mailu je otevřená jen lekce 1.1', () => {
   expect(['1.1', '1.2', '2.1', '1.11'].map(isOpenLesson)).toEqual([true, false, false, false]);
 });
 it('bez IČO se neprodává', () => { if (!SITE.ico) expect(PRODEJ).toBe(false); });
+it('garance vrácení peněz je 30 dní na webu i v platbách', () => { expect(SITE.vraceniDni).toBe(30); expect(guaranteeDays()).toBe(30); });

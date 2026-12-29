@@ -8,6 +8,8 @@ import { MATH_MODULES, CZECH_MODULES, LESSON_META, CZ_META, type Module } from '
 import { PRICE, kc } from '@/lib/prices';
 import { SITE, PRODEJ, nb } from '@/lib/site';
 import { ShareTest } from '@/components/ShareTest';
+import { QuickTest } from '@/components/QuickTest';
+import { EmailForm } from '@/components/EmailGate';
 import { useDaysToJpz, dniText } from '@/components/Countdown';
 import skoly from '@/content/generated/domu-skoly.json';
 import './landing.css';
@@ -17,7 +19,7 @@ type Kraj = { key: string; name: string; rows: Row[] };
 const KRAJE = skoly as Kraj[];
 const START = '/test/vstup';
 const START_TXT = 'Vyzkoušet vstupní test zdarma';
-const QUICK = '/rychly-test'; // 5 úloh bez e-mailu: hlavní tlačítko stránky
+const QUICK = '#zkuste'; // 5 úloh bez e-mailu přímo na stránce: hlavní tlačítko
 const QUICK_TXT = 'Zkusit 5 úloh hned';
 // Celé testy nanečisto s rozborem (bez vstupních): počítá se z obsahu, ať text sedí i po přidání dalších.
 const NAN_MA = NAN.length, NAN_CZ = CZ_NAN.length, NAN_DESITKY = Math.floor((NAN_MA + NAN_CZ - 1) / 10) * 10;
@@ -297,6 +299,7 @@ function Tour() {
 const lessonsOf = (mods: Module[], meta: Record<string, { n?: number } | undefined>) => mods.reduce((a, m) => a + m.les.filter(([id]) => meta[id]?.n).length, 0);
 const MA_LES = lessonsOf(MATH_MODULES, LESSON_META), CZ_LES = lessonsOf(CZECH_MODULES, CZ_META);
 const modLabel = (n: number, one: string, few: string, many: string) => `${n}\u00a0${n === 1 ? one : n < 5 ? few : many}`;
+const LEKCI = MA_LES + CZ_LES, TESTU = NAN_MA + NAN_CZ;
 function Obsah() {
   const col = (title: string, mods: Module[], meta: Record<string, { n?: number } | undefined>) => (
     <div className="lp-cover-col">
@@ -314,7 +317,7 @@ function Obsah() {
   );
   return (
     <details className="lp-more" id="co-probereme">
-      <summary>{nb(`Co všechno probereme: ${MA_LES + CZ_LES} lekcí a ${NAN_MA + NAN_CZ} testů nanečisto`)}</summary>
+      <summary>{nb(`Co všechno probereme: ${LEKCI} lekcí a ${TESTU} testů nanečisto`)}</summary>
       <div className="lp-cover">
         {col(`Matematika – ${modLabel(MATH_MODULES.length, 'modul', 'moduly', 'modulů')}, ${modLabel(MA_LES, 'lekce', 'lekce', 'lekcí')}`, MATH_MODULES, LESSON_META)}
         {col(`Čeština – ${modLabel(CZECH_MODULES.length, 'modul', 'moduly', 'modulů')}, ${modLabel(CZ_LES, 'lekce', 'lekce', 'lekcí')}`, CZECH_MODULES, CZ_META)}
@@ -323,6 +326,19 @@ function Obsah() {
     </details>
   );
 }
+
+/* ---------- 3c. Kousek skutečné lekce přímo na stránce ---------- */
+export type Sample = { heading: string; html: string };
+const Ukazka = ({ sample }: { sample: Sample }) => (
+  <details className="lp-more">
+    <summary>{nb('Přečíst si kousek lekce: Zlomky, krok 1')}</summary>
+    <article className="card art lp-sample">
+      <h3 dangerouslySetInnerHTML={{ __html: sample.heading }} />
+      <div dangerouslySetInnerHTML={{ __html: sample.html }} />
+    </article>
+    <Link className="lp-link" href="/lekce/1.1">Otevřít celou lekci bez e-mailu</Link>
+  </details>
+);
 
 /* ---------- 4. Body na školy podle kraje ---------- */
 function Skoly() {
@@ -379,8 +395,14 @@ function Rodic() {
 }
 
 /* ---------- 6. Cena ---------- */
-const FREE = ['5 úloh na zkoušku bez e-mailu', 'Vstupní test z matiky i češtiny s rozborem', 'První lekce z každého modulu', '8 příkladů denního procvičování z každého předmětu', 'Ukázka účtu rodiče'];
-const FULL = ['Všechny lekce z matiky i češtiny', `${NAN_DESITKY}+ testů nanečisto s rozborem`, 'Denní procvičování bez omezení', 'Účet rodiče: dny učení, slabá místa, body do školy'];
+const FREE = ['5 úloh a první lekce bez e-mailu', 'Vstupní test z matiky i češtiny s rozborem', 'První lekce z každého modulu', '8 příkladů denního procvičování z každého předmětu', 'Ukázka účtu rodiče'];
+// Srovnání ceny: doučování = 15 hodin (jednou týdně od ledna do dubna) podle SITE.douceniKc, kurz = veřejný ceník velkého poskytovatele (10 až 21 termínů).
+const [DOUC_OD, DOUC_DO] = SITE.douceniKc.split('–').map((x) => kc(+x * 15));
+const SROVNANI: [string, string, string][] = [
+  ['Kurz testů nanečisto', '8 300–15 900 Kč', '10 až 21 termínů, s učitelem, v daný den a čas'],
+  ['Doučování jednou týdně', `${DOUC_OD}–${DOUC_DO} Kč`, '15 hodin s učitelem, jen vaše dítě'],
+];
+const FULL = [`Všech ${LEKCI} lekcí z matiky i češtiny`, `${TESTU} testů nanečisto s rozborem`, 'Denní procvičování bez omezení', 'Účet rodiče: dny učení, slabá místa, body do školy'];
 function Cena() {
   return (
     <section className="lp-sec lp-sell" id="cena">
@@ -397,13 +419,29 @@ function Cena() {
             <StartLink className="lp-btn2">Vyzkoušet vstupní test</StartLink>
           </div>
           <div className="lp-plan lp-plan-full">
-            <div className="lp-plan-top"><h3>Matika + čeština</h3><Link href="/cenik">jen jeden předmět: {JEDEN}</Link></div>
+            <div className="lp-plan-top"><h3>Matika + čeština</h3>{PRODEJ ? <Link href="/cenik">jen jeden předmět: {JEDEN}</Link> : <span>jen jeden předmět: {JEDEN}</span>}</div>
             <p className="lp-plan-price"><b>{CENA}&nbsp;Kč</b><span>jednorázově, do přijímaček</span></p>
             <ul>{FULL.map((x) => <li key={x}><Check />{nb(x)}</li>)}</ul>
-            <Link className="lp-btn" href="/koupit?plan=komplet">{PRODEJ ? <>Koupit Komplet za {CENA}&nbsp;Kč</> : 'Dejte mi vědět o spuštění'}</Link>
-            <Link className="lp-plan-free" href={QUICK}>Nebo nejdřív 5 úloh zdarma</Link>
-            <p className="lp-plan-back">{PRODEJ ? VRACENI : nb(`Prodej spustíme brzy, teď nic neplatíte. ${VRACENI}`)}</p>
+            {PRODEJ ? <Link className="lp-btn" href="/koupit?plan=komplet">Koupit Komplet za {CENA}&nbsp;Kč</Link> : (
+              <div className="lp-zajem" id="zajem">
+                <h4>Prodej spustíme brzy</h4>
+                <p>{nb('Nechte nám e-mail a dáme vám vědět. Teď nic neplatíte.')}</p>
+                <EmailForm next="/koupit?plan=komplet" formal wait note="Vznikne vám účet zdarma, bez hesla. E-maily o novinkách jde kdykoli vypnout." />
+              </div>
+            )}
           </div>
+        </div>
+        <div className="lp-garance">
+          <b>{nb(`${SITE.vraceniDni} dní na vrácení peněz`)}</b>
+          <p>{nb(`${VRACENI} Stačí napsat na ${SITE.email}, důvod uvádět nemusíte.`)}</p>
+        </div>
+        <div className="lp-srov">
+          <h3>{nb('Kolik stojí jiná příprava')}</h3>
+          <dl>
+            {SROVNANI.map(([a, b, c]) => <div key={a}><dt>{nb(a)}<span>{nb(c)}</span></dt><dd>{nb(b)}</dd></div>)}
+            <div className="my"><dt>Přijato<span>{nb('kdykoli doma, bez živého učitele, vysvětlení u každé chyby')}</span></dt><dd>{CENA}&nbsp;Kč</dd></div>
+          </dl>
+          <p className="lp-note">{nb(`Orientační ceny, prosinec 2026. Kurz: veřejný ceník jednoho z velkých poskytovatelů. Doučování: počítáno ${SITE.douceniKc} Kč za hodinu.`)}</p>
         </div>
       </div>
     </section>
@@ -415,6 +453,7 @@ const FAQ: [string, string][] = [
   ['Co přesně je zdarma?', 'Vstupní test z matiky i z češtiny s celým rozborem, první lekce z každého modulu i s mini-testem, 8 příkladů denního procvičování z každého předmětu a ukázka statistik. Krátký test o 5 úlohách a první lekci matiky i češtiny otevřete i bez e-mailu. Na zbytek stačí e-mail, platební kartu nechceme.'],
   ['Proč platit, když je YouTube zdarma?', 'Video neví, že vaše dítě ztrácí body zrovna v procentech, a za týden se ho na ně nezeptá. Přijato ano.'],
   ...(SITE.douceniKc ? [['Nahradí to doučování?', `Živého učitele ne. Hodina doučování ale stojí běžně ${SITE.douceniKc.replace('–', '\u2060–\u2060')} Kč, kdežto Přijato procvičuje s dítětem každý den to, co mu nejde.`] as [string, string]] : []),
+  ...(PRODEJ ? [] : [['Kdy půjde Přijato koupit?', 'Brzy. Nechte nám u ceny e-mail a napíšeme vám, jakmile prodej spustíme. Všechno, co je zdarma, můžete používat už teď.'] as [string, string]]),
   ['Kolik času příprava denně zabere?', 'Kolem 15 minut. Jedna lekce trvá zhruba 10 minut, k tomu denní procvičování. Test nanečisto si dítě napíše, kdy se to hodí.'],
   ['Co když dítě něčemu nerozumí?', 'U každé chyby uvidí vysvětlení krok za krokem. Když to nestačí, projde si lekci znovu nebo si zopakuje kartičky k ní.'],
   ['Na jakou školu má moje dítě?', 'Dítě si zadá až 3 školy, kam se hlásí. Ke všem školám v Česku máme body z přijímaček 2026. Po každém testu nanečisto uvidíte, na kterou by teď dosáhlo a kolik bodů mu do které chybí.'],
@@ -424,29 +463,32 @@ const FAQ: [string, string][] = [
 ];
 
 /* ---------- Stránka ---------- */
-export function Landing() {
+const KROKY: [string, string][] = [
+  ['Dítě napíše vstupní test', 'Je zdarma, stejně dlouhý a stejně bodovaný jako u přijímaček. Hned vidíte, ve kterých úlohách ztrácí body.'],
+  ['Každý den 15 minut procvičuje', 'Přijato vybírá hlavně to, co mu nejde. Ke každé chybě ukáže vysvětlení krok za krokem.'],
+  ['Vy vidíte, jak se zlepšuje', 'Testy nanečisto ukážou body a ve svém účtu zjistíte, kolik jich ještě chybí na vybranou školu.'],
+];
+export function Landing({ sample }: { sample: Sample }) {
   const days = useDaysToJpz();
   const motion = useMotionOk();
-  const hero = useRef<HTMLDivElement>(null);
-  const end = useRef<HTMLElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const [bar, setBar] = useState(false);
   const dlg = useRef<HTMLDialogElement>(null);
   const openPick = () => dlg.current?.showModal();
   useEffect(() => {
-    // Na telefonu se po odscrollování z úvodu objeví dole tlačítko na krátký test. U závěrečné výzvy zmizí.
-    const vis = { hero: true, end: false };
+    // Na telefonu drží dole tlačítko na cenu. Schová se v úvodu, u testu, u ceny a u závěrečné výzvy.
+    const vis = new Set<Element>();
     const io = new IntersectionObserver((es) => {
-      for (const e of es) vis[e.target === hero.current ? 'hero' : 'end'] = e.isIntersecting;
-      setBar(!vis.hero && !vis.end);
+      for (const e of es) { if (e.isIntersecting) vis.add(e.target); else vis.delete(e.target); }
+      setBar(!vis.size);
     });
-    if (hero.current) io.observe(hero.current);
-    if (end.current) io.observe(end.current);
+    root.current?.querySelectorAll('.lp-hero-tx,#zkuste,#cena,.lp-end').forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, []);
 
   return (
     <PickCtx.Provider value={openPick}>
-    <div className="lp">
+    <div className="lp" ref={root}>
       {/* Písmo pro kartu s chytáky: patkové jako tištěný test, ručně psané jako odpověď žáka. */}
       <link rel="stylesheet" precedence="default" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=STIX+Two+Text:wght@400;700&display=swap" />
 
@@ -454,11 +496,17 @@ export function Landing() {
         <div className="lp-hero-tx">
           <p className="lp-eyebrow"><span>Pro deváťáky</span> · <span>přijímačky na 4leté obory</span> · <span>12.&nbsp;4.&nbsp;2027</span></p>
           <h1>Cermat vaše dítě nezaskočí.</h1>
-          <p className="lp-lead">{nb('Vstupní test z matiky a češtiny ukáže, ve kterých úlohách dítě ztrácí body. Pak 15\u00a0minut denně procvičuje hlavně to, co mu nejde.')}</p>
-          <div className="lp-cta-box" ref={hero}>
+          <p className="lp-lead">{nb('Online příprava z matiky a češtiny. Test ukáže, kde dítě ztrácí body, a pak 15\u00a0minut denně procvičuje hlavně to, co mu nejde.')}</p>
+          <ul className="lp-gets">
+            <li><Check />{nb(`${LEKCI} lekcí s vysvětlením krok za krokem`)}</li>
+            <li><Check />{nb(`${TESTU} testů nanečisto s rozborem úloh`)}</li>
+            <li><Check />{nb('Účet rodiče: vidíte, jestli se učí a co mu nejde')}</li>
+          </ul>
+          <p className="lp-hero-price lp-sell"><b>{CENA}&nbsp;Kč</b><span>{nb(`jednou za všechno, až do přijímaček. Do ${SITE.vraceniDni} dnů můžete chtít peníze zpět.`)}</span></p>
+          <div className="lp-cta-box">
             <div className="lp-row">
-              <Link className="lp-btn" href={QUICK}>{nb(QUICK_TXT)}</Link>
-              <StartLink className="lp-link">Celý vstupní test</StartLink>
+              <a className="lp-btn" href={QUICK}>{nb(QUICK_TXT)}</a>
+              <a className="lp-link lp-sell" href="#cena">Co je v ceně</a>
             </div>
             <p className="lp-cta-note">{nb('Zdarma, asi 5 minut, bez e-mailu a bez registrace.')}</p>
           </div>
@@ -466,30 +514,38 @@ export function Landing() {
         <div className="lp-hero-vis"><Paper /></div>
       </section>
 
-      <ul className="lp-band">
-        <li><b>16 úloh · 70 min</b><span>{nb('vstupní test z matiky jako u Cermatu')}</span></li>
-        <li><b>{NAN_DESITKY}+ testů</b><span>{nb('nanečisto, každý s rozborem úloh')}</span></li>
-        <li><b className={days ? undefined : 'lp-wait'}>{days || 100}&nbsp;{dniText(days || 100)}</b><span>{nb('do přijímaček. Stačí 15\u00a0minut denně.')}</span></li>
-      </ul>
+      <section className="lp-sec lp-sec-lav" id="zkuste">
+        <div className="lp-in lp-split lp-top">
+          <div className="lp-head">
+            <h2>{nb('Dali byste to? Zkuste 5 úloh.')}</h2>
+            <p>{nb('Matika i čeština, jak je dostane vaše dítě. Po každé odpovědi hned uvidíte vysvětlení. Stejně se učí i v aplikaci.')}</p>
+            <div className="lp-pick-kid"><span>{nb('Nebo ať to zkusí rovnou ono:')}</span><ShareTest className="lp-pick-x" /></div>
+          </div>
+          <QuickTest embed />
+        </div>
+      </section>
 
       <section className="lp-sec" id="jak-to-funguje">
         <div className="lp-in">
-          <div className="lp-head">
-            <h2>{nb('27 bodů z 50. A víte, kde zůstalo zbylých 23?')}</h2>
-            <p>{nb('Hned po vstupním testu uvidíte rozbor po úlohách: kde dítě body získalo, kde je ztratilo a kolik času mu která úloha vzala. V tomhle ukázkovém testu leží polovina ztracených bodů ve čtyřech úlohách. Právě ty pak denní procvičování vrací nejčastěji.')}</p>
+          <h2>Jak to funguje</h2>
+          <ol className="lp-kroky">{KROKY.map(([h, t], i) => <li key={h}><i aria-hidden="true">{i + 1}</i><h3>{nb(h)}</h3><p>{nb(t)}</p></li>)}</ol>
+          <div className="lp-head lp-roz-h">
+            <h3>{nb('27 bodů z 50. A víte, kde zůstalo zbylých 23?')}</h3>
+            <p>{nb('Takhle vypadá rozbor po vstupním testu. Tady leží polovina ztracených bodů ve čtyřech úlohách. Právě ty pak denní procvičování vrací nejčastěji.')}</p>
           </div>
           <Rozbor motion={motion} />
+          <StartLink className="lp-link">{START_TXT}</StartLink>
         </div>
       </section>
 
       <section className="lp-sec lp-sec-tour" id="zdarma">
         <div className="lp-in">
           <div className="lp-head">
-            <h2>{nb('Podívejte se do aplikace a vyzkoušejte')}</h2>
+            <h2>{nb('Podívejte se do aplikace')}</h2>
             <p>{nb('Skutečné obrazovky z aplikace, tak jak je vidí vaše dítě v telefonu. Všechno, co tu je označené jako zdarma, si můžete vyzkoušet hned.')}</p>
           </div>
           <Tour />
-          <Obsah />
+          <div><Ukazka sample={sample} /><Obsah /></div>
         </div>
       </section>
 
@@ -543,15 +599,15 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="lp-end" ref={end}>
+      <section className="lp-end">
         <div className="lp-in">
-          <div><h2>{days ? <>Do přijímaček zbývá {days}&nbsp;{dniText(days)}.</> : 'Začněte pěti úlohami.'}</h2><p>{nb('Prvních 5 úloh zabere asi 5 minut. Bez e-mailu a zdarma.')}</p></div>
-          <Link className="lp-btn lp-btn-w" href={QUICK}>{nb(QUICK_TXT)}</Link>
+          <div><h2>{days ? <>Do přijímaček zbývá {days}&nbsp;{dniText(days)}.</> : 'Začněte ještě dnes.'}</h2><p>{nb(`Celá příprava stojí ${CENA} Kč a do ${SITE.vraceniDni} dnů můžete chtít peníze zpět.`)}</p></div>
+          <a className="lp-btn lp-btn-w lp-sell" href={PRODEJ ? '#cena' : '#zajem'}>{PRODEJ ? <>Koupit za {CENA}&nbsp;Kč</> : 'Dejte mi vědět o spuštění'}</a>
         </div>
       </section>
 
-      <div className={`lp-dock${bar ? ' on' : ''}`} aria-hidden={!bar}>
-        <Link className="lp-btn" href={QUICK} tabIndex={bar ? 0 : -1}>{nb(QUICK_TXT)}</Link>
+      <div className={`lp-dock lp-sell${bar ? ' on' : ''}`} aria-hidden={!bar}>
+        <a className="lp-btn" href="#cena" tabIndex={bar ? 0 : -1}>Celá příprava za {CENA}&nbsp;Kč</a>
       </div>
       <Pick dlg={dlg} />
     </div>

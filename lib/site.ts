@@ -7,7 +7,7 @@ export const SITE = {
   sidlo: '', // sídlo z živnostenského rejstříku zatím chybí
   zakladatel: 'Lukáš Mareš',
   zakladatelFoto: '', // cesta ke kulaté fotce zakladatele (např. /img/zakladatel.jpg); prázdné = iniciály
-  vraceniDni: 7, // vrácení peněz: do 7 dnů od zaplacení (stejné číslo bere webhook plateb, viz lib/billing.ts)
+  vraceniDni: 30, // vrácení peněz: do 30 dnů od zaplacení (stejné číslo bere webhook plateb, viz lib/billing.ts)
   douceniKc: '400–600', // cena hodiny doučování pro srovnání
 } as const;
 

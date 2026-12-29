@@ -19,11 +19,11 @@ export function SiteHeader() {
   const parent = ac.role === 'rodic';
   // Nepřihlášený návštěvník vidí krátké menu k úvodní stránce, přihlášený svoje části aplikace. Rodič jen Domů a Pokrok dítěte.
   const links: [string, string, boolean][] = guest ? [
-    ['/#zdarma', 'Podívejte se do aplikace', false],
+    ['/#zkuste', 'Zkusit 5 úloh', false],
+    ['/#jak-to-funguje', 'Jak to funguje', false],
+    ['/#zdarma', 'Ukázka aplikace', false],
     ['/#pro-rodice', 'Pro rodiče', false],
-    ['/cenik', 'Cena', p.startsWith('/cenik')],
-    ['/prehled', 'Lekce', on(p, /^\/(prehled|lekce|mini|karticky|cestina|navod)/)],
-    ['/#body-loni', 'Body na přijetí', false],
+    ['/#cena', 'Cena', p.startsWith('/cenik')],
   ] : parent ? [
     ['/', 'Domů', p === '/'],
     ['/rodic', 'Pokrok dítěte', on(p, /^\/(rodic|pokrok)/)],
