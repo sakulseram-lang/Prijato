@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseServer } from '@/lib/supabase/server';
+import { PRODEJ } from '@/lib/site';
 import { PLAN_LABEL, amountHaler, isPlan, stripe } from '@/lib/billing';
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
@@ -8,7 +9,7 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/;
 export async function POST(req: Request) {
   const { plan, child, childEmail, parentEmails } = await req.json().catch(() => ({}));
   if (!isPlan(plan)) return NextResponse.json({ error: 'Neplatný balíček.' }, { status: 400 });
-  if (!process.env.STRIPE_SECRET_KEY) return NextResponse.json({ error: 'Platby zatím nejsou zapnuté.' }, { status: 503 });
+  if (!PRODEJ || !process.env.STRIPE_SECRET_KEY) return NextResponse.json({ error: 'Platby zatím nejsou zapnuté.' }, { status: 503 });
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return NextResponse.json({ error: 'Nejdřív se přihlaste.' }, { status: 401 });

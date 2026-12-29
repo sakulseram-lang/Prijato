@@ -2,7 +2,7 @@ import { StaticPage } from '@/components/StaticPage';
 import d from '@/content/generated/cenik.json';
 import { PRICE, kc } from '@/lib/prices';
 import { NAN, CZ_NAN } from '@/lib/nextTests';
-import { SITE } from '@/lib/site';
+import { SITE, PRODEJ } from '@/lib/site';
 export const metadata = { title: 'Ceník – Přijato' };
 
 // Ceny z lib/prices.ts: v kartách i v tabulce jsou balíčky v pořadí Matematika, Čeština, Komplet.
@@ -26,6 +26,9 @@ texts = sure(texts, / Běžná komplexní příprava stojí klidně až 17 000 K
 texts = sure(texts, /<span class="small muted" style="text-decoration:line-through">komplexní kurz jinde až 17 000 Kč<\/span>/, '');
 texts = sure(texts, /do \[14\] dní nebude vyhovovat/, `do ${SITE.vraceniDni} dnů nebude vyhovovat`);
 texts = sure(texts, /Do \[14\] dní od zaplacení/, `Do ${SITE.vraceniDni} dnů od zaplacení`);
+// Zdarma je i ukázka denního procvičování (stejně jako na úvodní stránce).
+texts = sure(texts, /(Denní procvičování od algoritmu \(3 úrovně obtížnosti\)<\/td><td class="">)<span class="no" aria-label="ne">–<\/span>/, '$1<span class="small" style="color:var(--muted)">8 příkladů z\u00a0předmětu</span>');
+if (!PRODEJ) texts = sure(texts, /<div class="pkgs">/, '<p class="fb warn" style="margin:0;display:block"><b>Prodej balíčků spustíme brzy.</b> U balíčku nám můžete nechat e-mail a dáme vám vědět. Všechno zdarma funguje už teď.</p><div class="pkgs">');
 // „Začít zdarma“ vede rovnou na vstupní test (sekce /#zdarma na úvodní stránce už není nabídka zdarma).
 texts = sure(texts, /href="\/#zdarma"/g, 'href="/test/vstup"');
 // Kotva, na kterou míří „Ceník a balíčky“ z úvodní stránky.

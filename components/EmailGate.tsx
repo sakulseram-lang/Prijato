@@ -6,7 +6,7 @@ import { TERMS_VERSION } from '@/lib/legal';
 import { NoAuth } from '@/components/NoAuth';
 
 /** Přihlášení jen e-mailem, bez hesla: pošleme odkaz, po kliknutí se člověk vrátí na `next`. Funguje pro nový i stávající účet. */
-export function EmailForm({ next, formal, note }: { next?: string; formal?: boolean; note?: string }) {
+export function EmailForm({ next, formal, note, wait }: { next?: string; formal?: boolean; note?: string; wait?: boolean }) {
   // formal: vykání (stránka pro koupi, kde platí hlavně rodiče). Účet, který vznikne, je účet žáka, na kterém se bude učit.
   const t = formal ? {
     err: 'Odkaz se nepodařilo poslat. Zkontrolujte e-mail a zkuste to za chvíli znovu.', sent: 'Poslali jsme vám odkaz na', back: 'Klikněte na něj a vrátíte se sem k platbě. Když ho nevidíte, podívejte se do spamu.',
@@ -15,6 +15,7 @@ export function EmailForm({ next, formal, note }: { next?: string; formal?: bool
     err: 'Odkaz se nepodařilo poslat. Zkontroluj e-mail a zkus to za chvíli znovu.', sent: 'Poslali jsme ti odkaz na', back: 'Klikni na něj a hned se vrátíš sem. Když ho nevidíš, mrkni do spamu.',
     other: 'Poslat na jiný e-mail', label: 'Tvůj e-mail', u15: 'Je mi méně než 15 let (pak bude potřeba souhlas rodiče)', btn: 'Pokračovat e-mailem →', note: 'Stačí jen e-mail, žádné heslo ani karta. Pošleme ti odkaz.',
   };
+  if (wait) Object.assign(t, { back: 'Klikněte na něj, tím e-mail potvrdíte. Až prodej spustíme, napíšeme vám. Když ho nevidíte, podívejte se do spamu.', btn: 'Dejte mi vědět' });
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState('');
@@ -32,7 +33,7 @@ export function EmailForm({ next, formal, note }: { next?: string; formal?: bool
       options: {
         emailRedirectTo: `${location.origin}${next ?? location.pathname}`,
         shouldCreateUser: true,
-        data: { role, under_15: role === 'zak' && f.get('under15') === 'on', accepted_terms_version: TERMS_VERSION },
+        data: { role, under_15: role === 'zak' && f.get('under15') === 'on', accepted_terms_version: TERMS_VERSION, ...(wait ? { news_opt_in: true } : {}) },
       },
     });
     setBusy(false);
@@ -50,12 +51,12 @@ export function EmailForm({ next, formal, note }: { next?: string; formal?: bool
   return (
     <form onSubmit={submit} style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
       {formal && (
-        <div className="pkseg" role="radiogroup" aria-label="Kdo platí" style={{ alignSelf: 'flex-start' }}>
-          <button type="button" role="radio" aria-checked={role === 'rodic'} className={role === 'rodic' ? 'on' : ''} onClick={() => setRole('rodic')}>👨‍👩‍👧 Platím za dítě</button>
-          <button type="button" role="radio" aria-checked={role === 'zak'} className={role === 'zak' ? 'on' : ''} onClick={() => setRole('zak')}>🎒 Platím za sebe</button>
+        <div className="pkseg" role="radiogroup" aria-label="Kdo jste" style={{ alignSelf: 'flex-start' }}>
+          <button type="button" role="radio" aria-checked={role === 'rodic'} className={role === 'rodic' ? 'on' : ''} onClick={() => setRole('rodic')}>👨‍👩‍👧 {wait ? 'Jsem rodič' : 'Platím za dítě'}</button>
+          <button type="button" role="radio" aria-checked={role === 'zak'} className={role === 'zak' ? 'on' : ''} onClick={() => setRole('zak')}>🎒 {wait ? 'Jsem žák' : 'Platím za sebe'}</button>
         </div>
       )}
-      {formal && <p className="small muted" style={{ margin: 0 }}>{role === 'rodic' ? 'Pošleme vám odkaz do schránky, bez hesla. Po kliknutí se vrátíte sem, zadáte e-mail dítěte a zaplatíte kartou. Dítě se pak přihlásí svým e-mailem a má vše odemčené.' : 'Pošleme ti odkaz do schránky, bez hesla. Po kliknutí se vrátíš sem a zaplatíš kartou.'}</p>}
+      {formal && !wait && <p className="small muted" style={{ margin: 0 }}>{role === 'rodic' ? 'Pošleme vám odkaz do schránky, bez hesla. Po kliknutí se vrátíte sem, zadáte e-mail dítěte a zaplatíte kartou. Dítě se pak přihlásí svým e-mailem a má vše odemčené.' : 'Pošleme ti odkaz do schránky, bez hesla. Po kliknutí se vrátíš sem a zaplatíš kartou.'}</p>}
       <label className="fl"><span className="small muted">{formal && role === 'rodic' ? 'Váš e-mail (rodiče)' : t.label}</span><input className="gin" name="email" type="email" required autoComplete="email" placeholder="jmeno@gmail.com" /></label>
       {role === 'zak' && <label className="fchk"><input type="checkbox" name="under15" /><span>{t.u15}</span></label>}
       <label className="fchk"><input type="checkbox" required /><span>Souhlasím s <Link href="/podminky">podmínkami</Link> a <Link href="/soukromi">zásadami ochrany osobních údajů</Link>.</span></label>

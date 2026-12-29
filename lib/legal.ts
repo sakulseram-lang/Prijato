@@ -1,3 +1,4 @@
 /** Verze znění podmínek a zásad ochrany údajů, ke kterým uživatel souhlasí. Ukládá se do `consents`.
- *  POZOR: dokud nejsou hotové právní texty (fáze 7), je to jen pracovní označení. Před spuštěním nahradit. */
-export const TERMS_VERSION = 'koncept-2026-12';
+ *  Při každé věcné změně textů v app/podminky nebo app/soukromi změnit datum. */
+export const TERMS_VERSION = '2026-12-30';
+export const TERMS_DATE = '30. 12. 2026';

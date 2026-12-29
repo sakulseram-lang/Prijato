@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { SiteHeader } from '@/components/SiteHeader';
 import { ProgressSync } from '@/components/ProgressSync';
@@ -7,6 +7,8 @@ import './prototype-injected.css';
 import './globals.css';
 
 export const metadata: Metadata = { title: 'Přijato – příprava na přijímačky', description: 'Cermat tě nezaskočí. Matematika a čeština pro deváťáky.' };
+
+export const viewport: Viewport = { colorScheme: 'only light' };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -20,7 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ProgressSync />
         <SiteHeader />
         <main className="wrap" id="app">{children}</main>
-        <footer className="foot"><div className="wrap"><b>Přijato</b><span>Cermat tě nezaskočí.</span><span className="small muted">Kontakt: <a href={`mailto:${SITE.email}`}>{SITE.email}</a>{SITE.ico && <> · IČO {SITE.ico}</>}</span><span className="small muted"><Link href="/navod">Jak se učit</Link> · <Link href="/podminky">Podmínky</Link> · <Link href="/soukromi">Ochrana údajů</Link></span><span className="small muted" style={{ flex: '1 1 320px', textAlign: 'right' }}>Přijato není oficiální aplikace Cermatu (CZVV) a není s ním nijak spojené.</span></div></footer>
+        <footer className="foot"><div className="wrap"><b>Přijato</b><span>Cermat tě nezaskočí.</span><span className="small muted">{SITE.provozovatel && <>Provozuje {SITE.provozovatel} · </>}<a href={`mailto:${SITE.email}`}>{SITE.email}</a>{SITE.ico && <> · IČO {SITE.ico}</>}</span><span className="small muted"><Link href="/navod">Jak se učit</Link> · <Link href="/podminky">Podmínky</Link> · <Link href="/soukromi">Ochrana údajů</Link></span><span className="small muted" style={{ flex: '1 1 320px', textAlign: 'right' }}>Přijato není oficiální aplikace Cermatu (CZVV) a není s ním nijak spojené.</span></div></footer>
       </body>
     </html>
   );

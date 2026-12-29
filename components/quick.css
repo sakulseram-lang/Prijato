@@ -1,0 +1,29 @@
+/* Krátký test bez účtu (components/QuickTest.tsx) */
+.qt{width:100%;max-width:720px;margin:16px auto;padding:clamp(20px,4vw,36px);display:flex;flex-direction:column;gap:18px}
+.qt h1,.qt h2,.qt p{margin:0}
+.qt h1:focus{outline:none}
+.qt h2{font-size:20px}
+.qt .qt-q{font-size:clamp(22px,3.4vw,30px);line-height:1.3;letter-spacing:-.01em}
+.qt-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.qt-bar i{height:6px;border-radius:9px;background:var(--line)}
+.qt-bar .on,.qt-bar .done{background:var(--blue)}
+.qt-bar .on{opacity:.5}
+.qt-opts{display:grid;gap:10px}
+.qt-opts button{display:flex;align-items:center;gap:14px;min-height:58px;padding:10px 16px;border:2px solid var(--line2);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:18px;font-weight:600;text-align:left;cursor:pointer}
+.qt-opts button:not(:disabled):hover{border-color:var(--blue)}
+.qt-opts button:disabled{cursor:default}
+.qt-opts span{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--soft);font-size:15px;font-weight:800}
+.qt-opts .ok{border-color:var(--ok);background:var(--okT)}
+.qt-opts .bad{border-color:var(--bad);background:var(--badT)}
+.qt-opts .dim{opacity:.6}
+.qt-fb{display:flex;flex-direction:column;gap:14px;scroll-margin-bottom:16px}
+.qt-fb ol{margin:0;padding-left:22px;display:grid;gap:4px}
+.qt-list{list-style:none;margin:0;padding:0}
+.qt-list li{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.qt-list span{padding:3px 0;border-radius:99px;font-size:14px;font-weight:700;text-align:center}
+.qt-list .ok{background:var(--okT);color:var(--ok)}
+.qt-list .bad{background:var(--badT);color:var(--bad)}
+.qt-list em{font-style:normal;font-size:14px;color:var(--muted)}
+.qt-next{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px}
+.qt-next>div{display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:18px;background:var(--soft)}
+.qt-a{align-self:center;display:inline-flex;align-items:center;min-height:44px;font-weight:700}

@@ -1,5 +1,6 @@
 'use client';
 // Rozbor po testu: port z prototypu (cermatAnalysis, adviceFor, nextSteps, goalBox). Texty i výpočty jsou stejné.
+import { PRODEJ } from '@/lib/site';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { MATH_MODULES, CZECH_MODULES, LESSON_META, CZ_META, TESTS } from '@/lib/content';
@@ -117,7 +118,7 @@ function Unlock() {
       <h2>Tyhle body se dají získat zpátky.</h2>
       <p style={{ margin: 0 }}>V balíčku jsou lekce a denní procvičování přesně na úlohy, kde body ztrácíš.</p>
       <div className="unlock-row">
-        <Link className="btn pri big" href="/koupit?plan=komplet">Odemknout celou přípravu – {kc(PRICE.komplet)}&nbsp;Kč</Link>
+        <Link className="btn pri big" href="/koupit?plan=komplet">{PRODEJ ? <>Odemknout celou přípravu – {kc(PRICE.komplet)}&nbsp;Kč</> : 'Dejte mi vědět o spuštění'}</Link>
         <Link className="unlock-alt" href="/cenik">Jen matika nebo jen čeština za {jeden}&nbsp;Kč</Link>
       </div>
     </section>

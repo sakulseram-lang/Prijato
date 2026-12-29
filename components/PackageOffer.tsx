@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import marketing from '@/content/data/marketing.json';
-import { SITE } from '@/lib/site';
+import { SITE, PRODEJ } from '@/lib/site';
 
 type Pkg = { id: string; name: string; desc: string; price: string; note: string; items: string[]; was?: string; col: string };
 const PKGS = marketing.PKGS as Pkg[];
@@ -22,7 +22,7 @@ export function PackageOffer({ subject, loggedIn, free }: { subject: OfferFor; l
       </ul>
       <p className="small muted" style={{ margin: 0 }}>Platíš jednou, nic se samo neobnovuje. Když ti balíček do {SITE.vraceniDni} dnů nevyhovuje, vrátíme celou částku. Bez vysvětlování.</p>
       <div className="navrow">
-        <Link className="btn pri" href={`/koupit?plan=${subject === 'ma' ? 'matematika' : subject === 'cz' ? 'cestina' : 'komplet'}`} style={{ fontSize: 18, padding: '14px 24px' }}>Odemknout {pkg.name}</Link>
+        <Link className="btn pri" href={`/koupit?plan=${subject === 'ma' ? 'matematika' : subject === 'cz' ? 'cestina' : 'komplet'}`} style={{ fontSize: 18, padding: '14px 24px' }}>{PRODEJ ? `Odemknout ${pkg.name}` : 'Dej mi vědět o spuštění'}</Link>
         {free && <Link className="btn" href={free.href}>{free.label}</Link>}
       </div>
       {subject !== 'both' && (
@@ -31,7 +31,7 @@ export function PackageOffer({ subject, loggedIn, free }: { subject: OfferFor; l
         </p>
       )}
       <p className="small muted" style={{ margin: 0 }}>
-        {loggedIn ? 'Tvůj účet zatím nemá žádný balíček. Po zaplacení se vše odemkne hned.' : <>Už balíček máš? <Link href="/prihlaseni" style={{ fontWeight: 700 }}>Přihlas se</Link>. Jsi tu poprvé? Udělej si zdarma <Link href="/test/vstup" style={{ fontWeight: 700 }}>vstupní test</Link> a uvidíš, kde začít.</>}
+        {loggedIn ? PRODEJ ? 'Tvůj účet zatím nemá žádný balíček. Po zaplacení se vše odemkne hned.' : 'Prodej balíčků teprve spustíme. Zatím můžeš používat všechno, co je zdarma.' : <>Už balíček máš? <Link href="/prihlaseni" style={{ fontWeight: 700 }}>Přihlas se</Link>. Jsi tu poprvé? Udělej si zdarma <Link href="/test/vstup" style={{ fontWeight: 700 }}>vstupní test</Link> a uvidíš, kde začít.</>}
       </p>
     </section>
   );

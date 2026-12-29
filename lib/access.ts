@@ -1,6 +1,6 @@
 import 'server-only';
 import { authConfigured, supabaseServer } from '@/lib/supabase/server';
-import { isFreeLesson, meets, paywallOn, testNeed, type Need } from '@/lib/access-rules';
+import { isFreeLesson, isOpenLesson, meets, paywallOn, testNeed, type Need } from '@/lib/access-rules';
 
 export type Subject = 'ma' | 'cz';
 export type Access = { ok: boolean; loggedIn: boolean; needsLogin?: boolean };
@@ -23,7 +23,7 @@ export async function hasPackage(subject: Subject): Promise<Access> {
 }
 
 export async function canViewLesson(id: string, subject: Subject): Promise<Access> {
-  if (!paywallOn()) return { ok: true, loggedIn: false };
+  if (!paywallOn() || isOpenLesson(id)) return { ok: true, loggedIn: false };
   if (isFreeLesson(id)) { // zdarma, ale jen po zadání e-mailu
     const h = await getAccess();
     return h.loggedIn || !authConfigured() ? { ok: true, loggedIn: h.loggedIn } : { ok: false, loggedIn: false, needsLogin: true };

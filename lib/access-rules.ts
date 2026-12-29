@@ -1,5 +1,7 @@
 /** Zdarma je každá lekce X.1 (a vstupní test). Ostatní vyžadují balíček. */
 export const isFreeLesson = (id: string) => /\.1$/.test(id);
+/** Úplně otevřená je první lekce matiky i češtiny (1.1): bez e-mailu, ať si ji návštěvník vyzkouší hned. */
+export const isOpenLesson = (id: string) => id === '1.1';
 
 /**
  * Výchozí stav zámků, když není nastavená proměnná PAYWALL.

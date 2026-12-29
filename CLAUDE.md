@@ -24,5 +24,5 @@ Všechny 4 moduly matematiky jsou hotové: 1 Výpočty, 2 Geometrie, 3 Základ k
 
 ## Úvodní stránka
 `/` je `components/Landing.tsx` + `components/landing.css` (pro rodiče, vyká). Obrázky v `public/img/app/` jsou skutečné obrazovky aplikace na telefonu (390 px, 2×). Body škol po krajích: `node scripts/gen-home-schools.mjs` → `content/generated/domu-skoly.json` (skript i čistí názvy škol).
-Kontakt, IČO, jméno zakladatele, lhůta vrácení peněz a cena doučování jsou v `lib/site.ts` (prázdná hodnota = věta se nezobrazí). Texty na úvodní stránce posílej přes `nb()` (pevné mezery za k, s, v, z, o, u, a, i).
+Kontakt, IČO, jméno zakladatele, lhůta vrácení peněz a cena doučování jsou v `lib/site.ts` (prázdná hodnota = věta se nezobrazí). Prodej se zapíná v `lib/site.ts` (`prodej: true` + vyplněné `ico`); do té doby `/koupit` sbírá zájemce (`profiles.news_opt_in`) a `/api/checkout` platby odmítá. Krátký test bez e-mailu je `/rychly-test` (úlohy v `content/quick-test.ts`), bez e-mailu je otevřená i lekce 1.1 z obou předmětů (`isOpenLesson`). Texty na úvodní stránce posílej přes `nb()` (pevné mezery za k, s, v, z, o, u, a, i).
 Interpunkce (. , ? ! : ;) se kreslí z Manrope (`public/fonts/interpunkce.woff2`), protože Plus Jakarta Sans má před ní velkou mezeru.

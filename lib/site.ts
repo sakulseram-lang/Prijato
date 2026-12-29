@@ -2,12 +2,19 @@
 export const SITE = {
   email: 'info@prijato.eu',
   ico: '', // IČO zatím není
-  provozovatel: '', // jméno provozovatele (osoba nebo firma) zatím chybí
-  zakladatel: '', // jméno zakladatele zatím chybí: řádek se zakladatelem v úvodu se nezobrazí
-  zakladatelFoto: '', // cesta ke kulaté fotce zakladatele (např. /img/zakladatel.jpg); prázdné = zatím prázdné kolečko
+  prodej: false, // true = platby zapnuté; platí jen s vyplněným IČO (viz PRODEJ níž)
+  provozovatel: 'Lukáš Mareš',
+  sidlo: '', // sídlo z živnostenského rejstříku zatím chybí
+  zakladatel: 'Lukáš Mareš',
+  zakladatelFoto: '', // cesta ke kulaté fotce zakladatele (např. /img/zakladatel.jpg); prázdné = iniciály
   vraceniDni: 7, // vrácení peněz: do 7 dnů od zaplacení (stejné číslo bere webhook plateb, viz lib/billing.ts)
   douceniKc: '400–600', // cena hodiny doučování pro srovnání
 } as const;
+
+/** Prodává se, jen když je prodej zapnutý a je vyplněné IČO. Jinak se místo platby nabízí „dejte mi vědět o spuštění“. */
+export const PRODEJ: boolean = (SITE.prodej as boolean) && (SITE.ico as string) !== '';
+/** Provozovatel jednou větou do podmínek a zásad. */
+export const PROVOZOVATEL = [SITE.provozovatel, SITE.ico && `IČO ${SITE.ico}`, SITE.sidlo].filter(Boolean).join(', ');
 
 /** Pevná mezera za jednopísmennými předložkami a spojkami (k, s, v, z, o, u, a, i), aby nezůstaly na konci řádku,
  *  a mezi číslem a jednotkou („20 %“, „92 bodů“, „790 Kč“). */
