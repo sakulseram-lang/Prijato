@@ -51,10 +51,6 @@ html[data-komplet] .lp .lp-sell{display:none!important}
 .lp-lead{font-size:clamp(18px,1.6vw,21px);line-height:1.5;color:var(--mute);max-width:29em}
 .lp-cta-box{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin-top:4px}
 .lp-cta-note{font-size:15px;color:var(--mute)}
-.lp-founder{display:flex;align-items:center;gap:14px;margin-top:10px;padding-top:20px;border-top:1px solid var(--line);align-self:stretch;max-width:32em}
-.lp-founder-photo{flex:none;width:48px;height:48px;border-radius:50%;background:var(--lav)}
-.lp-founder b{display:block;font-size:17px;line-height:1.3}
-.lp-founder p{font-size:15px;line-height:1.45;color:var(--mute)}
 .lp-hero-vis{display:flex;justify-content:center}
 @media (min-width:960px){
   .lp-hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:64px}
@@ -295,12 +291,8 @@ html[data-komplet] .lp .lp-sell{display:none!important}
 .lp-more[open]{padding-bottom:16px}
 .lp-more .lp-link{margin-top:16px}
 .lp-morebtn{align-self:flex-start;min-height:44px;padding:0;border:0;background:none;color:#5536E0;font:inherit;font-size:16px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-.lp-founder-photo,.lp-sign-photo{display:grid;place-items:center;font-weight:800;overflow:hidden}
-.lp-founder-photo{color:#5536E0}
+.lp-sign-photo{display:grid;place-items:center;font-weight:800;overflow:hidden}
 .lp-sign-photo{font-size:24px;color:#fff}
-.lp-founder-photo img{display:block;width:100%;height:100%;object-fit:cover}
 .lp-pick-kid{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;font-size:16px;color:var(--mute)}
 @media (max-width:699px){.lp-sec{padding-block:52px}}
 .lp #body-loni+.lp-sec{padding-top:clamp(52px,9vw,112px)}
-/* Na telefonu jsou stejná čísla už u jména v úvodu */
-@media (max-width:699px){.lp-facts{display:none}}

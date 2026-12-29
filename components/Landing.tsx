@@ -462,15 +462,6 @@ export function Landing() {
             </div>
             <p className="lp-cta-note">{nb('Zdarma, asi 5 minut, bez e-mailu a bez registrace.')}</p>
           </div>
-          {SITE.zakladatel && (
-            <div className="lp-founder">
-              <span className="lp-founder-photo" aria-hidden="true">{SITE.zakladatelFoto ? <img src={SITE.zakladatelFoto} alt="" width={48} height={48} /> : INICIALY}</span>
-              <div>
-                <b>{SITE.zakladatel}, student medicíny</b>
-                <p>{nb('4 roky doučuje na přijímačky, sám měl 94 bodů. Rozebral přes 50 testů Cermatu.')}</p>
-              </div>
-            </div>
-          )}
         </div>
         <div className="lp-hero-vis"><Paper /></div>
       </section>
