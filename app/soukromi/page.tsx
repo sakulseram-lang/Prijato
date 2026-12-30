@@ -29,7 +29,7 @@ export default function Page() {
         <li>Supabase (databáze a přihlášení),</li>
         <li>Resend (odesílání e-mailů),</li>
         <li>Google Fonts (písma, Google při načtení vidí vaši IP adresu){PRODEJ ? ',' : '.'}</li>
-        {PRODEJ && <li>Stripe (platby kartou, číslo karty se k nám nedostane).</li>}
+        {PRODEJ && <li>GoPay (platby; dostane váš e-mail, číslo objednávky a částku, číslo karty se k nám nedostane).</li>}
       </ul>
       <p>Některé z těchto firem sídlí mimo EU, takže se údaje mohou zpracovávat i tam.</p>
       <h2>Jak dlouho</h2><p>Po dobu, co máte účet. Když požádáte o jeho zrušení, údaje smažeme. Necháme si jen to, co musíme uchovat ze zákona.</p>

@@ -2,7 +2,7 @@
 
 ## Rozhodnutí
 - **GoPay** (platby, rozhodnuto 15. 12. 2026; původně Stripe), Resend (e-maily), spuštění jen s matematikou, bez fóra, souhlas rodiče zaškrtnutím při propojení.
-- Provozovatel je OSVČ (živnost ohlášena, čeká se na IČO). Do té doby nejde založit účet GoPay ani doplnit `[IČO]`.
+- Provozovatel je OSVČ s IČO (od 30. 12. 2026).
 
 ## Zámky na obsah (fáze 6)
 - **Hotovo (matematika, lekce):** texty lekcí jsou jen na serveru (`lib/lessons-server.ts`, `import 'server-only'`, build selže při importu z klienta). Klient má jen názvy a počty kroků (`content/data/lesson-meta.json`, generuje `npx vite-node scripts/gen-lesson-meta.ts`).
@@ -72,7 +72,7 @@
 ## Čeština 2026/27
 Moduly 1–6 hotové (37 lekcí, testy cj1–cj6). Chytáky zkráceny na 3–4 jasné položky; nadstavbové termíny (přístavek, doplněk, neshodný přívlastek, doplňková věta) odstraněny podle specifikace Cermat JPZ ČJL 2026/27.
 
-## Platby (Stripe)
-- `/koupit?plan=matematika|cestina|komplet` → `POST /api/checkout` (Stripe Checkout, cena z `lib/prices.ts`; rodič platí za propojené dítě) → webhook `POST /api/stripe-webhook` (ověření podpisu, idempotence přes `payment_events`, zápis do `subscriptions`, e-mail `paymentEmail`, vrácení peněz `charge.refunded` → `status = refunded`).
-- Potřebuje `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL` a `PAYWALL=1`. Ve Stripe přidat webhook na `<web>/api/stripe-webhook` (události `checkout.session.completed`, `charge.refunded`).
-- Platnost do `SEASON_END` (výchozí 30. 6.), garance `SITE.vraceniDni` v `lib/site.ts` (30 dní). Před spuštěním vyzkoušet testovací platbou (karta 4242…).
+## Platby (GoPay, od 30. 12. 2026 místo Stripe)
+- `/koupit?plan=…` → `POST /api/checkout` založí platbu a objednávku uloží do `payment_events` (`gopay:<číslo platby>`) → člověk zaplatí u GoPay → `GET /api/gopay?id=…` (oznámení) i `/api/gopay/navrat` (návrat) zavolají `settlePayment`: ta se na stav vždy zeptá GoPay, zkontroluje částku a zapíše `subscriptions`. Vrácení celé částky balíček zamkne.
+- Potřebuje `GOPAY_GOID`, `GOPAY_CLIENT_ID`, `GOPAY_CLIENT_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL`, `PAYWALL=1` a na ostro `GOPAY_OSTRA=1`. Migrace není potřeba.
+- Platnost do `SEASON_END` (výchozí 30. 6.), garance `SITE.vraceniDni` v `lib/site.ts` (30 dní). Peníze se vracejí ručně v účtu GoPay.

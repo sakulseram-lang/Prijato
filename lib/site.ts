@@ -1,10 +1,11 @@
 // Údaje o provozovateli a slibech na jednom místě. Prázdný řetězec = hodnota zatím chybí a věta s ní se na webu nezobrazí.
 export const SITE = {
   email: 'info@prijato.eu',
-  ico: '', // IČO zatím není
+  ico: '30419492',
+  telefon: '+420 732 729 709', // GoPay ho na webu vyžaduje; prázdný = nezobrazí se
   prodej: false, // true = platby zapnuté; platí jen s vyplněným IČO (viz PRODEJ níž)
   provozovatel: 'Lukáš Mareš',
-  sidlo: '', // sídlo z živnostenského rejstříku zatím chybí
+  sidlo: 'Kaplická 847/59, 140 00 Praha', // sídlo podnikání
   zakladatel: 'Lukáš Mareš',
   zakladatelFoto: '', // cesta ke kulaté fotce zakladatele (např. /img/zakladatel.jpg); prázdné = iniciály
   vraceniDni: 30, // vrácení peněz: do 30 dnů od zaplacení (stejné číslo bere webhook plateb, viz lib/billing.ts)

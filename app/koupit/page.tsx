@@ -70,10 +70,10 @@ export default async function Koupit({ searchParams }: { searchParams: Promise<{
   return (
     <Box>
       <Summary plan={plan} />
-      <h1 style={{ margin: 0, fontSize: 'clamp(24px,3.6vw,32px)' }}>{me?.role === 'rodic' ? 'Zaplaťte za dítě kartou' : 'Zaplaťte kartou'}</h1>
-      <p className="muted" style={{ margin: 0 }}>Platba proběhne na zabezpečené stránce Stripe. Hned potom se balíček odemkne{me?.role === 'rodic' ? ' dítěti' : ''}.</p>
+      <h1 style={{ margin: 0, fontSize: 'clamp(24px,3.6vw,32px)' }}>{me?.role === 'rodic' ? 'Zaplaťte za dítě' : 'Zaplaťte balíček'}</h1>
+      <p className="muted" style={{ margin: 0 }}>Platba proběhne na zabezpečené stránce GoPay, kartou nebo převodem. Hned potom se balíček odemkne{me?.role === 'rodic' ? ' dítěti' : ''}.</p>
       <BuyButton plan={plan} parent={me?.role === 'rodic'} selfEmail={user.email ?? ''} label={`Zaplatit ${kc(PLAN[plan].price)}\u00a0Kč`} kids={(kids ?? []).map((k) => ({ id: k.id, name: k.name || 'Dítě' }))} />
-      <p className="small muted" style={{ margin: 0 }}>{NOTE}</p>
+      <p className="small muted" style={{ margin: 0 }}>{NOTE} Zaplacením souhlasíte s <Link href="/podminky">podmínkami</Link>.</p>
     </Box>
   );
 }

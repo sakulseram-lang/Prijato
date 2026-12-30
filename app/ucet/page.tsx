@@ -5,7 +5,14 @@ import { NoAuth } from '@/components/NoAuth';
 
 export const metadata = { title: 'Účet – Přijato' };
 
-export default async function Ucet() {
+const PLATBA: Record<string, string> = {
+  ok: 'Zaplaceno, děkujeme. Balíček je odemčený.',
+  ne: 'Platba neproběhla. Zkusit ji můžete znovu v ceníku.',
+  ceka: 'Platba se ještě zpracovává. Balíček se odemkne sám, jakmile ji banka potvrdí.',
+};
+
+export default async function Ucet({ searchParams }: { searchParams: Promise<{ platba?: string }> }) {
+  const zprava = PLATBA[(await searchParams).platba ?? ''];
   if (!authConfigured()) return <NoAuth />;
   const supabase = await supabaseServer();
   const { data: { user } } = await supabase.auth.getUser();
@@ -33,5 +40,5 @@ export default async function Ucet() {
     return { id: l.id, state: l.state, otherId: otherId ?? null, name: p?.name ?? '', invitedEmail: l.invited_email, needsConsent: consent === false };
   }));
 
-  return <AccountPanel me={{ name: me.name, role: me.role, email: user.email ?? '', since: me.created_at, news: me.news_opt_in }} links={rows} invites={(invites ?? []) as unknown as Invite[]} plan={((sub ?? paid) ?? null) as Plan} />;
+  return <>{zprava && <p className="card" role="status" style={{ margin: '16px 0 0', padding: '16px 20px', fontWeight: 700 }}>{zprava}</p>}<AccountPanel me={{ name: me.name, role: me.role, email: user.email ?? '', since: me.created_at, news: me.news_opt_in }} links={rows} invites={(invites ?? []) as unknown as Invite[]} plan={((sub ?? paid) ?? null) as Plan} /></>;
 }
